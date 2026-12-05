@@ -1,0 +1,163 @@
+Musica de batalha: "Epic Boss Battle [Seamlessly Looping]" - Juhani Junkala (SubspaceAudio)
+Fonte: https://opengameart.org/content/boss-battle-music
+Licenca: CC0 (dominio publico) - uso livre, credito opcional.
+
+Musicas das cinematicas (Ressonancias) - todas CC0 (dominio publico), credito opcional:
+cine_1: "Dramatic Boss Encounter" - cynicmusic - https://opengameart.org/content/dramatic-boss-encounter
+cine_2: "Massive Battle" - Eldritch Grim - https://opengameart.org/content/massive-battle
+cine_3: "The Final Battle" (trecho final) - skrjablin - https://opengameart.org/node/73591
+cine_4: "Production Theme Intro [Epic Orchestra]" - nene - https://opengameart.org/content/production-theme-intro-epic-orchestra
+cine_zero: mesma faixa do cine_1 ("Dramatic Boss Encounter" - cynicmusic, CC0), musica propria da Ressonancia II: Zero Absoluto
+
+Abertura (cinematica de chegada a Elyria):
+intro_piano: "The Budding of Consciousness" (Yoiyami Blue Series No.4) - Yoiyami - CC0 - https://opengameart.org/content/the-budding-of-consciousness-%E2%80%93-cc0-ambient-minimalist-theme-yoiyami-blue-series-%E2%80%93-no4
+(cenas 5 = cine_4; cenas 7-8 = musica da vila)
+
+Cinematica da espada (CC0, credito opcional):
+espada_lenda: "The Ancient Legend" - Vitalezzz - https://opengameart.org/content/the-ancient-legend
+espada_heroi: "A Legend Will Rise (Orchestral)" - Magic Strings - https://opengameart.org/content/a-legend-will-rise-orchestral
+
+Cinematica da Ressonancia Final: Era do Gelo (CC0, credito opcional):
+cine_final: "Fall of Nightmares [Epic, Orchestral]" (trecho 0:54-1:23) - nene; vozes Helena Kesti e Matias Lindgren - https://opengameart.org/content/fall-of-nightmares-epic-orchestral
+
+Cinematica do Ragnarok (Fenrir) (CC0, credito opcional):
+cine_ragnarok: "Epic Endgame Cinematic" (trecho 0:38-0:56) - cynicmusic - https://opengameart.org/content/epic-endgame-cinematic
+
+Cinematicas do Bino (CC0, credito opcional):
+cine_bino: "Determined Pursuit (epic orchestra loop)" - Emma_MA (opengameart.org/content/determined-pursuit-epic-orchestra-loop), trecho 0:12-0:38 + "Horde War Drums" - William Hector (opengameart.org/content/horde-war-drums-loop) por baixo
+
+Musica de batalha (trocada em 2026-11-16, CC0, credito opcional): "QaziJamJam (orchestral battle theme)" - opengameart.org/content/qazijamjam-orchestral-battle-theme (4 min, cordas, metais, guitarras e tambores). A anterior ("Epic Boss Battle") fica em ref/musica_antiga/.
+
+Musica da Trilha dos Pinheiros (assets/vila/musica_trilha): "Forest Whisper Theme" - CleytonKauffman - CC0 (credito opcional) - https://opengameart.org/content/forest-whisper-theme
+
+Passos na neve (assets/vila/passo_neve_*): "Walking in Snow" - Corsica_S (freesound) - CC0 - https://opengameart.org/content/42-snow-and-gravel-footsteps
+Passos na madeira (assets/vila/passo_madeira_*): "footsteps on different surfaces" (derivado de footstep-wood.wav de swuing, freesound 38876) - CC-BY 3.0 - https://opengameart.org/content/footsteps-on-different-surfaces
+
+Raspada de deslizamento no gelo (assets/vila/deslize_*): amostras de "Walking in Snow" - Corsica_S - CC0, mais graves e lentas (ffmpeg).
+
+Musica da Garganta Gelada (assets/vila/musica_garganta): "cathedral in the forest ambient loop" - congusbongus - CC0 - https://opengameart.org/content/cathedral-in-the-forest-ambient-loop
+
+Cutscene de entrada do Bino (2026-11-17, CC0, credito opcional):
+bino_a (cenas 1-5, conversa e flashbacks): "Emotional Piano" - Centurion_of_war - https://opengameart.org/content/emotional-piano-0
+bino_b (cenas 6-7, soquinho e partida): "The Hope" - TAD - https://opengameart.org/content/the-hope
+
+chefe_presa.ogg/.mp3 — "Battle Theme A", cynicmusic (OpenGameArt.org), CC0. Música da luta contra a Presa-Antiga (Vale dos Lobos).
+
+chefe_skoll.ogg/.mp3 — "Battle Theme B", cynicmusic (OpenGameArt.org), CC0. Música da luta contra o Skoll (Câmara do Alfa).
+
+chefe_fenrir.ogg/.mp3 — "Battle! (Rocky Cliffs)", Umplix (OpenGameArt.org), CC0 — https://opengameart.org/content/battle-rocky-cliffs. Música da luta contra o Fenrir (Pico do Uivo).
+
+Vento do Pico do Uivo (assets/vila/vento_pico): "Strong Wind Blowing" - Flixberry Entertainment - CC-BY 3.0/4.0 - https://opengameart.org/content/strong-wind-blowing (trecho 0:05-1:05 emendado em loop). No Pico não toca música: só o vento e os passos.
+
+cine_ordem.ogg/.mp3 — "The Final Boss (Cutscene)", Umplix (OpenGameArt.org), CC0 — https://opengameart.org/content/the-final-bosscutscene (primeiros 55 s). Cutscene "A Ordem do Eclipse" (cena 1 usa espada_lenda; cenas 2-5 esta).
+Musica da noite do festival (assets/vila/musica_festival): "Medieval: King's Feast" (versao loop) - RandomMind - CC0 (credito opcional) - https://opengameart.org/content/medieval-kings-feast
+
+cine_ataque.ogg/.mp3 — "The Confrontation", Umplix (OpenGameArt.org), CC0 — https://opengameart.org/content/the-confrontation. Cutscene "A aurora preta" (Cap. 2, Parte B), da cena 2 em diante (a cena 1 continua com a musica do festival).
+Musica da vila em ataque (assets/vila/musica_ataque): "Evil Awaits" - bosslevelaudio - CC-BY 3.0 - https://opengameart.org/content/evil-awaits (credito obrigatorio: bosslevelaudio).
+Vozes da cutscene "A aurora preta" (assets/cine_ataque/voz_ataque_*): geradas pelo usuario; a voz do Arauto recebeu eco e uma segunda voz grave (ffmpeg).
+
+cine_ignarok.ogg/.mp3 — "Dramatic Boss Encounter", cynicmusic (OpenGameArt.org), CC0 — https://opengameart.org/content/dramatic-boss-encounter. Cutscene "O Ignarok" (Cap. 2, Parte C).
+chefe_ignarok.ogg/.mp3 — "The Fire Dragon" (versão loop), Umplix (OpenGameArt.org), CC0 — https://opengameart.org/content/the-fire-dragon. Luta contra o Ignarok.
+Sons do Ignarok (assets/sfx/novos/ignarok_*), todos CC0 (OpenGameArt.org), cortados e misturados com ffmpeg:
+  ignarok_rugido: "CC0 Deep Monster Roar" — https://opengameart.org/content/cc0-deep-monster-roar
+  ignarok_rosna: "Big Scary Troll Sounds" — https://opengameart.org/content/big-scary-troll-sounds
+  ignarok_punho / ignarok_erupcao: "Chunky Explosion" — https://opengameart.org/content/chunky-explosion + "Moving Boulder" — https://opengameart.org/content/moving-boulder
+  ignarok_derreter: "Catching Fire" — https://opengameart.org/content/catching-fire
+  ignarok_erupcao / ignarok_queda: "Earthquake and Open Sesame" — https://opengameart.org/content/earthquake-and-open-sesame
+cine_preco.ogg/.mp3 — "Fantasy: Lament for a Warrior's Soul", RandomMind (OpenGameArt.org), CC0 — https://opengameart.org/content/fantasy-lament-for-a-warriors-soul. Cutscene "O preço" (Cap. 2, Parte D), da cena 5 em diante.
+cine_preco_morte.ogg/.mp3 — "Bleeding Out", haeldb (OpenGameArt.org), CC0 (também OGA-BY 3.0) — https://opengameart.org/content/bleeding-out. Cutscene "O preço", cena 5 (o Halvard nos braços do Tico).
+Musica da vila na manha depois do ataque (assets/vila/musica_manha): "Contemplation" - joth - CC0 - https://opengameart.org/content/contemplation-0
+Sons das Sombras (assets/sfx/novos/som_oskar_*, som_borin_*, som_ingrid_*), todos CC0 (OpenGameArt.org), cortados/misturados com ffmpeg:
+  "Ghost/Monster voice moaning/growling" (qubodup) — https://opengameart.org/content/ghost-monster-voice-moaning-growling
+  "Horde war drums loop" (William Hector) — https://opengameart.org/content/horde-war-drums-loop
+  "Hammer on anvil" — https://opengameart.org/content/hammer-on-anvil ; "Blacksmith's hammer" — https://opengameart.org/content/blacksmiths-hammer
+  "Hungry ghoul" — https://opengameart.org/content/hungry-ghoul ; "Female hurt grunts/groans" — https://opengameart.org/content/female-hurt-grunts-groans
+  "Bubble sound effects" — https://opengameart.org/content/bubble-sound-effects ; "40 CC0 water/splash/slime SFX" — https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+Sons da Ingrid (refeitos 2026-11-20): som_ingrid_lamento = "Crying female low tone voice over" — JeanMyna_V — CC-BY 3.0 — https://opengameart.org/content/crying-female-low-tone-voice-over-vocal-sound-for-character (crédito: @JeanMyna_V);
+  som_ingrid_sopa = "Boiling water loops" (CC0) — https://opengameart.org/content/boiling-water-loops + "Acid burn sounds" — mikhog — CC-BY 3.0 — https://opengameart.org/content/acid-burn-sounds;
+  som_ingrid_lagrima = "Water drops" (CC0) — https://opengameart.org/content/water-drops
+
+O RIO (Capitulo 3, Parte A) - todos CC0 (dominio publico), 2026-11-21:
+- musica_rio.mp3: "Down the River" (album "It's time for adventure vol 2"), Komiku / Loyalty Freak Music, CC0 - https://opengameart.org/content/down-the-river (cortado em 108 s para o loop)
+- sfx/rio_ambiente.mp3: "Sea and river wave sounds", RandomMind, CC0 - https://opengameart.org/content/sea-and-river-wave-sounds (60 s com emenda)
+- sfx/rio_remo_1.mp3 e rio_remo_2.mp3: "Water_Paddle_soft_024" e "Water_Paddle_med_014", EpicWizard, CC0 - https://freesound.org/people/EpicWizard/sounds/316597/ e /316595/
+- sfx/rio_splash_peq.mp3 e rio_splash_grande.mp3: "40 CC0 water splash / slime sfx" (splash_10 e splash_04), rubberduck, CC0 - https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+- sfx/rio_madeira.mp3: "Impact Sounds" (impactWood_heavy_000), Kenney (www.kenney.nl), CC0 - https://kenney.nl/assets/impact-sounds
+- sfx/rio_passaros.mp3: "Bird chirping sounds", syncopika, CC0 - https://opengameart.org/content/bird-chirping-sounds
+- sfx/rio_gelo_1..3.mp3: mistura de "Impact Sounds" (impactSoft_medium + impactGlass_light), Kenney (www.kenney.nl), CC0 - https://kenney.nl/assets/impact-sounds
+- sfx/rio_empurra.mp3: "40 CC0 water splash / slime sfx" (splash_07, abafado), rubberduck, CC0 - https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+
+BICHOS DO RIO (Capitulo 3) - sons em assets/sfx/novos/, todos CC0 (freesound.org), 2026-11-21:
+- aguaviva_choque: "Zap.ogg", egomassive - https://freesound.org/s/536741/
+- aguaviva_clarao: "Gem Sparkle", Qvantor - https://freesound.org/s/878614/
+- aguaviva_pulso: "BubbleNoise.wav", d4nhardt - https://freesound.org/s/688550/
+- piranha_mordida: "Bite 1.wav", HenKonen - https://freesound.org/s/682094/
+- piranha_salto: "Fish Splashing Release 1.wav", paulprit - https://freesound.org/s/507094/
+- lontra_roubo: "Puff of Smoke", qubodup (https://freesound.org/s/714257/) + "coin toss jingle cartoon", teffita (https://freesound.org/s/828251/)
+- lontra_risada: "Gremlin Giggle", griffinbelcourt - https://freesound.org/s/879602/
+- lontra_mergulho: "SPLASH (by blaukreuz)", qubodup - https://freesound.org/s/212143/
+- caranguejo_pinca: "Pincer.wav", Bitbeast - https://freesound.org/s/15277/
+- caranguejo_carapaca: "stone door close.wav", patchytherat - https://freesound.org/s/530987/
+- caranguejo_racha: "Kirkstall Rock Crumble", rokenjocu - https://freesound.org/s/262118/
+- serpente_rugido: "DRAGON_ROAR.wav", JoelAudio - https://freesound.org/s/85568/
+- serpente_onda: "Large Splash Into Concave Coral Reef", YouMightLikeThis - https://freesound.org/s/789889/
+- serpente_aperta: "spongesqueezeinsink.wav", j1987 - https://freesound.org/s/79390/
+- serpente_degelo: "cracking_ice.mp3", sunflora (https://freesound.org/s/665084/) + "Steam/hiss", wubitog (https://freesound.org/s/234782/)
+- serpente_sibilo: "Snake hissing.mp3", schreibsel - https://freesound.org/s/540162/
+- pato: "single quack from a duck", Mikes-MultiMedia - https://freesound.org/s/418509/
+- sapo: "Frog Croak", willcarpenter3 - https://freesound.org/s/716959/
+- garca: "Cranes - Demoiselle Crane", TheKingOfGeeks360 - https://freesound.org/s/874269/
+- cervo: "Deer_Bark_5_s", ferventtorpor - https://freesound.org/s/696776/
+- cachoeira: "Ambiance_Waterfall_Small_Close_Loop_02_Stereo", Nox_Sound - https://freesound.org/s/698306/
+
+BICHOS DAS AGUAS QUENTES (Capitulo 3, trecho 3) - sons em assets/sfx/novos/, todos CC0 1.0 (freesound.org), 2026-11-21:
+- enguia_chicote: "Whip 01.wav", erkanozan (https://freesound.org/s/51755/) + "cig_extinguish.wav", the_semen_incident (https://freesound.org/s/155660/)
+- enguia_fogo: "Fire Burst Flash", Za-Games - https://freesound.org/s/539972/
+- enguia_sibilo: "Snake hissing.mp3", schreibsel - https://freesound.org/s/540162/
+- sapo_incha: "Frog croaking sound effect", betterchinese - https://freesound.org/s/354132/
+- sapo_cuspe: "Spitting a watermelon seed" e "Cartoon - Splat!", Breviceps (https://freesound.org/s/477782/, /445118/) + "Steam/hiss", wubitog (https://freesound.org/s/234782/)
+- sapo_borbulha: "Acid Bubbling.wav", spookymodem - https://freesound.org/s/202094/
+- caramujo_casca: "cinderblockmove.wav", j1987 - https://freesound.org/s/95000/
+- caramujo_vapor: "steam_burst.wav", pengo_au - https://freesound.org/s/90143/
+- caramujo_gosma: "Slime attack or movement", wubitog - https://freesound.org/s/188384/
+- morcego_asas: "Wing Flap 1.wav", _stubb - https://freesound.org/s/389634/
+- morcego_guincho: "Cartoon - Bat / Mouse Squeak", Breviceps - https://freesound.org/s/445958/
+- morcego_suga: "Energy Drain", qubodup - https://freesound.org/s/742835/
+chefe_serpente.ogg/.mp3 — "Boss Battle #2 (Symphonic Metal)" (loop), nene (OpenGameArt.org), CC0 — https://opengameart.org/content/boss-battle-2-symphonic-metal. Luta contra a Serpente do Degelo (rio).
+
+cinzas.ogg/.mp3 — "Krakatoa", Kistol (OpenGameArt.org), CC0 (crédito não obrigatório) — https://opengameart.org/content/krakatoa. Música de exploração da Trilha das Cinzas (estrada vulcânica, Cap. 3, Parte A2); faixa em loop contínuo (72 s).
+chefe_mae_salamandra.ogg/.mp3 — "Heavy Boss Battle 2" (bpm 110, loop), MintoDog (OpenGameArt.org), CC0 — https://opengameart.org/content/heavy-boss-battle-2. Luta contra a Mãe-Salamandra (mini-chefe da Trilha das Cinzas).
+
+brasaria.ogg/.mp3 — "At Work" (loop), HorrorPen (OpenGameArt.org), CC-BY 3.0 (crédito obrigatório: "At Work" por HorrorPen, https://opengameart.org/content/at-work-loop) — https://creativecommons.org/licenses/by/3.0/. Música da cidade de Brasária (Cap. 3, Parte B), ritmo de trabalho; os martelos e as bigornas da cidade tocam por cima, pelo jogo. Na taverna (perto do Gorm) ela abaixa.
+
+Cinematicas do Felipe (2026-11-23):
+cine_felipe: "Winds Of Stories" (trecho 1:44.2-2:01.7, fade-out de 1,5 s no fim) - HorrorPen (OpenGameArt.org), sobre a melodia de "The Field Of Dreams" de pauliuw - CC-BY 3.0 (credito obrigatorio: "Winds Of Stories" por HorrorPen) - https://opengameart.org/content/winds-of-stories - https://creativecommons.org/licenses/by/3.0/
+
+Cinematicas do Felipe, uma musica para cada (2026-11-25; a cine_felipe antiga ficou sem uso):
+cine_felipe_furacao: "Heroic Moment" (trecho 0:39-0:50.5) - Stefan Grossmann (Stefan_Composer, OpenGameArt.org) - CC-BY 4.0 - https://opengameart.org/content/heroic-moment - https://creativecommons.org/licenses/by/4.0/
+cine_felipe_ceu: "Beyond The Clouds (Orchestral Theme)" (trecho 1:26-1:38) - Matthew Pablo (www.matthewpablo.com) - CC-BY 3.0 - https://opengameart.org/content/beyond-the-clouds-orchestral-theme - https://creativecommons.org/licenses/by/3.0/
+cine_felipe_tempestade: "The Fall of Arcana (Epic Game Theme Music)" (trecho 1:23.5-1:37.5) - Matthew Pablo (www.matthewpablo.com) - CC-BY 3.0 - https://opengameart.org/content/the-fall-of-arcana-epic-game-theme-music - https://creativecommons.org/licenses/by/3.0/
+
+Vila do mundo novo (praça e casas), músicas calmas (2026-11-26; "Village of Snow" foi trocada a pedido):
+assets/vila/musica_vila_snowland: "Snowland Town" (Snowland Loop) - Matthew Pablo (www.matthewpablo.com) - CC-BY 3.0 - https://opengameart.org/content/snowland-town - https://creativecommons.org/licenses/by/3.0/
+assets/vila/musica_vila_nevada: "snowy village" - Louswan (OpenGameArt.org) - CC-BY 3.0 - https://opengameart.org/content/snowy-village - https://creativecommons.org/licenses/by/3.0/
+assets/vila/fogueira (som da fogueira da praça): "fireplace sound loop" - StarNinjas (OpenGameArt.org) - CC0 - https://opengameart.org/content/fireplace-sound-loop
+assets/vila/passaros_amb e assets/vila/piado_0..4 (pardais da praça; recortes e filtro): "Ambient Bird Sounds" - isaiah658 (OpenGameArt.org) - CC0 - https://opengameart.org/content/ambient-bird-sounds
+assets/vila/revoada (pardais levantando voo): "bird_flap" de "Flap, Splat, Poo (Yo Frankie!)" - Blender Foundation (enviado por Lamoot, OpenGameArt.org) - CC-BY 3.0 - https://opengameart.org/content/flap-splat-poo-yo-frankie - https://creativecommons.org/licenses/by/3.0/
+assets/vila/latido_0..2 e latido_duplo (cachorro da praça; recortes): "Dog Barking (mono)" - Brandon Morris (enviado por HaelDB, OpenGameArt.org) - CC0 - https://opengameart.org/content/dog-barking-mono
+assets/vila/cao_contente (cachorro ganhando carinho): "Dog grunt" - qubodup (OpenGameArt.org) - CC0 - https://opengameart.org/content/dog-grunt
+assets/vila/miado_0..2 (gato da praça; recortes): "Cat purr & meow" - Kerzoven (OpenGameArt.org) - CC0 - https://opengameart.org/content/cat-purr-meow
+assets/vila/gato_bravo_0..1 (gato assustado fugindo): "Cat SFX" - SFX by Dan Knoflicek (enviado por Macro, OpenGameArt.org) - CC-BY 3.0 - https://opengameart.org/content/cat-sfx - https://creativecommons.org/licenses/by/3.0/
+assets/vila/machado_0..2 (Oskar rachando lenha; o primeiro golpe recortado, 3 tons): "Tree chop, fall & thud" - kheetor (OpenGameArt.org) - CC0 - https://opengameart.org/content/tree-chop-fall-thud
+assets/vila/galinha_0..1 e galinha_susto (galinhas do Chiqueiro; recortes): "Chicken Sound Effect" - IMadeIt (OpenGameArt.org) - CC-BY 3.0 (credito obrigatorio) - https://opengameart.org/content/chicken-sound-effect - https://creativecommons.org/licenses/by/3.0/
+
+Musicas do trecho 1 da trilha nova (2026-11-28, pedido: "musica mais de suspense, mais tensa"; o botao de musica troca entre as 3):
+musica_trilha_sombra: "Dark Ambient Loop 13" (Dark Atmosphere 13) - mundosound - CC-BY 3.0 (credito obrigatorio: mundosound) - https://opengameart.org/content/dark-ambient-loop-13
+musica_trilha_tumulo: "Forgotten Tomb Ambience" - kindland - CC0 - https://opengameart.org/content/forgoten-tomb-ambience
+musica_trilha_misterio: "Mystery exploration" - polygondan - CC0 - https://opengameart.org/content/cc0-mystery
+
+Musica de batalha (trocada em 2026-11-29, CC0, credito opcional): "Battle Theme A" - cynicmusic - https://opengameart.org/content/battle-theme-a (fantasia sombria, cordas e metais; volume reduzido 11 dB para casar com as outras). A anterior ("QaziJamJam") ficou guardada em ref/sons_antigos/musica_batalha_qazijamjam.*
+chefe_bolotao.ogg/.mp3 — "Battle in the winter", Johan Brodd (jobromedia, OpenGameArt.org), CC-BY 3.0 — https://opengameart.org/content/battle-in-the-winter. Luta contra o Bolotão, o Rei da Neve (lago congelado). Volume +5 dB e silêncio das pontas cortado.
+Musica da vila em ataque no mundo novo (assets/vila/atq_piano_assombrado), CC0 (Freesound, preview HQ com fade e volume igualado):
+- "Haunting Piano #1 (With Intro) (D Minor)", kanaizo - https://freesound.org/s/752596/
+cine_preco_luto.ogg/.mp3 — "Death Is Just Another Path", Otto Halmén (OpenGameArt.org), CC-BY 3.0 — https://opengameart.org/content/death-is-just-another-path. Cutscene "O preço", cenas 5 e 6 (a morte do Halvard e o amanhecer), uma música só correndo pelas duas (pedido 2026-12-04: música bem triste e pesada).

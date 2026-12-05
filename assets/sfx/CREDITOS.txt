@@ -1,0 +1,339 @@
+Sons do jogo
+
+Gravados pelo usuario (espada.mp3, gelo.mp3, gelo_golpe_1..5.mp3).
+
+assets/sfx/novos - todos CC0 (dominio publico), credito opcional:
+- Interface Sounds - Kenney (kenney.nl) - ui_*, caco_pequeno
+- RPG Sound Pack - artisticdude (opengameart.org/content/rpg-sound-pack) - pocao, defender, recompensa, inimigo_ataca, whoosh, whoosh2, magia_brilho, magia_raio
+- 80 CC0 RPG SFX (opengameart.org/content/80-cc0-rpg-sfx) - nivel, inimigo_morre, inimigo_rosna, pedras
+- Ice spells - bart (opengameart.org/content/ice-spells) - magia_gelo, carga_gelo
+- Ice breaking/shattering (opengameart.org/content/ice-breakingshattering) - gelo_quebra, gelo_quebra2
+
+Sons do Fenrir (lobo):
+- lobo_uivo: uivo de lobo de Denali, National Park Service (EUA) - dominio publico, credito: "National Park Service" (nps.gov/subjects/sound/sounds-wolf.htm)
+- lobo_rosna: silent beast growls - opengameart.org/content/silent-beast-growls4 (CC0)
+- lobo_ataque, lobo_mordida: monster snarls - Darsycho, opengameart.org/content/monster-snarls (CC0) + eat_02 do 80 CC0 creature SFX (opengameart.org/content/80-cc0-creature-sfx, CC0)
+- lobo_latido: roar_02 do 80 CC0 creature SFX (CC0)
+
+Golpes dos inimigos (CC0):
+neve_pancada: trecho de "42 Snow and Gravel Footsteps" (passo na neve, grave e suavizado) - https://opengameart.org/node/2627 - CC0
+bolota_espirro: "Sneeze" - zarokima - https://opengameart.org/node/141993 - CC0
+goblin_facada: mistura de "apple-cut-02" e "metal-knife-scrape-01" do pacote "Fantasy Sound Effects (tinysized sfx)" - https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx - CC0
+goblin_moedas: "coins-shake-01" do mesmo pacote - CC0
+goblin_pedrada: "metal-hammer-hit-02" (filtrado) do pacote "Fantasy Sound Effects (tinysized sfx)" - CC0
+acolito_esfera: "paralyzer-discharge-01" (grave, filtrado) do pacote "Fantasy Sound Effects (tinysized sfx)" - CC0
+acolito_explode: "metal-hammer-hit-01" (bem grave, com eco) do mesmo pacote - CC0
+acolito_drenar: "compressed-air-spray-01" (grave, filtrado) do pacote "Fantasy Sound Effects (tinysized sfx)" - CC0
+acolito_vazio: "paralyzer-discharge-02" (meia velocidade, grave, com eco) do pacote "Fantasy Sound Effects (tinysized sfx)" - CC0
+skoll_mordida: mistura de lobo_mordida (CC0) com acolito_explode (CC0, do pacote tinysized)
+skoll_correntes: mistura de "handcuffs-metal-lock-01" e "handcuffs-metal-open-01" (mais grave) do pacote "Fantasy Sound Effects (tinysized sfx)" - CC0
+
+Sons do Bino (marreta de pedra) - todos CC0, mixados com ffmpeg em tools/cria_sons_bino.py:
+- bino_golpe, bino_golpe_forte, bino_quebra, bino_rumble, bino_pedras, bino_pedra_forma, bino_muralha, bino_investida, bino_peito, bino_cura:
+  "75 CC0 breaking / falling / hit SFX" - rubberduck (opengameart.org/content/75-cc0-breaking-falling-hit-sfx) + "Moving Boulder" - themightyglider (opengameart.org/content/moving-boulder)
+- bino_urso1, bino_urso2: "Bear Growls" - U.S. Fish & Wildlife Service (opengameart.org/content/bear-growls) - CC0
+- bino_rugido, bino_rugido2, bino_rugido_longo, bino_rugido_queda: "Male Grunt/Yelling sounds" - HaelDB (opengameart.org/content/male-gruntyelling-sounds), versao CC0, mais grave, com o rugido do urso por baixo
+
+Sons do Bolotao e do Capitao (2026-11-17, feitos com ffmpeg a partir de material CC0 + sintese):
+bolotao_rosna, bolotao_bruf, bolotao_abraco: vozes de "Orc Commander" (ORC GRUNT 1/3/4) - https://opengameart.org/content/orc-voice - CC0, descidas de tom e abafadas, misturadas com sopro de neve sintetizado / "Ice breaking/shattering" - https://opengameart.org/content/ice-breakingshattering - CC0
+bolotao_rolo, bolotao_avalanche: ruido marrom sintetizado (ronco) + neve_pancada, pedras e "Ice breaking/shattering" (CC0)
+bolotao_bola: whoosh2 invertido + magia_gelo (do pacote ja creditado acima)
+capitao_rosna, capitao_bravata, capitao_risada: "Orc Commander" (ORC GRUNT 2, ORC FIGHT 2, ORC LAUGH) - CC0, tom mais agudo
+capitao_machado, capitao_clank: trechos de "Medieval weapons impacts" - https://opengameart.org/node/146863 - CC0
+capitao_apito: apito sintetizado (ffmpeg), sem material de terceiros
+
+presa_rosna / presa_uivo / presa_mordida / presa_investida: feitos a partir dos sons de lobo e de gelo já creditados acima (mais graves, com eco de toca e de vale), para a Presa-Antiga.
+
+fenrir_rosna / fenrir_latido / fenrir_ataque / fenrir_mordida: "Wolf Monster Sound", CaveboyTup (OpenGameArt.org, CC0), misturado com gelo/brilho já creditados. fenrir_uivo: o uivo de lobo já creditado, mais grave, com coro e eco longo. Sons exclusivos do Fenrir (Eco lendário), diferentes dos lobos comuns.
+
+Sons proprios do Skoll e do Bolotao (2026-11-21, ffmpeg a partir de sons CC0 ja creditados acima):
+skoll_rosna, skoll_ataque, skoll_uivo: lobo_rosna/lobo_ataque/lobo_uivo (CC0 / dominio publico NPS) bem mais graves, com eco de caverna, misturados com acolito_explode e skoll_correntes (CC0).
+bolotao_pancada, bolotao_espirro: neve_pancada e bolota_espirro (CC0) mais graves, com bolotao_bruf (CC0).
+telepatia_gelo, telepatia_natureza (2026-11-21): sintetizados do zero com ffmpeg (aevalsrc), feitos para o jogo - sem licenca de terceiros.
+
+Sons da Tartarok (2026-11-21, ffmpeg em tools/cria_sons_tartarok.py, sintese + sons CC0 ja creditados acima, bem mais graves/lentos e com outro eco):
+tartarok_rosna: bino_urso2 ("Bear Growls" - U.S. Fish & Wildlife Service, CC0) bem mais grave e lento + gemido e ronco sintetizados (ffmpeg)
+tartarok_casco: baque grave sintetizado (ffmpeg) + bino_quebra ("75 CC0 breaking / falling / hit SFX" - rubberduck, CC0) + pedras ("80 CC0 RPG SFX", CC0)
+tartarok_tremor: ronco de ruido marrom sintetizado (ffmpeg) + bino_quebra, bino_pedras (rubberduck, CC0) e pedras ("80 CC0 RPG SFX", CC0)
+tartarok_folhas: sintetizado do zero com ffmpeg (vento + folhas), sem material de terceiros
+tartarok_raizes: sintetizado do zero com ffmpeg (rangido e estalos de madeira), sem material de terceiros
+tartarok_cura: sinos sintetizados (ffmpeg) + magia_brilho ("RPG Sound Pack" - artisticdude, CC0) mais grave
+tartarok_ilha: bino_urso1 ("Bear Growls", CC0) muito grave + bino_rumble e bino_pedras (rubberduck / themightyglider, CC0) + rugido, ronco e agua caindo sintetizados (ffmpeg)
+
+Sons da trilha das cinzas (Cap. 3, Parte A2) - 2026-11-22
+Feitos com ffmpeg em tools/cria_sons_cinzas.py: sintese do zero (aevalsrc/anoisesrc) + trechos dos pacotes abaixo, todos CC0 (dominio publico, credito opcional), baixados do OpenGameArt.org.
+Fontes usadas:
+  [C1] "80 CC0 creature SFX" - rubberduck - CC0 - https://opengameart.org/content/80-cc0-creature-sfx
+  [C2] "80 CC0 creture SFX #2" - rubberduck - CC0 - https://opengameart.org/content/80-cc0-creture-sfx-2
+  [MW] "100 CC0 metal and wood SFX" - rubberduck - CC0 - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+  [SX] "100 CC0 SFX" - rubberduck - CC0 - https://opengameart.org/content/100-cc0-sfx
+  [BG] "25 CC0 bang / firework SFX" - rubberduck - CC0 - https://opengameart.org/content/25-cc0-bang-firework-sfx
+  [VP] "Steam release sounds" - bart - CC0 - https://opengameart.org/content/steam-release-sounds
+  [FB] "Fireball" (jm-fx-fireball-01, de Julien Matthey) - enviado por diligentcircle - CC0 - https://opengameart.org/content/fireball-1
+  [CR] "Fire Crackling" (fire-1) - AntumDeluge - CC0 - https://opengameart.org/content/fire-crackling
+  [SN] "Sneeze" - zarokima - CC0 - https://opengameart.org/content/sneeze
+Salamandra de Cinza:
+  salamandra_sibilo: chiado sintetizado (ffmpeg) + roar_03 [C1] mais grave + ronco sintetizado
+  salamandra_cuspe: inspirada sintetizada (ffmpeg) + fireball [FB] um pouco mais grave + attack_03 [C2] grave + baque sintetizado
+  salamandra_brasa: bang_03 [BG] mais grave + crepitar fire-1 [CR] + baque e fagulhas sintetizados
+  salamandra_vapor: steam hisses #2 [VP] filtrado + ronco e chiado sintetizados
+  salamandra_dor: hurt_02 [C1] mais grave e rouco + chiado sintetizado
+Fuligem:
+  fuligem_risinho: cute_03, cute_09 e nose [C1] bem mais agudos, um atras do outro
+  fuligem_espirro: sneeze [SN] mais agudo e rapido + "puf" de fumaca e fagulhas sintetizados
+  fuligem_foge: passinhos sintetizados (ffmpeg) + cute_07 [C1] agudo + "puf" sintetizado
+  fuligem_dor: cute_07 [C1] agudo + "puf" abafado sintetizado
+Forjado:
+  forjado_ranger: metal_open_01 [MW] mais grave + rangido de metal e zumbido sombrio (com phaser) sintetizados, eco
+  forjado_ergue: metal_close_01 [MW] bem mais grave + rangido subindo e zumbido sintetizados
+  forjado_martelo: baque grave sintetizado + hammer_01 [MW], metal_12 [SX], bang_05 [BG] e stomp_01 [C2], todos bem mais graves, eco
+  forjado_dor: metal_hit_02 e metal_sheet_03 [MW] mais graves + zumbido falhando sintetizado
+  forjado_racha: metal_sheet_06 e metal_falling_01 [MW] + glass_02 [SX] grave + energia escapando e estilhacos sintetizados
+Mae-Salamandra:
+  mae_rugido: roar_05 [C2] e monster_04 [C1] bem mais graves + rosnado e sopro de fogo sintetizados, eco de cratera
+  mae_acende: fogo crescendo sintetizado (ffmpeg) + fireball [FB] bem mais lento + crepitar fire-1 [CR]
+  mae_onda: fireball [FB] na metade da velocidade + cannon_02 [BG] e roar_04 [C2] graves + rugido de fogo sintetizado + fire-1 [CR]
+  mae_lava: estalos e bolhas de lava sintetizados (ffmpeg) + bang_07 [BG] e wood_cracking_02 [MW] bem mais graves + ronco
+  mae_dor: scream_01 [C1] e roar_06 [C2] bem mais graves, com eco
+
+Felipe, o arqueiro do vento (Cap. 3, Parte C2) — fontes:
+  [AS] "Archers shooting" - copyc4t (Paolo D'Emilio), from OpenGameArt - CC-BY 3.0 - https://opengameart.org/content/archers-shooting
+       (mistura de: Anton, CC-BY; qubodup, CC0; Benboncan, CC-BY — freesound.org)
+  [TW] "Thwack Sounds" - AntumDeluge - CC0 - https://opengameart.org/content/thwack-sounds
+  [YW] "Yawn" - spookymodem - CC-BY 3.0 - https://opengameart.org/content/yawn
+  felipe_corda: wood_squeak_01 [MW] mais agudo e curto (a corda esticando)
+  felipe_solta: o primeiro estalo da corda de "Archers shooting" [AS] + whoosh ("RPG Sound Pack", artisticdude, CC0) mais agudo
+  felipe_impacto: thwack-02 [TW] + wood_hit_03 [MW]
+  felipe_impacto_forte: thwack-05 [TW] mais grave + wood_hit_03 [MW] + whoosh (artisticdude, CC0)
+  felipe_bocejo: "Male Yawn" - aldenroth2 - CC0 - https://freesound.org/s/272030/ (bocejo humano masculino, sem mudar o tom; silencio cortado e volume normalizado)
+  felipe_acorda: bino_whoosh (deste jogo) mais agudo + magia_brilho ("RPG Sound Pack", artisticdude, CC0) mais agudo
+  Habilidades novas do Felipe — fontes:
+  [EG] "Bald Eagle Screams" - pla1554alaska (enviado por qubodup), from OpenGameArt - CC-BY 3.0 - https://opengameart.org/content/bald-eagle-screams
+  [SW] "Short wind sound" - remaxim - CC0 - https://opengameart.org/content/short-wind-sound
+  [WM] "Wind / Hit / Time Morph" - qubodup - CC0 - https://opengameart.org/content/wind-hit-time-morph
+  [BD] "Bell Dings/Chimes" - PWL - CC0 - https://opengameart.org/content/bell-dingschimes
+  [HB] "8 Heals and Buffs SFX" - leohpaz - CC-BY 4.0 - https://opengameart.org/content/8-heals-and-buffs-sfx
+  [MA] "8 Magic Attacks" - leohpaz - CC-BY 4.0 - https://opengameart.org/content/8-magic-attacks
+  [TS] "Fantasy Sound Effects (Tinysized SFX)" - Vehicle - CC0 - https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+  felipe_falcao: eagle3 [EG] um pouco mais agudo e curto (grito de falcão)
+  felipe_rajada: short wind sound [SW] mais forte e rápido + megaswosh1 [WM] mais grave + whoosh ("RPG Sound Pack", artisticdude, CC0) mais grave
+  felipe_ninar: 44_Sleep_01 [HB] cortado + bell_ding3 [BD] bem mais agudo e baixinho
+  felipe_vento_time: 48_Speed_up_02 [HB] cortado + slomo1 [WM] de trás pra frente (vento subindo) + magia_brilho ("RPG Sound Pack", artisticdude, CC0) mais agudo
+  felipe_chuva: tin-whistle-whoosh-01 e -02 [TS] em várias alturas (flechas assobiando) + "Archers shooting" [AS] + felipe_impacto (deste jogo) repetido 7 vezes (flechas caindo)
+  felipe_perfura: 25_Wind_01 [MA] mais agudo + tube-plastic-whoosh-01 [TS] e megaswosh2 [WM] mais agudos + felipe_impacto_forte (deste jogo) no final
+  felipe_brisa: short wind sound [SW] abafado e suave + 02_Heal_02 [HB] + magia_brilho ("RPG Sound Pack", artisticdude, CC0) bem mais agudo
+  Habilidades especiais do Felipe (Furacão, Céu, Tornado) — fontes, todas CC0 1.0 (freesound.org), 2026-11-23:
+  [VS] "Magic Vortex Swirl" - Qvantor - CC0 - https://freesound.org/s/880777/
+  [IW] "Instant Wind" - Raclure - CC0 - https://freesound.org/s/483599/
+  [WR] "E-wind-rise-and-fall.wav" - habdank - CC0 - https://freesound.org/s/702897/
+  [MS] "Message Sent Swoosh" - Qvantor - CC0 - https://freesound.org/s/879792/
+  [SG] "snd_swing_whoosh.wav" - gristi - CC0 - https://freesound.org/s/562191/
+  [FW] "Fast Whistle.mp3" - kmmediafactory - CC0 - https://freesound.org/s/486971/
+  [BW] "Toy Bow Whistle" - loganzsound - CC0 - https://freesound.org/s/774638/
+  [LS] "light slow swoosh.mp3" - Mikes-MultiMedia - CC0 - https://freesound.org/s/349698/
+  [ST] "Strong Wind" - florianreichelt - CC0 - https://freesound.org/s/459981/
+  [FB2] "Falling Bomb.wav" - Daleonfire - CC0 - https://freesound.org/s/506313/
+  [CB] "Cinematic Boom, Deep Synth Hit Stab" - DanJFilms - CC0 - https://freesound.org/s/845165/
+  [SB] "Subterranean Deep Sub-Bass Rumble Drop" - brktkrgll - CC0 - https://freesound.org/s/856174/
+  [DI] "DSGNImpt_Deep Cinematic Impact 1_ZAZZ" - zazz.sound.design - CC0 - https://freesound.org/s/754420/
+  [GS] "Wind Storm Gusts, Synthesized" - Qvantor - CC0 - https://freesound.org/s/877972/
+  [HT] "Wind - Hurricane Typhoon Storm" - Vrymaa - CC0 - https://freesound.org/s/735350/
+  [WH] "Wind Howling, Synthesized" - Qvantor - CC0 - https://freesound.org/s/877970/
+  [BR] "breath_01.wav" - Nightflame - CC0 - https://freesound.org/s/368615/
+  [GW] "Spectral Ghost Whisper Breeze Whoosh" - brktkrgll - CC0 - https://freesound.org/s/856169/
+  felipe_furacao: Magic Vortex Swirl [VS] mais grave e girando (tremolo) + Instant Wind [IW] com flanger + trecho subindo de [WR] + ronco de vento sintetizado (ffmpeg) crescendo
+  felipe_desvia: Message Sent Swoosh [MS] um pouco mais grave + snd_swing_whoosh [SG] mais agudo, cortados em 0,4 s
+  felipe_ceu_sobe: assobio sintetizado (ffmpeg) subindo de tom e sumindo + Fast Whistle [FW] e Toy Bow Whistle [BW] (soltura da flecha) + light slow swoosh [LS] bem mais agudo, com eco
+  felipe_ceu_cai: rajada de Strong Wind [ST] crescendo + Falling Bomb [FB2] acelerado (assobio caindo) + ronco grave sintetizado subindo rápido
+  felipe_ceu_impacto: Cinematic Boom [CB] + Sub-Bass Rumble [SB] + Deep Cinematic Impact 1 [DI] + estouro de vento de [GS] e [HT], graves reforçados
+  felipe_sussurro: breath_01 [BR] suavizado + Spectral Ghost Whisper Breeze [GW] mais agudo e bem baixinho, com eco curto
+  felipe_tornado: Hurricane Typhoon Storm [HT] + Wind Howling [WH] mais grave + rajadas de [GS] com flanger + ronco grave sintetizado pulsando, fade no fim
+
+  Sons do Jux (ataque básico e habilidades da espada de gelo: assets/sfx/novos/jux_*), 2026-11-23 — fontes, todas CC0 1.0 (freesound.org, previews):
+  [J01] "Metallic Whoosh.wav" - MissCellany - CC0 - https://freesound.org/s/240640/
+  [J02] "Clean fast Swoosh.aiff" - Danjocross - CC0 - https://freesound.org/s/507466/
+  [J03] "swoosh.wav" - PorkMuncher - CC0 - https://freesound.org/s/263595/
+  [J04] "Slash2.ogg" - Wenpire - CC0 - https://freesound.org/s/574820/
+  [J05] "ICEBrk_Break04_InMotionAudio_FREESampleSunday" - InMotionAudio - CC0 - https://freesound.org/s/719973/
+  [J06] "Sword Tap" - Foxfire- - CC0 - https://freesound.org/s/844258/
+  [J07] "ice_cracking_01.flac" - wwstudioswastaken - CC0 - https://freesound.org/s/624163/
+  [J08] "Hard Glass Impact" - deleted_user_3656686 - CC0 - https://freesound.org/s/418194/
+  [J09] "Breaking icicles 4" - AugustSandberg - CC0 - https://freesound.org/s/677718/
+  [J10] "ICEImpt_Ice Piece Drop On Frozen Puddle_Jaku5.wav" - jakubp.jp - CC0 - https://freesound.org/s/557110/
+  [J11] "unsheath_sword.wav" - Qat - CC0 - https://freesound.org/s/107589/
+  [J12] "Crystal Twinkle" - LaurenPonder - CC0 - https://freesound.org/s/639429/
+  [J13] "cymbal-reversed-glassy-resonance.wav" - burnttoys - CC0 - https://freesound.org/s/9523/
+  [J14] "ICEImpt_ImpactBreak01_InMotionAudio_FREESampleSunday" - InMotionAudio - CC0 - https://freesound.org/s/719169/
+  [J15] "Breaking icicles 2" - AugustSandberg - CC0 - https://freesound.org/s/677716/
+  [J16] "Deep Boom" - Za-Games - CC0 - https://freesound.org/s/539968/
+  [J17] "sword slash energy wave" - greyfeather - CC0 - https://freesound.org/s/724716/
+  [J18] "Icy Magic Cast" - DustyWind - CC0 - https://freesound.org/s/691005/
+  [J19] "FX Blizzard (JH).wav" - Johnnie_Holiday - CC0 - https://freesound.org/s/700233/
+  [J20] "Shock wave - wind.wav" - DanietzYT - CC0 - https://freesound.org/s/688085/
+  [J21] "Reverse Cymbal Shiny" - loganzsound - CC0 - https://freesound.org/s/774635/
+  [J22] "Glass panel shattering" - LukaCafuka - CC0 - https://freesound.org/s/758207/
+  [J23] "Bass Impact 3" - D4XX - CC0 - https://freesound.org/s/617043/
+  [J24] "Break something (ice/glass/...)" - Aurelon - CC0 - https://freesound.org/s/422633/
+  [J25] "imp_13.wav" - blaukreuz - CC0 - https://freesound.org/s/52147/
+  [J26] "Magical focus energy" - Iridiuss - CC0 - https://freesound.org/s/519415/
+  [J27] "Woosh" - florianreichelt - CC0 - https://freesound.org/s/683096/
+  [J28] "Far_Off_Boom_Without_Amplify.wav" - CaCtUs2003 - CC0 - https://freesound.org/s/147583/
+  [J29] "Unsheathed blade" - deleted_user_2906614 - CC0 - https://freesound.org/s/320521/
+  [J30] "Ice 6" - JarredGibb - CC0 - https://freesound.org/s/263918/
+  [J31] "Glass_Shards_Impact_05" - BlondPanda - CC0 - https://freesound.org/s/778608/
+  [J32] "quick woosh" - florianreichelt - CC0 - https://freesound.org/s/683101/
+  [J33] "Slash" - qubodup - CC0 - https://freesound.org/s/442903/
+  [J34] "Sword - Unsheathe" - Vrymaa - CC0 - https://freesound.org/s/770035/
+  [J35] "iceSpell.wav" - Relenzo2 - CC0 - https://freesound.org/s/160420/
+  [J36] "Sound Design Elements Impact SFX PS 016" - AudioPapkin - CC0 - https://freesound.org/s/754564/
+  [J37] "Ice 2 - Reverse" - JarredGibb - CC0 - https://freesound.org/s/263909/
+  [J38] "magicShield_block.wav" - rafaelzimrp - CC0 - https://freesound.org/s/570853/
+  [J39] "2022-01-14-crystal-bell-08.flac" - arseniiv - CC0 - https://freesound.org/s/614832/
+  [J40] "Glass Break" - unfa - CC0 - https://freesound.org/s/221528/
+  [J41] "Spell charge spin down" - Bertsz - CC0 - https://freesound.org/s/500913/
+  [J42] "wind_gust_short_sqeeeek.wav" - sqeeeek - CC0 - https://freesound.org/s/381853/
+  [J43] "Slow Motion Glass Shatter" - bevibeldesign - CC0 - https://freesound.org/s/349905/
+  [J44] "2022-01-14-crystal-bell-01.flac" - arseniiv - CC0 - https://freesound.org/s/614833/
+  [J45] "blizzard looped.aif" - m0ments - CC0 - https://freesound.org/s/679941/
+  [J46] "Quick Sword Draw.mp3" - FunWithSound - CC0 - https://freesound.org/s/417035/
+  [J47] "Shimmer" - adh.dreaming - CC0 - https://freesound.org/s/632344/
+  [J48] "ice sounds 10.wav" - creeeeak - CC0 - https://freesound.org/s/437324/
+  [J49] "swing.mp3" - GaussTheWizard - CC0 - https://freesound.org/s/367182/
+  [J50] "ski_04.wav" - blaukreuz - CC0 - https://freesound.org/s/52151/
+  [J51] "Ice Crack 1" - j_p_higgins - CC0 - https://freesound.org/s/262635/
+  [J52] "snd_fragment_retrieve.wav" - gristi - CC0 - https://freesound.org/s/562196/
+  [J53] "rock hitting icy lake" - ultraaxvii - CC0 - https://freesound.org/s/591152/
+  [J54] "Ice Magic Arrow_type 01" - lotteria001 - CC0 - https://freesound.org/s/709888/
+  [J55] "Heal - Rpg" - colorsCrimsonTears - CC0 - https://freesound.org/s/562292/
+  [J56] "Nice anime sword hit" - xkeril - CC0 - https://freesound.org/s/706204/
+  [J57] "Glass break hammer" - loganzsound - CC0 - https://freesound.org/s/784151/
+  [J58] "Sword_Clash (7).wav" - JohnBuhr - CC0 - https://freesound.org/s/326868/
+  Montagem (tools: ffmpeg; camadas cortadas, altura mudada, mixadas, ~-16 LUFS, pico -1.5 dBTP):
+  jux_corte_a: [J01] + [J02] x1.15
+  jux_corte_b: [J03] x1.05 + [J01] x0.90
+  jux_corte_c: [J04] x1.10 + [J02] x1.35
+  jux_acerto_1: [J05] + [J06]
+  jux_acerto_2: [J07] + [J08] + [J06] x1.12
+  jux_acerto_3: [J09] + [J10] + [J06] x0.90
+  jux_lamina_carga: [J11] + [J12]
+  jux_lamina_impacto: [J13] + [J14] + [J15] + [J16] x1.25
+  jux_lamina_corte: [J03] x0.95 + [J17] x0.95
+  jux_tempestade_conjura: [J18] x0.90
+  jux_tempestade_vento: [J19] + [J20] x1.30
+  jux_tempestade_explosao: [J21] + [J22] + [J09] + [J23]
+  jux_tempestade_acerto: [J24] x1.20 + [J25] x1.40
+  jux_rei_carga: [J26] + [J13] x1.10
+  jux_rei_queda: [J27] x0.80 + [J28] + [J14] x0.90 + [J29] x0.90
+  jux_rei_rachaduras: [J15] + [J30] x0.90
+  jux_rei_lascas: [J31] x1.20
+  jux_rei_estilhaca: [J09] + [J22] x0.95 + [J16] x1.30
+  jux_danca_1: [J32] x1.10 + [J01] x1.10
+  jux_danca_2: [J33] + [J01] x1.25
+  jux_danca_3: [J33] x0.88 + [J01] x1.05
+  jux_danca_4: [J04] x1.20 + [J02] x1.45
+  jux_danca_5: [J17] x0.85 + [J03] x0.90 + [J34]
+  jux_danca_acerto: [J35] + [J07] x1.25
+  jux_danca_x: [J05] + [J15] x1.05 + [J36] x1.20
+  jux_escudo_ergue: [J34]
+  jux_escudo_forma: [J37] + [J38] + [J39] x0.80
+  jux_escudo_crava: [J06] x0.75 + [J10] x0.90 + [J25]
+  jux_escudo_espinhos: [J17] x1.20 + [J35] x1.15
+  jux_escudo_espinho_acerto: [J07] + [J08] x1.10
+  jux_escudo_quebra: [J40] + [J15]
+  jux_zero_carga: [J41]
+  jux_zero_crava: [J29] x0.85 + [J10] x0.80
+  jux_zero_congela: [J30] x0.80
+  jux_zero_transforma: [J18] x0.75 + [J42]
+  jux_zero_onda: [J20] + [J43] x1.20
+  jux_zero_pilares: [J25] + [J14] x0.85 + [J23] x1.10
+  jux_zero_corte: [J17] x0.70 + [J32] x0.80
+  jux_zero_tempo: [J44] x0.70 + [J06] x1.30
+  jux_zero_explosao: [J43] + [J16] + [J09] x0.95 + [J14] x0.80
+  jux_zero_desfaz: [J45] x1.10 + [J12] x0.80
+  jux_nevasca_ergue: [J46] x0.90 + [J47]
+  jux_nevasca_vento: [J19] + [J45]
+  jux_nevasca_granizo: [J42] + [J48] + [J15]
+  jux_nevasca_acerto: [J48] + [J10] x1.30
+  jux_prisao_carga: [J13] x1.10
+  jux_prisao_corte: [J49] + [J01] x0.85
+  jux_prisao_rastro: [J50] x1.30 + [J51]
+  jux_prisao_forma: [J37] x1.10 + [J05] x0.90
+  jux_prisao_fecha: [J10] x0.90 + [J06] x0.65 + [J08] x0.90
+  jux_espelho_runas: [J06] + [J44] x1.20
+  jux_espelho_forma: [J12] + [J35] x1.30
+  jux_espelho_pronto: [J39] + [J52] x0.90
+  jux_espelho_reflete: [J53] + [J08]
+  jux_espelho_raio: [J54] x1.10 + [J14] x1.10
+  jux_espelho_quebra: [J22] x1.10
+  jux_coroa_carga: [J26] x1.20 + [J21]
+  jux_coroa_ergue: [J34] x1.15
+  jux_coroa_forma: [J47] + [J39] x0.75 + [J44] x0.90
+  jux_coroa_vira: [J29] x1.25 + [J13] x1.30
+  jux_coroa_cai: [J27] x1.10 + [J17] x0.90
+  jux_coroa_impacto: [J36] + [J15] + [J05] x0.95
+  jux_coroa_eco: [J31] + [J44] x0.60
+  jux_est_ergue: [J49] x1.05 + [J11] x1.20
+  jux_est_nuvem: [J45] x1.20 + [J37]
+  jux_est_crava_1: [J09] + [J16] x1.50
+  jux_est_crava_2: [J15] + [J10] + [J23] x1.60
+  jux_est_crava_3: [J09] + [J25] x0.80 + [J23] x1.40
+  jux_coracao_crava: [J10] + [J06] x0.80
+  jux_coracao_pulso: [J39] x0.65 + [J23] x1.60 + [J23] x1.60 + [J44] x0.80
+  jux_coracao_cura: [J55] + [J12]
+  jux_aurora_desce: [J47] x0.80
+  jux_aurora_ergue: [J29]
+  jux_aurora_coluna: [J12] + [J52] + [J36] x1.30
+  jux_aurora_runa: [J44] x1.40 + [J35] x0.80
+  jux_kelvin_aura: [J13] x1.20 + [J37]
+  jux_kelvin_avanco: [J32] x1.30 + [J42] x1.50
+  jux_kelvin_saque: [J11] x1.15 + [J04]
+  jux_kelvin_corte: [J56] + [J14] + [J28] x1.10
+  jux_kelvin_explode: [J57] + [J09] x0.85 + [J43] x1.30
+  jux_final_carga: [J26] x0.80 + [J21] + [J16]
+  jux_final_ergue: [J29] x0.75 + [J34] x0.80
+  jux_final_transforma: [J20] x0.90 + [J30] x0.70 + [J19]
+  jux_final_lua: [J12] x0.75 + [J47] x0.70
+  jux_final_cometa: [J27] x0.70 + [J13]
+  jux_final_explosao: [J43] + [J16] x0.90 + [J28] + [J09] x0.90 + [J14] x0.75
+  jux_final_estilhaco: [J15] + [J22] x0.80
+  jux_lanca_carga: [J54]
+  jux_lanca_arremesso: [J17] x1.10 + [J32] x1.50
+  jux_lanca_impacto: [J14] + [J24] + [J23] x1.20
+  jux_defender: [J58] x0.90 + [J06]
+
+Sons realistas de combate (assets/sfx/real/, 2026-11-29, pedido: "sons mais realistas, nao cartunescos"), cortados e com volume igualado (ffmpeg):
+- corte_*, pancada_*, flecha_*: "Fleshy Fight Sounds" - Will Leamon (willleamon) - OGA-BY 3.0 (credito obrigatorio) - https://opengameart.org/content/fleshy-fight-sounds
+- swing_*: "Swishes Sound Pack" - artisticdude - CC0 - https://opengameart.org/content/swishes-sound-pack
+- soco_*: "37 hits/punches" - qubodup (Independent Nu Ljudbank) - CC0 - https://opengameart.org/content/37-hitspunches
+- gelo_*, fogo_*, vento_*, agua_*, terra_*, sombra_*: "150 Combat Sound Effects" - untamedpixels - CC0 - https://opengameart.org/content/150-combat-sound-effects
+- quebra_*: "Ice breaking/shattering" - ignasd - CC0 - https://opengameart.org/content/ice-breakingshattering
+- metal_*, espada_*: "20 Sword Sound Effects (Attacks and Clashes)" - starninjas - CC0 - https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+- neve_*: passos na neve do jogo ("Walking in Snow" - Corsica_S, CC0)
+
+felipe_falcao (trocado 2026-11-29, "por outro som do falcao, menos chato"): "Bald Eagle Screams" (eagle3) - pla1554alaska, via qubodup - CC-BY 3.0 (credito obrigatorio) - https://opengameart.org/content/bald-eagle-screams. O antigo ficou em ref/sons_antigos.
+
+Fonte dos numeros e palavras da luta (assets/fontes/Cinzel.ttf, 2026-11-29): "Cinzel" - The Cinzel Project Authors (Natanael Gama) - SIL Open Font License 1.1 (licenca em assets/fontes/Cinzel_OFL.txt) - https://github.com/NDISCOVER/Cinzel
+
+2026-11-30 - sons novos dos golpes do Acolito (tools/sons_acolito.py; os antigos ficaram em acolito_*_v1):
+acolito_carga, acolito_esfera, acolito_explode, acolito_drenar, acolito_vazio: feitos a partir de
+  "3 Dark Magic Spells" - qubodup - CC0 - https://opengameart.org/content/3-dark-magic-spells
+  "Energy Drain" - qubodup - CC0 - https://opengameart.org/content/energy-drain
+  "Ghost Breath" - qubodup - CC0 - https://opengameart.org/content/ghost-breath
+  mais graves, com eco de pedra e um grave sintetizado por baixo.
+Ronda do festival (2026-12-02, CC0):
+- caneca_brinde (metalPot1), aro_encaixa (metalLatch), escada_range (creak1), lenha_baque (chop), pano_mexe (cloth2), saco_cai (dropLeather), saquinho (handleSmallLeather): "RPG Audio" - Kenney (kenney.nl) - https://opengameart.org/content/50-rpg-sound-effects - CC0
+- gole: feito por codigo no proprio projeto (sem licenca de terceiros)
+- costas_estalo: feito por codigo no proprio projeto (sem licenca de terceiros)
+- sininho (o laco do Sir Bacon): feito por codigo no proprio projeto (sem licenca de terceiros)
+- palmas: feito por codigo no proprio projeto (sem licenca de terceiros)
+- fogos_show (15 s de 8.6 s a 23.6 s, com fade): "Fireworks display 2" - waxsocks - CC0 - https://freesound.org/s/254836/ - o show de fogos do brinde (R9d)
+
+2026-12-04 - sons novos dos poderes do ataque (5C-5c; os anteriores ficaram em *_v2), montados no proprio projeto (tom mais grave, mistura e eco):
+- acolito_carga, acolito_esfera, acolito_explode, acolito_drenar, acolito_vazio (v3, 2026-12-04: 'parece barulho de animado'): gravacoes de
+  assets/sfx/real (sombra, fogo, vento, terra: "150 Combat Sound Effects" - untamedpixels - CC0 - https://opengameart.org/content/150-combat-sound-effects)
+  graves e abafadas, com o ronco de "3 Dark Magic Spells" - qubodup - CC0 - https://opengameart.org/content/3-dark-magic-spells
+- som_borin_martelada: "Earth Element Magic Spell" - CC0 - https://opengameart.org/content/earth-element-magic-spell (+ stones_03)
+- som_ingrid_lagrima: "Cure Magic" (Cure3) - CC0 - https://opengameart.org/content/cure-magic
+- som_oskar_tambor (Tora do Medo), som_ingrid_sopa, som_oskar_abraco, som_borin_abraco: "80 CC0 RPG SFX" (wood, stones, creature_slime, creature_monster) - CC0 - https://opengameart.org/content/80-cc0-rpg-sfx (a sopa tem um pouco de magical_6)
+- ofego (o morador ofegando na volta, 5C-6): feito por codigo no proprio projeto (ruido filtrado, sem licenca de terceiros)
+- fin_madeira_racha (a tora de sombra rachando na finalização do Oskar, 5C-6): wood_04 + wood_03 + stones_04 do "80 CC0 RPG SFX" - CC0 - https://opengameart.org/content/80-cc0-rpg-sfx, mais graves e misturados. fin_passo = cópia de assets/vila/passo_neve_1 para a luta.

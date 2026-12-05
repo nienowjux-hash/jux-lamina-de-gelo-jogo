@@ -1,0 +1,2 @@
+// gerado por tools/garganta_circulo_vivo.py - nao editar a mao
+window.GCIRC_DADOS={"panos": [{"url": "m/aaea87cc5ba6bfae421e.webp", "x": 225.65, "y": 92.44, "w": 65.45, "h": 133.21, "topo": 92.4, "base": 225.6}, {"url": "m/d844f9b68343da09e6f6.webp", "x": 764.78, "y": 91.87, "w": 66.03, "h": 133.78, "topo": 91.9, "base": 225.6}], "cristais": {"url": "m/2235ee0719a367811c0e.webp", "x": 78, "y": 187}};

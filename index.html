@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jux e a Lâmina de Gelo</title>
+<style>html,body{margin:0;height:100%;background:#03050c;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block;background:#03050c}</style>
+</head><body><iframe id="jogo" title="Jux e a Lâmina de Gelo" allow="fullscreen; autoplay" allowfullscreen></iframe>
+<script>
+// MOLDURA (2026-11-20): o jogo roda aqui dentro; a tela cheia e desta pagina, entao nao sai quando o mapa ou a luta trocam
+window.JUX_MOLDURA=true;window.JUX_DEMO=true;
+var REG=['vila','trilha','garganta','vale','caverna','pico','rio','cinzas','brasaria','praca','casas','forja','chiqueiro','portao','altar','floresta','trilha1','trilha2','trilha3','garganta1','garganta2','vale1','vale2','pico1','pico2','caverna1','caverna2'];   // (2026-12-04, demo) + bairros e trechos do mundo novo: o F5/Continuar voltava para a Praca   // todo mapa novo entra aqui (2026-11-22: o rio e a trilha das cinzas abriam na vila)
+var ir=new URLSearchParams(location.search).get('ir');
+if(!ir||!/^[a-z0-9_]+[.]html([?#].*)?$/.test(ir)){var r='endgame';   // sem save: a tela de titulo (antes abria a vila ANTIGA)
+  try{var s=JSON.parse(localStorage.getItem('jux_save')||'null');if(s&&REG.indexOf(s.local)>=0)r=(s.local==='vila'&&s.mundo2)?'praca':(window.JUX_DEMO&&/^(rio|cinzas|brasaria)$/.test(s.local))?'portao':s.local;}catch(e){}
+  ir=r+'.html';}
+var f=document.getElementById('jogo');f.src=ir;
+try{history.replaceState(null,'',location.pathname);}catch(e){}
+f.addEventListener('load',function(){try{document.title=f.contentDocument.title||document.title;}catch(e){}try{f.contentWindow.focus();}catch(e){}});
+addEventListener('focus',function(){try{f.contentWindow.focus();}catch(e){}});
+</script></body></html>

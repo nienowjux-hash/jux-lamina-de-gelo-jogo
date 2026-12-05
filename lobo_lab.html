@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>END GAME — Laboratório dos lobos</title>
+<!-- LABORATORIO DOS LOBOS (2026-11-28, pedido: "quero um lab para testar as lutas contra os lobos, visualizar e mudar").
+     Monta um encontro (jux_encontro) e abre a luta de verdade (index.html), que volta para ca.
+     O jogo salvo de verdade e guardado em 'jux_save_lab_backup' antes da luta e volta intacto quando esta pagina abre. -->
+<style>
+html,body{margin:0;min-height:100%;background:#050b18;color:#e8f6ff;font-family:"Trebuchet MS",sans-serif}
+#fundo{position:fixed;inset:0;background:#000 url('assets/batalha/fundo_trilha_acamp.jpg') center/cover;opacity:.35}
+main{position:relative;max-width:860px;margin:0 auto;padding:22px}
+h1{margin:0 0 4px;font-size:30px;color:#f2fdff;text-shadow:0 0 12px #5fd8ff}
+.sub{color:#9fdcff;margin-bottom:16px}
+.caixa{background:#0b1b33ee;border:2px solid #2f6f9e;border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.caixa h2{margin:0 0 10px;font-size:17px;color:#ffe27a}
+.grupos{display:flex;flex-wrap:wrap;gap:8px}
+.grupos button,.op button{border:2px solid #3f86b8;background:#0f2748;color:#cfeeff;border-radius:8px;padding:8px 12px;font:bold 14px "Trebuchet MS",sans-serif;cursor:pointer}
+.grupos button.sel,.op button.sel{background:#7fe3ff;color:#06203a;border-color:#fff}
+.linha{display:grid;grid-template-columns:190px 1fr 70px;align-items:center;gap:10px;margin:8px 0}
+.linha input{width:100%}
+.linha b{text-align:right;color:#fff}
+.op{display:flex;gap:8px;align-items:center;margin:6px 0}
+.op span{width:190px}
+#lutar{display:block;width:100%;padding:14px;border:0;border-radius:10px;background:#ff6a5a;color:#fff;font:bold 22px "Trebuchet MS",sans-serif;cursor:pointer;letter-spacing:.06em}
+#lutar:hover{background:#ff8575}
+#resultado{min-height:22px;color:#7dffa8;font-weight:bold}
+#ficha{font-size:14px;color:#bfe3ff;line-height:1.6}
+.dica{font-size:12px;color:#7fa6c6;margin-top:6px}
+a{color:#9fe8ff}
+</style>
+</head>
+<body>
+<div id="fundo"></div>
+<main>
+  <h1>Laboratório dos lobos</h1>
+  <div class="sub">Monte a luta, clique em LUTAR e veja na batalha de verdade. Depois ela volta para cá. O seu jogo salvo não muda.</div>
+  <div id="resultado"></div>
+
+  <div class="caixa"><h2>Quem aparece</h2>
+    <div class="grupos" id="grupos"></div>
+  </div>
+
+  <div class="caixa"><h2>Força dos lobos</h2>
+    <div class="linha"><span>Nível dos lobos</span><input id="nv" type="range" min="1" max="15" value="3"><b id="nv_v"></b></div>
+    <div class="linha"><span>Vida (×)</span><input id="hp" type="range" min="0.3" max="3" step="0.1" value="1"><b id="hp_v"></b></div>
+    <div class="linha"><span>Força do ataque (×)</span><input id="forca" type="range" min="0.3" max="3" step="0.1" value="1"><b id="forca_v"></b></div>
+    <div class="linha"><span>Velocidade (×)</span><input id="vel" type="range" min="0.3" max="3" step="0.1" value="1"><b id="vel_v"></b></div>
+    <div id="ficha"></div>
+  </div>
+
+  <div class="caixa"><h2>O seu time</h2>
+    <button id="tudo" style="display:block;width:100%;margin:4px 0 10px;padding:10px;border:2px solid #ffe27a;border-radius:8px;background:#3a2d06;color:#ffe27a;font:bold 16px 'Trebuchet MS',sans-serif;cursor:pointer">★ Liberar todas as habilidades (nível 99, time completo, treino)</button>
+    <div class="linha"><span>Nível do time</span><input id="nj" type="range" min="1" max="99" value="3"><b id="nj_v"></b></div>
+    <div class="op"><span>Bino junto</span><button data-b="1">Sim</button><button data-b="0">Não</button></div>
+    <div class="op"><span>Felipe junto</span><button data-fe="1">Sim</button><button data-fe="0">Não</button></div>
+    <div class="op"><span>Ressonância cheia</span><button data-rs="1">Sim</button><button data-rs="0">Não</button></div>
+    <div class="op"><span>Inimigos de treino</span><button data-tr="1">Sim (não morrem, quase não atacam, MP sem fim)</button><button data-tr="0">Não</button></div>
+    <div class="op"><span>Fundo da luta</span><button data-f="trilha_acamp">Acampamento</button><button data-f="trilha">Trilha 1</button><button data-f="trilha2">Trilha 2</button></div>
+    <div class="op"><span>Efeitos das habilidades do Jux</span><button data-fx="1">Novo (por código)</button><button data-fx="0">Antigo</button></div>
+    <div class="dica">Equipamento, itens e Ecos são os do seu jogo salvo. A vida começa cheia. Na luta: Magia → escolha a habilidade (nível alto libera todas).</div>
+  </div>
+
+  <button id="lutar">LUTAR</button>
+  <div class="dica" style="margin-top:12px"><a href="endgame.html">Voltar para a tela de entrada</a></div>
+</main>
+<script>
+'use strict';
+const BK='jux_save_lab_backup',CFG='jux_lobo_lab';
+// 1) se voltou de uma luta: o jogo salvo de verdade volta
+try{const b=localStorage.getItem(BK);if(b!==null){if(b==='')localStorage.removeItem('jux_save');else localStorage.setItem('jux_save',b);localStorage.removeItem(BK);}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('jux_volta_luta')||'null');if(v&&Date.now()-v.t<600000){localStorage.removeItem('jux_volta_luta');
+  document.getElementById('resultado').textContent='Última luta: '+(v.res==='win'?'VITÓRIA':v.res==='fuga'?'fugiu':'derrota');}}catch(e){}
+const GRUPOS=[['1 lobo',['lobo']],['2 lobos',['lobo','lobo']],['3 lobos',['lobo','lobo','lobo']],['4 lobos',['lobo','lobo','lobo','lobo']],
+  ['Lobo Alfa',['lobo'],true],['Lobo Alfa + 2 lobos',['lobo','lobo','lobo'],true],['Lobo + goblin',['lobo','goblin']],['2 lobos + goblin',['lobo','lobo','goblin']]];
+let cfg={g:1,nv:3,hp:1,forca:1,vel:1,nj:3,bino:1,felipe:0,res:0,treino:0,fundo:'trilha_acamp'};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem(CFG)||'{}'));}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('jux_save')||'null');if(s&&s.nivel&&!localStorage.getItem(CFG))cfg.nj=s.nivel;}catch(e){}
+const $=id=>document.getElementById(id);
+const gb=$('grupos');GRUPOS.forEach((g,i)=>{const b=document.createElement('button');b.textContent=g[0];b.onclick=()=>{cfg.g=i;mostra();};gb.appendChild(b);});
+for(const k of ['nv','hp','forca','vel','nj']){$(k).value=cfg[k];$(k).oninput=()=>{cfg[k]=+$(k).value;mostra();};}
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{cfg.bino=+b.dataset.b;mostra();});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{cfg.fundo=b.dataset.f;mostra();});
+for(const [at,k] of [['fe','felipe'],['rs','res'],['tr','treino']])document.querySelectorAll('[data-'+at+']').forEach(b=>b.onclick=()=>{cfg[k]=+b.dataset[at];mostra();});
+$('tudo').onclick=()=>{Object.assign(cfg,{nj:99,bino:1,felipe:1,res:1,treino:1});$('nj').value=99;mostra();};
+const fxOn=()=>{try{return localStorage.getItem('jux_fx_codigo')!=='0';}catch(e){return true;}};
+document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('jux_fx_codigo',b.dataset.fx);}catch(e){}mostra();});
+function mostra(){
+  [...gb.children].forEach((b,i)=>b.classList.toggle('sel',i===cfg.g));
+  document.querySelectorAll('[data-b]').forEach(b=>b.classList.toggle('sel',+b.dataset.b===cfg.bino));
+  document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('sel',b.dataset.f===cfg.fundo));
+  for(const [at,k] of [['fe','felipe'],['rs','res'],['tr','treino']])document.querySelectorAll('[data-'+at+']').forEach(b=>b.classList.toggle('sel',+b.dataset[at]===+cfg[k]));
+  document.querySelectorAll('[data-fx]').forEach(b=>b.classList.toggle('sel',(b.dataset.fx==='1')===fxOn()));
+  $('nv_v').textContent=cfg.nv;$('nj_v').textContent=cfg.nj;
+  for(const k of ['hp','forca','vel'])$(k+'_v').textContent='×'+(+cfg[k]).toFixed(1);
+  const G=GRUPOS[cfg.g];
+  $('ficha').innerHTML='Luta: <b>'+G[0]+'</b> nível '+cfg.nv+(cfg.hp!=1||cfg.forca!=1||cfg.vel!=1?' · vida ×'+(+cfg.hp).toFixed(1)+', força ×'+(+cfg.forca).toFixed(1)+', velocidade ×'+(+cfg.vel).toFixed(1):' · valores normais do jogo')+
+    '<br>Time: nível '+cfg.nj+' · Jux'+(cfg.bino?' + Bino':'')+(cfg.felipe?' + Felipe':'')+(cfg.res?' · Ressonância cheia':'')+(cfg.treino?' · treino':'');
+  try{localStorage.setItem(CFG,JSON.stringify(cfg));}catch(e){}}
+mostra();
+$('lutar').onclick=()=>{
+  const G=GRUPOS[cfg.g];
+  try{
+    const real=localStorage.getItem('jux_save');
+    localStorage.setItem(BK,real===null?'':real);
+    const s=real?JSON.parse(real):{versao:1};
+    s.versao=s.versao||1;s.nivel=cfg.nj;s.exp=0;s.vida={};s.local=s.local||'trilha1';
+    s.bino=cfg.bino?Object.assign({},s.bino||{},{ativo:true,nivel:Math.max(1,cfg.nj)}):Object.assign({},s.bino||{},{ativo:false});
+    s.felipe=cfg.felipe?Object.assign({},s.felipe||{},{ativo:true,nivel:Math.max(1,cfg.nj),exp:0}):Object.assign({},s.felipe||{},{ativo:false});
+    s.formacao=null;
+    localStorage.setItem('jux_save',JSON.stringify(s));
+    localStorage.setItem('jux_encontro',JSON.stringify({regiao:'trilha1',tipos:G[1],nv:cfg.nv,volta:'lobo_lab.html',elite:!!G[2],
+      lab:{hp:+cfg.hp,forca:+cfg.forca,vel:+cfg.vel,res:!!cfg.res,treino:!!cfg.treino},fundoLab:cfg.fundo}));
+  }catch(e){alert('Não deu para montar a luta: '+e);return;}
+  location.href='batalha.html?t='+Date.now();};
+</script>
+</body>
+</html>

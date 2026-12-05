@@ -1,0 +1,29 @@
+Sons da vila - todos CC0 (dominio publico), credito opcional:
+- musica_vila: "Snow Theme" - CleytonKauffman - https://opengameart.org/content/snow-theme
+- vento: "Winter Wind" - wipics - https://opengameart.org/content/winter-wind
+- passo_0..3: "50 RPG sound effects" (footstep) - Kenney - https://opengameart.org/content/50-rpg-sound-effects
+
+Musicas da vila (o botao "Musica" troca entre elas):
+- musica_vila_1: "Snowy Village" - Louswan - CC-BY 3.0 - opengameart.org/content/snowy-village
+- musica_vila_2: "Morning Frost" (RPG Orchestral Essentials) - Jonathan Shaw - CC-BY 3.0 - opengameart.org/node/97452
+- musica_vila_3: "Snowland Town" - CC-BY 3.0 - autor na pagina: opengameart.org/content/snowland-town (creditar antes de publicar o jogo)
+- musica_vila (antiga): "Snow Theme" - CleytonKauffman - CC0
+
+Sons:
+- bigorna_0..2: "Hammer on Anvil" - CC0 - opengameart.org/node/108999 (cortado em batidas)
+- porco_0..3, porco_guincho: "Pig SFX Pack" - vinrax - CC-BY 3.0 - opengameart.org/content/pig-sfx-pack
+
+musica_caverna.ogg/.mp3 — "Dark Ambience Loop", Iwan Gabovitch (qubodup), OpenGameArt.org, CC-BY 3.0. Música tensa do interior da caverna do lobo.
+- galinha_0, galinha_1, galinha_susto (galinhas do Chiqueiro; recortes): "Chicken Sound Effect" - IMadeIt - CC-BY 3.0 - opengameart.org/content/chicken-sound-effect
+- lama_passo_0..3 (Jux andando na lama do Chiqueiro; mud_10/13/19/20 cortados e normalizados): "25 CC0 mud sfx" - rubberduck - CC0 - opengameart.org/content/25-cc0-mud-sfx
+- bola_neve.png: recortada da folha do Tico (ref/vila2/tico_acoes.png), desenho do proprio jogo
+- riacho (agua correndo da Floresta): "Sea and river wave sounds" - RandomMind - CC0 - opengameart.org/content/sea-and-river-wave-sounds (o mesmo do rio do Cap. 3, normalizado)
+- raposa_espia, raposa_feliz, raposa_susto, raposa_pedra (raposinha da toca da Floresta; recortes/tom mudado): "Raccoon Chatter" - AntumDeluge (de video de jnargus) - CC-BY 3.0 - opengameart.org/content/raccoon-chatter
+- raposa_fareja (raposinha cheirando; recorte): "Hedgehog examples" - Felis Chaus - CC0 - opengameart.org/content/hedgehog-examples
+- raposa.png (folha da raposinha): desenho do proprio jogo
+
+Corvos do acampamento goblin (assets/vila/corvo_*, 2026-11-28), todos CC0:
+corvo_0: "Crow Caw" - zeroisnotnull - https://opengameart.org/content/crow-caw
+corvo_1: "Crow" - fvcalderan - https://opengameart.org/content/crow
+corvo_bando: "Crows singing" - ignasd - https://opengameart.org/content/crows-singing
+pingo_0..pingo_3 (as gotas pingando dos pingentes da árvore seca, praça de manhã) — "Ambient Water Drips" (amb_waterdrip_1..4), Blender Foundation (Yo Frankie!), enviado por Lamoot no OpenGameArt (https://opengameart.org/content/ambient-water-drips), licença CC-BY 3.0. Cortado o silêncio do começo e volume mais baixo.

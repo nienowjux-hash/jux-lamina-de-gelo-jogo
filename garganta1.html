@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>END GAME — Garganta Gelada: o acampamento</title>
+<style>
+html,body{margin:0;height:100%;background:#03050c;overflow:hidden;font-family:"Trebuchet MS",sans-serif}
+#wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+canvas{width:min(100vw,177.78vh);height:auto;aspect-ratio:16/9;touch-action:none;cursor:pointer}
+#carregando{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(#0f2440,#03050c 70%);color:#bff0ff;font:bold 20px "Trebuchet MS",sans-serif;letter-spacing:2px}
+#carregando .floco{font-size:64px;line-height:1;color:#e8fbff;text-shadow:0 0 18px #5fd8ff,0 0 40px #2a8fd0;animation:gira 2.4s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+#carregando.troca{background:#000}#carregando.troca>*{display:none}
+.bt{position:fixed;top:10px;z-index:9;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;background:#7fd6f5;color:#0c1a2a;font:bold 14px "Trebuchet MS",sans-serif}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c" width="960" height="540"></canvas></div>
+<div id="carregando"><div class="floco">&#10052;</div><div>CARREGANDO&hellip;</div></div>
+<script>try{if(sessionStorage.getItem('chega2'))document.getElementById('carregando').className='troca';}catch(e){}</script>
+<button class="bt" id="voltar" style="left:10px">&#9664; Voltar ao jogo</button>
+<button class="bt" id="abertura" style="left:180px">&#9654; Abertura</button>
+<button class="bt" id="musica" style="right:10px">&#9835; Música: ligada</button>
+<script>window.REGIAO='garganta1';window.ZOOM_MAPA=1.45;window.__praca_teste=true;</script>
+<script src="carrega.js?v=f3a"></script>
+<script src="itens_icones.js?v=1795443614"></script>
+<script src="itens_bau.js?v=1795117438"></script>
+<script src="jogo.js?v=f1b"></script>
+<script src="tutorial.js?v=1795226200"></script>
+<script src="bino_habs.js?v=1795225300"></script>
+<script src="felipe_habs.js?v=1795470609"></script>
+<script src="jux_habs.js?v=1795117438"></script>
+<script src="ecos.js?v=1795443614"></script>
+<script src="missoes.js?v=p2a"></script>
+<script src="ecos_retratos.js?v=fr2"></script>
+<script src="habs_ficha.js?v=1795470609"></script>
+<script src="elementos_dados.js?v=1"></script>
+<script src="elementos_herois.js?v=2"></script>
+<script src="vila_menu.js?v=f1c"></script>
+<script src="formacao.js?v=rs1"></script>
+<script src="ecos_tela.js?v=1795443901"></script>
+<script src="grupo_tela.js?v=rs2"></script>
+<script src="saves.js?v=f1a"></script>
+<script src="minimapa.js?v=e9h"></script>
+<script src="descobertas.js?v=c2b"></script>
+<script src="bestiario.js?v=c5a"></script>
+<script src="capitao_mapa.js?v=1795117438"></script>
+<script src="floco_mapa.js?v=1795117438"></script>
+<script src="chefes.js?v=v1d"></script>
+<script src="vila_heroi.js?v=1795660003"></script>
+<script src="vila_deslize.js?v=1795117438"></script>
+<script src="neve_pisada.js?v=1795117438"></script>
+<script src="garganta1_dados.js?v=g1e"></script>
+<script src="garganta1_corvos.js?v=1"></script>
+<script src="vila_retratos.js?v=f4b"></script>
+<script src="vila_npc_halvard.js?v=1795117438"></script>
+<script src="vila_npc_bino.js?v=1795662564"></script>
+<script src="vila2_parado.js?v=f2a"></script>
+<script src="vila2_rastro.js?v=r2"></script>
+<script src="vila2_bino_andar.js?v=b4"></script>
+<script src="vila_motor.js?v=f2k"></script>
+<script>// trilha nova, trecho 2 (P8): lago congelado e boca da caverna do lobo
+mundo2Inicio();   // P7 parte 1: entrada / save / jogo novo (vila_motor.js)
+// as folhas de correr ainda sao chibi: ate chegarem as novas, correr usa a caminhada adulta mais rapida
+try{folhaCorrida=()=>null;}catch(e){}</script>
+<script src="tela_cheia.js?v=e9d"></script>
+</body>
+</html>

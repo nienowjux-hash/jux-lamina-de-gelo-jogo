@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>END GAME — Laboratório de efeitos</title>
+<!-- LABORATORIO DE EFEITOS (2026-11-29): escolhe quem testar (Jux, Bino, Felipe ou um inimigo), abre a luta de treino com
+     um painel de botoes (lab_fx.js) e guarda as anotacoes de cada habilidade (localStorage 'jux_fx_notas').
+     O jogo salvo de verdade e guardado antes e volta quando esta pagina abre (igual ao lobo_lab.html). -->
+<style>
+html,body{margin:0;min-height:100%;background:#050b18;color:#e8f6ff;font-family:"Trebuchet MS",sans-serif}
+#fundo{position:fixed;inset:0;background:#000 url('assets/batalha/fundo_trilha_acamp.jpg') center/cover;opacity:.3}
+main{position:relative;max-width:980px;margin:0 auto;padding:22px}
+h1{margin:0 0 4px;font-size:30px;text-shadow:0 0 12px #5fd8ff}
+.sub{color:#9fdcff;margin-bottom:16px}
+.caixa{background:#0b1b33ee;border:2px solid #2f6f9e;border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.caixa h2{margin:0 0 10px;font-size:17px;color:#ffe27a}
+.grade{display:flex;flex-wrap:wrap;gap:8px}
+.grade button{border:2px solid #3f86b8;background:#0f2748;color:#cfeeff;border-radius:8px;padding:9px 13px;font:bold 14px "Trebuchet MS",sans-serif;cursor:pointer}
+.grade button:hover{background:#7fe3ff;color:#06203a}
+.grade button.heroi{font-size:17px;padding:12px 20px;border-color:#ffe27a}
+.grade button .n{display:block;font-size:11px;font-weight:normal;opacity:.75}
+textarea{width:100%;box-sizing:border-box;height:220px;background:#061226;color:#dff2ff;border:1px solid #24507a;border-radius:6px;font:13px "Trebuchet MS"}
+.acoes button{border:0;border-radius:6px;padding:9px 14px;margin-right:8px;font:bold 14px "Trebuchet MS";cursor:pointer;background:#7fd6f5;color:#06203a}
+#msg{color:#7dffa8;font-weight:bold;margin-left:6px}
+</style>
+</head>
+<body>
+<div id="fundo"></div>
+<main>
+  <h1>Laboratório de efeitos</h1>
+  <div class="sub">Escolha quem testar. Na luta aparece um painel com cada habilidade ou golpe. Os inimigos não morrem e o time fica sempre cheio. O seu jogo salvo não muda.</div>
+  <div class="caixa"><h2>O time</h2><div class="grade" id="time"></div></div>
+  <div class="caixa"><h2>Inimigos</h2><div class="grade" id="inims"></div></div>
+  <div class="caixa"><h2>Suas anotações</h2>
+    <textarea id="notas" readonly placeholder="Ainda não tem anotação. Escreva no painel da luta, embaixo de cada habilidade."></textarea>
+    <div class="acoes" style="margin-top:8px"><button id="copiar">Copiar anotações</button><button id="limpar" style="background:#ff9a8a">Apagar anotações</button><span id="msg"></span></div>
+    <div style="font-size:12px;color:#7fa6c6;margin-top:6px">Depois de copiar, é só colar aqui na conversa que eu arrumo cada uma.</div>
+  </div>
+  <div style="font-size:13px"><a style="color:#9fe8ff" href="lobo_lab.html">Laboratório dos lobos</a> · <a style="color:#9fe8ff" href="endgame.html">Tela de entrada</a></div>
+</main>
+<script src="combate.js"></script>
+<script>
+'use strict';
+const BK='jux_save_lab_backup',NOTAS='jux_fx_notas';
+try{const b=localStorage.getItem(BK);if(b!==null){if(b==='')localStorage.removeItem('jux_save');else localStorage.setItem('jux_save',b);localStorage.removeItem(BK);}}catch(e){}
+try{localStorage.removeItem('jux_volta_luta');}catch(e){}
+const $=id=>document.getElementById(id);
+function abre(labfx,tipos){
+  try{const real=localStorage.getItem('jux_save');localStorage.setItem(BK,real===null?'':real);
+    const s=real?JSON.parse(real):{versao:1};s.versao=s.versao||1;s.nivel=99;s.exp=0;s.vida={};s.local=s.local||'trilha1';s.mundo2=true;
+    s.bino=Object.assign({},s.bino||{},{ativo:true,nivel:99});s.felipe=Object.assign({},s.felipe||{},{ativo:true,nivel:99,exp:0});s.formacao=null;
+    localStorage.setItem('jux_save',JSON.stringify(s));localStorage.setItem('jux_fx_codigo','1');
+    localStorage.setItem('jux_encontro',JSON.stringify({regiao:'trilha1',tipos,nv:5,volta:'efeitos_lab.html',lab:{hp:1,forca:1,vel:1,res:true,treino:true},fundoLab:'trilha_acamp',labfx}));
+  }catch(e){alert('Não deu para abrir: '+e);return;}
+  location.href='batalha.html?t='+Date.now();}
+for(const [k,n] of [['jux','Jux'],['bino','Bino'],['felipe','Felipe']]){const b=document.createElement('button');b.className='heroi';b.textContent=n;b.onclick=()=>abre(k,['lobo','lobo']);$('time').appendChild(b);}
+const vistos=new Set();
+for(const [tipo,T] of Object.entries(typeof TIPOS_INIMIGO==='object'?TIPOS_INIMIGO:{})){if(tipo.endsWith('_f2'))continue;const nome=T.nome||tipo;if(vistos.has(nome+tipo))continue;vistos.add(nome+tipo);
+  const b=document.createElement('button');b.innerHTML=nome+'<span class="n">'+((T.golpes||[]).length||1)+' golpe(s)</span>';b.onclick=()=>abre('inim:'+tipo,[tipo]);$('inims').appendChild(b);}
+function mostraNotas(){let n={};try{n=JSON.parse(localStorage.getItem(NOTAS)||'{}');}catch(e){}
+  $('notas').value=Object.entries(n).map(([k,v])=>'- '+k+': '+v.replace(/\n+/g,' ')).join('\n');}
+mostraNotas();
+$('copiar').onclick=async()=>{mostraNotas();try{await navigator.clipboard.writeText($('notas').value);$('msg').textContent='Copiado!';}catch(e){$('notas').select();document.execCommand('copy');$('msg').textContent='Copiado!';}};
+$('limpar').onclick=()=>{if(confirm('Apagar todas as anotações?')){localStorage.removeItem(NOTAS);mostraNotas();$('msg').textContent='Apagadas.';}};
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+// gerado por tools/garganta_luta_vivo.py - nao editar a mao
+window.GACAMP_DADOS={"pano": {"url": "m/5c6542472cf8c8c5446d.webp", "x": 679.23, "y": 91.87, "w": 38.47, "h": 55.12, "topo": 93.0, "base": 145.3}, "fogo": {"atlas": "m/98604369271d88703290.webp", "w": 163, "h": 140, "base": [81.7, 137.8], "larg": 53.724999999999994, "lugares": [[431.77033492822966, 231.96172248803828, 26.411483253588518]]}, "corvos": [[776.3, 100.5], [765.9, 125.2], [826.8, 112.5]], "escCorvo": 0.64};

@@ -1,0 +1,2 @@
+// gerado por tools/cut_vento_cenario.py - nao editar a mao
+window.VENTO_CENARIO={"barraca": {"atlas": "m/a6de75eeaf31d3532295.webp", "w": 415, "h": 287, "ancora": [231.4, 286.0], "n": 8, "alt": 285.0, "larg": 392.5}, "pinheiro": {"atlas": "m/9635ce66b301bd840abc.webp", "w": 346, "h": 363, "ancora": [219.5, 362.0], "n": 8, "alt": 358.5, "larg": 261.5}, "arbusto": {"atlas": "m/8c2f6585b5a0b2b2d3e5.webp", "w": 368, "h": 253, "ancora": [233.5, 252.0], "n": 8, "alt": 238.0, "larg": 312.5}};
