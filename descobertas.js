@@ -69,6 +69,25 @@ const DESCOBERTAS = [
    fala:[['Jux','Um moinho com a roda presa no gelo. Alguém morava aqui e saiu com pressa.'],['Aurora','Os lobos tomaram o vale depois que a Ordem passou, Portador.'],['Jux','Então a Ordem nem precisou expulsar ninguém. Mandou os lobos fazerem isso.']]},
 ];
 const PREMIO_DESC = {trilha:{gil:80, item:'hipocao', n:2, txt:'80 gil e 2 Hi-Poções'}, garganta:{gil:120, item:'fenix', n:1, txt:'120 gil e uma Pena de Fênix'}, vale:{gil:100, item:'eter', n:2, txt:'100 gil e 2 Éteres'}, caverna:{gil:150, item:'hipocao', n:2, txt:'150 gil e 2 Hi-Poções'}, pico:{gil:80, item:'elixir', n:1, txt:'80 gil e um Elixir'}};
+// PRÊMIO DE EXPLORAR NO MUNDO NOVO (PLANO_FORJA.md parte 3, 2026-12-05): os trechos novos (garganta1/2...) nao batiam com PREMIO_DESC
+// (nomes antigos) e achar tudo nao pagava nada. Agora: achar TODAS as descobertas de uma ZONA (os trechos juntos) da uma PEÇA RARA.
+// Continente novo = zonas novas aqui. Vale tambem para quem ja tinha achado tudo antes (premioZonaPendente ao abrir o mapa).
+const ZONAS_DESC = {
+  trilha:   {trechos:['trilha1','trilha2','trilha3'], de:'da', nome:'Trilha dos Pinheiros', gil:80,  item:'hipocao', n:2},
+  garganta: {trechos:['garganta1','garganta2'],       de:'da', nome:'Garganta Gelada',      gil:120, item:'manto_nevoa', n:1},
+  vale:     {trechos:['vale1','vale2'],               de:'do', nome:'Vale dos Lobos',       gil:100, item:'botas_vale', n:1},
+  caverna:  {trechos:['caverna1','caverna2'],         de:'da', nome:'Caverna',              gil:150, item:'anel_aurora', n:1},
+  pico:     {trechos:['pico1','pico2'],               de:'do', nome:'Pico do Uivo',         gil:80,  item:'elmo_uivo', n:1},
+};
+const zonaDe = r => Object.keys(ZONAS_DESC).find(z => ZONAS_DESC[z].trechos.includes(r));
+function zonaCompleta(z) {const Z = ZONAS_DESC[z], l = DESCOBERTAS.filter(d => Z.trechos.includes(d.regiao) && !d.extra); return l.length > 0 && l.every(d => (JOGO.desc || []).includes(d.id));}
+function premioZona(z) {
+  if (!z || !zonaCompleta(z) || (JOGO.premiosDesc || []).includes(z)) return false;
+  const Z = ZONAS_DESC[z], it = ITENS[Z.item]; (JOGO.premiosDesc = JOGO.premiosDesc || []).push(z); JOGO.gil += Z.gil; daItem(Z.item, Z.n);
+  som(SOM.ui_vez, .9); aviso('Todas as descobertas ' + Z.de + ' ' + Z.nome + '! ' + Z.gil + ' gil e ' + (it && it.rara ? '★ ' + it.nome : Z.n + 'x ' + (it ? it.nome : Z.item)), '#ffe27a'); return true;
+}
+let premioZonaVisto = false;
+function premioZonaPendente() {if (premioZonaVisto || typeof JOGO !== 'object') return; premioZonaVisto = true; if (premioZona(zonaDe(REGIAO))) salvaJogo();}
 const descRegiao = r => DESCOBERTAS.filter(d => d.regiao === r && !d.extra);
 const descAtivas = r => DESCOBERTAS.filter(d => d.regiao === r && (!d.req || d.req()));
 const descFeitas = r => descRegiao(r).filter(d => (JOGO.desc || []).includes(d.id)).length;
@@ -81,6 +100,7 @@ function ganhaExpMapa(x) {
 }
 function passoDescobertas() {
   if (typeof fala !== 'undefined' && fala || typeof uiAberto === 'function' && uiAberto() || typeof ab !== 'undefined' && ab.on || (typeof transicao !== 'undefined' && transicao)) return;
+  premioZonaPendente();
   for (const d of descAtivas(REGIAO)) {
     if ((JOGO.desc || []).includes(d.id) || Math.hypot(hero.x - d.x, hero.y - d.y) > d.r) continue;
     (JOGO.desc = JOGO.desc || []).push(d.id);
@@ -91,6 +111,7 @@ function passoDescobertas() {
       if (typeof pontosChefes === 'function') pontosChefes();
       if (subiu) aviso('Subiu para o nível ' + JOGO.nivel + '!', '#7dffa8');
       if (completo) {const p = PREMIO_DESC[REGIAO]; JOGO.gil += p.gil; daItem(p.item, p.n); som(SOM.ui_vez, .9); aviso('Todas as descobertas! ' + p.txt, '#ffe27a');}
+      else premioZona(zonaDe(REGIAO));   // mundo novo: a zona inteira (os trechos juntos) da a peca rara
       salvaJogo();
     }};
     som(SOM.ui_vez, .6); salvaJogo(); return;

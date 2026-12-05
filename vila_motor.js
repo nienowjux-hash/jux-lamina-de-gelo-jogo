@@ -4208,7 +4208,7 @@ function desenha(){
   const vg=ctx.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,4,16,.32)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   if(MAPA2){ctx.save();ctx.globalAlpha=.62;}   // mundo novo (2026-11-26 "tem que ser mais sutil"): avisos menores e meio transparentes
   if(!fala&&!uiAberto()&&caoPerto())texto('Cachorro  ·  F para fazer carinho',W/2,H-20,MAPA2?13:16,'#e8f6ff','center');   // o cachorro passa na frente dos pontos (ele dorme perto da fogueira)
-  else if(perto&&!fala&&!uiAberto())texto(nomePonto(perto.id)+(perto.conv?'  ·  ENTER / toque para conversar':'  ·  ENTER / toque para examinar'),W/2,H-20,MAPA2?13:16,'#e8f6ff','center');
+  else if(perto&&!fala&&!uiAberto())texto(nomePonto(perto.id)+(perto.conv?'  ·  ENTER para conversar':'  ·  ENTER para examinar'),W/2,H-20,MAPA2?13:16,'#e8f6ff','center');
   else if(!fala&&!uiAberto()&&pocoPerto())texto('Poço  ·  ENTER para beber água',W/2,H-20,MAPA2?13:16,'#e8f6ff','center');
   else if(!fala&&!uiAberto()&&bancoPerto())texto('Banco  ·  ENTER para sentar',W/2,H-20,MAPA2?13:16,'#e8f6ff','center');
   else if(rapPedraPerto())texto('E para pegar a pedrinha',W/2,H-20,MAPA2?12:15,'#cfe6f5','center');

@@ -40,13 +40,13 @@ if(location.hash==='#skoll_forte')try{window.__semSalvar=true;window.__fenForte=
 if(location.hash==='#fenrir')try{localStorage.setItem('jux_encontro',JSON.stringify({regiao:'pico2',tipos:['fenrir_prova'],nv:12,volta:'pico2.html',prova:'fenrir',fundo:'pico'}));}catch(e){}   // teste (2026-11-30): a luta do Fenrir e a finalizacao
 if(location.hash==='#acolito')try{localStorage.setItem('jux_encontro',JSON.stringify({regiao:'trilha3',tipos:['acolito'],nv:8,volta:'trilha3.html',prova:'acolito'}));}catch(e){}</script>
 <script src="carrega.js?v=f3a"></script>
-<script src="itens_icones.js?v=1795443614"></script>
-<script src="jogo.js?v=f1b"></script>
-<script src="formacao.js?v=rs1"></script>
-<script src="tutorial.js?v=1795226200"></script>
+<script src="itens_icones.js?v=ic7"></script>
+<script src="jogo.js?v=ic7"></script>
+<script src="formacao.js?v=cr1"></script>
+<script src="tutorial.js?v=cr1"></script>
 <script src="combate.js?v=1795569224"></script>
-<script src="bino_habs.js?v=1795225300"></script>
-<script src="felipe_habs.js?v=1795470609"></script>
+<script src="bino_habs.js?v=fj2"></script>
+<script src="felipe_habs.js?v=fj2"></script>
 <script src="jux_habs.js?v=1795117438"></script>
 <script src="ecos.js?v=1795443614"></script>
 <script src="ecos_retratos.js?v=fr2"></script>
@@ -85,7 +85,8 @@ if(location.hash==='#acolito')try{localStorage.setItem('jux_encontro',JSON.strin
 <script src="final_ignarok_choque_sprites.js?v=5"></script>
 <script src="final_ignarok.js?v=16"></script>
 <script src="falas_luta.js?v=29"></script>
-<script src="efeitos_fx.js?v=e3"></script>
+<script src="efeitos_fx.js?v=cl1"></script>
+<script src="camera_luta.js?v=cl1"></script>
 <script src="trilha1_corvos.js?v=c2"></script>
 <script src="acamp_vivo_dados.js?v=1"></script>
 <script src="acamp_vivo.js?v=2"></script>
@@ -774,8 +775,8 @@ function drawPops(c){
    Ate 4 de cada lado, em 3 fileiras de profundidade (tras, meio, frente), espelhados; quem esta na frente e desenhado por cima.
    A distancia Jux-Ignarok (550) e a mesma de antes: corridas e golpes nao mudam. */
 const CAM={zoom:.5,cx:480,cy:342,sx:480,sy:372};
-const w2s=(x,y)=>[CAM.sx+(x-CAM.cx)*CAM.zoom,CAM.sy+(y-CAM.cy)*CAM.zoom];
-function camApply(c){c.translate(CAM.sx,CAM.sy);c.scale(CAM.zoom,CAM.zoom);c.translate(-CAM.cx,-CAM.cy);}
+const w2s=(x,y)=>{const E=typeof camEf==='function'?camEf():CAM;return [CAM.sx+(x-E.cx)*E.zoom,CAM.sy+(y-E.cy)*E.zoom];};   // (2026-12-05) camera_luta.js: a camera de verdade = CAM x foco do golpe
+function camApply(c){const E=typeof camEf==='function'?camEf():CAM;c.translate(CAM.sx,CAM.sy);c.scale(E.zoom,E.zoom);c.translate(-E.cx,-E.cy);}
 const VIEW={x0:CAM.cx-CAM.sx/CAM.zoom,x1:CAM.cx+(W-CAM.sx)/CAM.zoom,y0:CAM.cy-CAM.sy/CAM.zoom,y1:CAM.cy+(H-CAM.sy)/CAM.zoom};
 // posicoes [x,y] dos pes no mundo; a primeira de cada lado e a do Jux / do Ignarok
 // as fileiras ficam a 130 px de tela uma da outra (tras e frente): o Ignarok (~91 px) de uma fileira nao entra na outra
@@ -987,7 +988,8 @@ function newBattle(){if(window.FINB)FINB.limpa();if(window.FINF)FINF.limpa();if(
   menu.open=false;menu.level='main';menu.idx=0;menu.top=0;G.busy=false;G.dim=0;G.autoBuff=false;G.scene='battle';G.t0=performance.now();G.recompensa=null;parts.length=fx.length=pops.length=0;
   climaZera();
   // Lanterna do Halvard (acessorio, Cap. 2 Parte E): Regen no comeco de cada luta para quem estiver com ela
-  if(!TESTE&&typeof equipDe==='function')for(const [q,a] of [['jux',JUX],['bino',typeof BINO!=='undefined'?BINO:null]]){const E=equipDe(q);if(a&&E&&(E.acessorio==='lanterna_halvard'||E.acessorio2==='lanterna_halvard'))poeEstado(a,'regen',3);}
+  // pecas com efeito no comeco da luta (item.inicio = [estado, turnos]): a Lanterna do Halvard e as da forja (PLANO_FORJA.md)
+  if(!TESTE&&typeof equipDe==='function')for(const [q,a] of [['jux',JUX],['bino',typeof BINO!=='undefined'?BINO:null],['felipe',typeof FELIPE!=='undefined'?FELIPE:null]]){const E=equipDe(q);if(!a||!E)continue;for(const [sl] of SLOTS_EQ){const it=ITENS[E[sl]];if(it&&it.inicio)poeEstado(a,it.inicio[0],it.inicio[1]);}}
   if(vitrine){ENEMIES.forEach(e=>e.max=e.hp=99999);hero.res=100;}
   {const nv=ENEMIES[0].nv,nomes={};for(const e of ENEMIES){const nm=(TIPOS_INIMIGO[e.tipo]||{}).nome||'Ignarok';nomes[nm]=(nomes[nm]||0)+1;}
    if(ENEMIES[0].tipo==='capitao'&&!vitrine){setTimeout(()=>{ecoPensa('ALTO! Isto é território do Capitão Dente-de-Ferro!',3000,'Capitão','#c9e89a');som('capitao_bravata',.9);},1400);}
@@ -1075,7 +1077,8 @@ function hitEnemy(n,weak,mudo){
   if(n>0&&!SEM_SANGUE.has(e.tipo))sangra(e.x+12,e.y-(ALT_INIM[e.tipo]||150)*.45,e.y,true,r.crit);
   if(n>0&&!mudo&&hero.quem==='jux'&&G.acao==='attack')corte('espada',e.x+6,e.y-(ALT_INIM[e.tipo]||150)*.5,true,r.crit?1.25:1);
   if(n>0&&!mudo&&hero.quem==='bino'&&(G.acao==='b_atq'||G.acao==='attack'))corte('marreta',e.x+10,e.y+6,false,r.crit?1.3:1.05);
-  e.kx=-26;tween(e,'kx',0,260,easeOut);shake=Math.max(shake,r.crit?14:r.fraco?12:8);
+  e.kx=r.crit?-42:r.fraco?-34:-26;tween(e,'kx',0,r.crit?320:260,easeOut);shake=Math.max(shake,r.crit?14:r.fraco?12:8);   // (2026-12-05) critico e fraqueza empurram mais
+  if(n>0&&(r.crit||r.fraco||n>e.max*.12)&&typeof impactoPeso==='function')impactoPeso(e.x+8,e.y-(ALT_INIM[e.tipo]||150)*.5,r.crit?1.25:1,hero.quem||'jux');   // estouro no ponto do acerto
   const sub=r.imune?'IMUNE':r.crit&&r.fraco?'CRÍTICO! FRAQUEZA!':r.crit?'CRÍTICO!':r.fraco?'FRAQUEZA!':r.resiste?'RESISTE':'';
   pop(e.x+rnd(-30,30),e.y-170,n,r.crit?'#ffe27a':r.fraco?'#8fe9ff':r.resiste?'#a9a9c8':'#fff',sub);
   addRes(r.fraco?5:3);if(!mudo)hitSfx();
@@ -1108,6 +1111,7 @@ function hitHero(n){
     n=Math.max(1,Math.round(n*.25));BINO.muralha--;{const wx=BINO.x-175,wy=BINO.y-50;shake=Math.max(shake,10);som('bino_golpe',.9);terra(wx,wy+40,14);
     pop(wx,wy-80,BINO.muralha>0?'BLOQUEADO!':'MURO CAIU!','#d8d0c4');if(BINO.muralha<=0){delete BINO.est.muro;terra(wx,wy+40,30);som('pedras',.8);}}}
   hero.hp=Math.max(0,hero.hp-n);hero.flash=1;tween(hero,'flash',0,260);shake=Math.max(shake,12);
+  if(n>0){const big=n>hero.max*.15;hero.kx=big?30:18;tween(hero,'kx',0,big?360:300,easeOut);if(big&&typeof impactoPeso==='function')impactoPeso(hero.x-hero.lunge,hero.y-95,1,'inim');}   // (2026-12-05) o heroi recua um passo ao apanhar
   if(window.FXC&&FXC.mudo&&n>0)FXC.acertoHeroi(hero,enemy);
   if(n>0)sangra(hero.x-hero.lunge-14,hero.y-95,hero.y,false,n>hero.max*.15);
   if(n>0&&enemy&&enemy.tipo==='lobo')corte('garra',hero.x-hero.lunge-6,hero.y-100,false,1);
@@ -1615,7 +1619,8 @@ async function heroTurn(kind){
   // 2026-11-30: a Ressonancia ('res') usa sempre a folha desenhada (ref/batalha2/fx_ressonancia.png); o modo realista de codigo trocava a folha nova por efeitos de codigo
   {const sem=['blade','potion','guard','res'].includes(kind)||kind.startsWith('item_')||kind.startsWith('hab_')||/pocao|guarda|defend/.test(kind),fxcK=(window.FXC&&FXC.on&&!sem)?kind:null;
    if(fxcK){if(hero.quem==='jux')FXC.comeca(kind);else FXC.comecaTime(hero.quem,kind);}
-  try{if(hero.quem==='bino'&&ACOES_BINO[kind])await ACOES_BINO[kind]();else if(hero.quem==='felipe'&&ACOES_FELIPE[kind])await ACOES_FELIPE[kind]();else if(kind.startsWith('item_'))await actItem(kind.slice(5));else if(kind.startsWith('hab_'))await actHab(kind.slice(4));else await ({attack:actAttack,blade:actBlade,prisao:actPrisao,espelho:actEspelho,estalactites:actEstalactites,coracao:actCoracao,aurora_b:actAurora,kelvin:actKelvin,final:actFinal,storm:actStorm,danca:actDanca,escudo:actEscudo,lanca:actLanca,nevasca:actNevasca,zero:actZero,res3:actCoroa,res:actResonance,potion:actPotion,guard:actGuard})[kind]();}finally{if(fxcK)FXC.termina();}}
+   const foco=typeof FOCO_GOLPE==='object'&&FOCO_GOLPE[kind];if(foco)camFoco(hero,enemy,foco);   // camera chega perto no golpe de um alvo so (camera_luta.js)
+  try{if(hero.quem==='bino'&&ACOES_BINO[kind])await ACOES_BINO[kind]();else if(hero.quem==='felipe'&&ACOES_FELIPE[kind])await ACOES_FELIPE[kind]();else if(kind.startsWith('item_'))await actItem(kind.slice(5));else if(kind.startsWith('hab_'))await actHab(kind.slice(4));else await ({attack:actAttack,blade:actBlade,prisao:actPrisao,espelho:actEspelho,estalactites:actEstalactites,coracao:actCoracao,aurora_b:actAurora,kelvin:actKelvin,final:actFinal,storm:actStorm,danca:actDanca,escudo:actEscudo,lanca:actLanca,nevasca:actNevasca,zero:actZero,res3:actCoroa,res:actResonance,potion:actPotion,guard:actGuard})[kind]();}finally{if(fxcK)FXC.termina();if(foco)camSolta();}}
   await mortes();
   if(!inimigos().length)return win();
   enemy=!alvo.dead?alvo:inimigos()[0];   // o alvo caiu: o proximo vivo vira o alvo
@@ -1836,11 +1841,12 @@ async function ignarokEspecial(){const e=enemy;
     for(const a of aliados().filter(x=>x.hp>0)){hero=a;golpeAplica(g,g.poder);await wait(200);if(aliadoCaiu())break;}
     tween(e,'glow',0,300);await wait(400);return true;}
   return false;}
-async function enemyTurn(e){if(window.FXC&&FXC.on)FXC.inimigoComeca(e||inimigos()[0]);G.falante=e||inimigos()[0];try{return await enemyTurn0(e);}finally{G.falante=null;if(window.FXC)FXC.termina();}}
+async function enemyTurn(e){if(window.FXC&&FXC.on)FXC.inimigoComeca(e||inimigos()[0]);G.falante=e||inimigos()[0];try{return await enemyTurn0(e);}finally{G.falante=null;if(window.FXC)FXC.termina();if(typeof camSolta==='function')camSolta();}}
 // (o turno de verdade; o de cima so liga os efeitos realistas por codigo em volta dele)
 async function enemyTurn0(e){
   const alvo=enemy;enemy=e||inimigos()[0];if(!enemy){G.busy=false;return;}
   hero=escolheAlvoAliado();   // Jux ou Bino (provocar/muralha = Bino)
+  if(typeof camFoco==='function'&&!(enemy.quebrado>0)&&!(enemy.preso>0))camFoco(enemy,hero,FOCO_INIMIGO);
   if(SOMBRA_FALA[enemy.tipo]&&!enemy.pensou&&enemy.hp<enemy.max*.5){enemy.pensou=true;const F=SOMBRA_FALA[enemy.tipo];ecoPensa(F.meio,3000,F.nome,'#d6a6ff',true);if(window.vozLuta)vozLuta(enemy.tipo+'_meio');}
   if(enemy.tipo==='fenrir_prova'&&!enemy.pensou&&enemy.hp<enemy.max*.5){enemy.pensou=true;ecoPensa('Ainda não terminou, Portador.',2400,'Fenrir','#9fe8ff');som('fenrir_uivo',.7);}
   if(Math.random()<.45)som(ROSNA_TIPO[enemy.tipo]||'inimigo_rosna',ROSNA_TIPO[enemy.tipo]?.75:.55);   // as vezes o inimigo rosna antes de atacar
@@ -1988,6 +1994,7 @@ async function win(){G.busy=true;hero=JUX;musicaSome(1600);climaFim();
     // inicio mais rapido (pedido 2026-11-19): +40% de EXP ate o nivel 12, caindo aos poucos ate o 15 (sem degrau)
     const L=prog.nivel,inicio=L<=12?1.4:L<15?1.4-(L-12)*.4/3:1,base=inicio*expPara(L)/(9*Math.pow(L,.3))/2.2,dif=Math.max(.25,Math.min(1.5,1+((e.nv||L)-L)*.12));
     exp+=base*((T.exp||.4)/.4)*dif*(e.elite?3:1)*(G.encontro&&/^vale/.test(G.encontro.regiao||'')?1.3:1)*(e.chefe?(G.encontro.chefe.exp||5):1);gil+=a.gil*(T.gil||1)*(e.elite?3:1)*(e.chefe?(G.encontro.chefe.exp||5):1);}return {exp:Math.round(exp),gil:Math.round(gil)};})(),k=1;const drops=typeof sorteiaDrops==='function'?sorteiaDrops(ENEMIES.map(e=>e.tipo||'ignarok'),stats(prog.nivel).sor):[];
+  const rara=(!TESTE&&typeof sorteiaRaros==='function')?sorteiaRaros(ENEMIES,stats(prog.nivel).sor):[];if(rara.length){drops.unshift(rara[0]);if(typeof JOGO==='object'){JOGO.raros=JOGO.raros||{};JOGO.raros[rara[0].id]=(JOGO.raros[rara[0].id]||0)+1;}setTimeout(()=>som('magia_brilho',.8),900);}   // PEÇA RARA (PLANO_FORJA.md parte 3)
   if(!TESTE&&typeof daItem==='function')for(const d of drops)daItem(d.id,d.n);
   G.recompensa={...ganhaExp(si.exp*k),gil:si.gil*k,drops,eco:(!TESTE&&typeof ganhaPE==='function')?ganhaPE(Math.max(3,Math.round(si.exp*k/25))):null};if(!TESTE&&typeof JOGO==='object'){JOGO.gil+=si.gil*k;JOGO.vitorias=(JOGO.vitorias||0)+1;{const bs=JOGO.besta=JOGO.besta||{};for(const e of ENEMIES)if(e.tipo)bs[e.tipo]=(bs[e.tipo]||0)+1;}if(JOGO.cap1)JOGO.cap1.lobos=(JOGO.cap1.lobos||0)+ENEMIES.filter(e=>e.tipo==='lobo').length;if(G.encontro&&G.encontro.prova){if(G.encontro.prova.startsWith('chefe_')){(JOGO.chefes=JOGO.chefes||{})[G.encontro.prova.slice(6)]=true;JOGO.chefePend=G.encontro.prova.slice(6);}else {const P=JOGO.provas=JOGO.provas||{};if(P[G.encontro.prova]!=='feita')P[G.encontro.prova]='vencida';}}if(JOGO.buff){JOGO.buff.lutas--;if(JOGO.buff.lutas<=0)JOGO.buff=null;}salvaJogo();}
   if(temBino())G.recompensa.bino=ganhaExpBino(si.exp);
@@ -2126,10 +2133,15 @@ function desenhaDescMenu(c){if(!menu.open||menu.level==='alvo')return;const d=de
 function etiquetas(c,t){
   const escolhendo=menu.open&&menu.level==='alvo',vivos=inimigos();
   const marcado=escolhendo?vivos[menu.idx]:(TESTE&&vivos.length>1?enemy:null);
-  for(const e of ENEMIES){if(e.dead||e.morrendo)continue;const [x,y]=w2s(e.x,e.y+18);
+  // (layout 2026-12-05) com 3 no time os cartoes comecam em x 418: a etiqueta do inimigo D (nome, barras e estados) ficava por baixo do cartao do Jux. Ela sobe ate ficar acima dos cartoes.
+  const nCart=1+(typeof temBino==='function'&&temBino()?1:0)+(typeof temFelipe==='function'&&temFelipe()?1:0)+(G.campoCheio?3:0),cartX=W-8-nCart*178,cartY=H-72-3;
+  for(const e of ENEMIES){if(e.dead||e.morrendo)continue;let [x,y]=w2s(e.x,e.y+18);
     const est=[e.nevasca>0?'Nevasca '+e.nevasca:null,...Object.keys(e.est||{}).map(k=>ESTADOS[k]?ESTADOS[k].nome:k)].filter(Boolean).join(' · ');
+    {c.font='bold 11px "Trebuchet MS"';const nm0=String(e.name||'').replace(/ [A-D]$/,'')+(e.nv?'  Nv '+e.nv:''),xd=Math.max(x+40,x-38+c.measureText(nm0).width,est?x+c.measureText(est).width/2:0,e.quebrado>0?x+36:0),fundo=e.quebrado>0?34:est?22:12;
+      if(xd>cartX&&y+fundo>cartY)y=cartY-fundo;}
     c.fillStyle=e===marcado?'#ffb400':'#c4300c';c.beginPath();c.arc(x-48,y+3,7,0,7);c.fill();txt(c,e.letra,x-48,y+7,10,'#fff','center');
     bar(c,x-38,y,76,6,e.hp/e.max,'#ff9a3c','#c4300c');
+    {const nm=String(e.name||'').replace(/ [A-D]$/,'')+(e.nv?'  Nv '+e.nv:'');c.save();c.globalAlpha=e===marcado||escolhendo?1:.85;txt(c,nm,x-38,y-6,11,e===marcado?'#ffe27a':'#ffffff','left');c.restore();}   // (consertos rapidos 2026-12-05) nome e nivel em cima da barra
     if(e.quebrado>0)txt(c,'QUEBRADO',x,y+30,12,'#ffb400','center');else bar(c,x-38,y+8,76,3,(e.qb||0)/100,'#ffd36a','#8a6a10');
     if(est)txt(c,est,x,y+18,11,'#8fe9ff','center');
     if(e===marcado){const [ax,ay]=w2s(e.x,e.y-200),b=Math.sin(t*8)*4;   // seta do alvo sobre a cabeca
@@ -2536,7 +2548,7 @@ function frame0(now){if(window.__carregando){if(window.CARGA_SOB_DEMANDA&&G.scen
   if(G.scene==='battle')updateBattle(dt);
   vigiaHD(now);ctx.setTransform(HD,0,0,HD,0,0);ctx.save();ctx.clearRect(0,0,W,H);
   if(typeof OPC==='object'&&!OPC.tremor)shake=0;
-  if(shake>.3){const ks=hero.quem==='bino'?.8:0;ctx.translate(rnd(-shake,shake)*ks,rnd(-shake,shake)*ks);shake*=.9;}else shake=0;   // a tela mexe bem menos para o Jux (atrapalhava ver o golpe)
+  if(shake>.3){const ks=hero.quem==='bino'?.8:.35;ctx.translate(rnd(-shake,shake)*ks,rnd(-shake,shake)*ks);shake*=.9;}else shake=0;   // a tela mexe bem menos para o Jux (atrapalhava ver o golpe)
   if(G.scene==='title'){if(G.encontro||ENC_PEND){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);}else drawTitle(ctx,t,dt);}else if(!cine)drawBattle(ctx,t,dt);   // (2026-11-23: com a cinematica na tela a luta nao e desenhada por baixo, ela cobre tudo) vindo do mapa: tela preta em vez da tela inicial piscando
   ctx.restore();
   if(flash>.01){ctx.fillStyle=`rgba(255,255,255,${flash*(hero.quem==='bino'?1:0)})`;ctx.fillRect(0,0,W,H);flash*=.9;}
@@ -2581,20 +2593,21 @@ function aliadosExtras(){return G.campoCheio?['hue-rotate(60deg)','hue-rotate(20
 // um aliado no campo (sombra e corpo, com a folha dele); com Muralha o Bino fica na pose de defesa
 function itemAliado(c,a,t){const ay=a.y+(a.ly||0),mur=a.quem==='bino'&&a.anim==='parado'&&a.muralha>0,fur=a.quem==='bino'&&temEst(a,'furia');
   return {y:a.fin&&a.fin.f!=null?1e6+a.fin.y:ay,d:()=>{if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='fenrir'&&window.FINF){FINF.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='capitao'&&window.FINC){FINC.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='skoll'&&window.FINS){FINS.aliado(c,a);return;}if(a.fin&&window.FIN_ATIVO==='sombra'&&window.FINSO){FINSO.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='presa'&&window.FINP){FINP.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='ignarok'&&window.FINI){FINI.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FINB){FINB.aliado(c,a);return;}const hf=a.flash>0?`brightness(${1+a.flash*2.2})`:null;
-    if(a.quem==='bino'){c.fillStyle='rgba(10,20,60,.35)';c.beginPath();c.ellipse(a.x-a.lunge,ay+4,66,11,0,0,7);c.fill();}   // o Jux e o Felipe NAO tem sombra em Elyria (historia): so o Bino
+    if(a.quem==='bino'){c.fillStyle='rgba(10,20,60,.35)';c.beginPath();c.ellipse(a.x-a.lunge+(a.kx||0),ay+4,66,11,0,0,7);c.fill();}   // o Jux e o Felipe NAO tem sombra em Elyria (historia): so o Bino
     // FURIA BARBARA: aura de chamas vermelhas desenhada (ref/bino_fx/furia_barbara.png) atras dele, brasas subindo, olhos vermelhos e armadura rachada (pose da folha) e brilho vermelho
-    if(fur&&window.FXC&&FXC.on)FXC.furia(c,a.x-a.lunge,ay,t);
+    if(fur&&window.FXC&&FXC.on)FXC.furia(c,a.x-a.lunge+(a.kx||0),ay,t);
     else if(fur&&typeof FXI!=='undefined'&&FXI.bino_furia_barbara&&FXI_IMG.bino_furia_barbara.complete){const I=FXI.bino_furia_barbara,q=(Math.floor(t*5)%2)?2:6,sc=1.25;
-      c.save();c.globalAlpha=.6+.12*Math.sin(t*7);c.imageSmoothingEnabled=false;c.drawImage(FXI_IMG.bino_furia_barbara,...fxSrc(I,q),a.x-a.lunge-I.w*sc/2,ay+6-I.h*sc*.9,I.w*sc,I.h*sc);c.restore();
-      if(Math.random()<.18)fxFaiscas(a.x-a.lunge,ay-50,2,{cor:'255,80,60',ang:-1.57,abre:.9,vel:150,g:-60,vida:1.2});}
+      c.save();c.globalAlpha=.6+.12*Math.sin(t*7);c.imageSmoothingEnabled=false;c.drawImage(FXI_IMG.bino_furia_barbara,...fxSrc(I,q),a.x-a.lunge+(a.kx||0)-I.w*sc/2,ay+6-I.h*sc*.9,I.w*sc,I.h*sc);c.restore();
+      if(Math.random()<.18)fxFaiscas(a.x-a.lunge+(a.kx||0),ay-50,2,{cor:'255,80,60',ang:-1.57,abre:.9,vel:150,g:-60,vida:1.2});}
     c.save();if(a.dead&&a.quem==='jux')c.globalAlpha=.5;
     const zero=a.quem==='jux'&&a.branco,parado=a.anim==='parado'||a.anim==='parado_furia'||a.anim==='parado_branco',pose=mur?(fur&&BINO_D.anims.guarda_furia?'guarda_furia':'guarda'):(fur&&parado?'parado_furia':a.anim),at=mur?9:(fur&&parado?9:a.at);
-    const lz=window.FXC&&FXC.on&&FXC.luzEm?FXC.luzEm(a.x-a.lunge,ay-95):null;
+    const lz=window.FXC&&FXC.on&&FXC.luzEm?FXC.luzEm(a.x-a.lunge+(a.kx||0),ay-95):null;
     const filtro=[hf,lz,fur&&!(window.FXC&&FXC.on)?'drop-shadow(0 0 5px rgba(255,50,30,.95)) saturate(1.25)':null,zero&&!(BAT&&BAT.anims.parado_branco)?'brightness(1.5) saturate(.25) drop-shadow(0 0 6px rgba(200,240,255,.95))':(zero?'drop-shadow(0 0 5px rgba(200,240,255,.9))':null)].filter(Boolean).join(' ')||null;
-    const tp=drawHero(c,a.x-a.lunge,ay+a.rise,2,{flip:!a.back,bob:parado&&!mur&&!fur?Math.round(Math.sin(t*2+(a.quem==='bino'?1.4:0))):0,anim:(zero&&parado&&BAT&&BAT.anims.parado_branco)?'parado_branco':(zero&&BAT&&!pose.endsWith('_branco')&&BAT.anims[pose+'_branco'])?pose+'_branco':pose,at,charge:a.charge,filter:filtro,bino:a.quem==='felipe'?'felipe':a.quem==='bino'});
+    const tp=drawHero(c,a.x-a.lunge+(a.kx||0),ay+a.rise,2,{flip:!a.back,bob:parado&&!mur&&!fur?Math.round(Math.sin(t*2+(a.quem==='bino'?1.4:0))):0,anim:(zero&&parado&&BAT&&BAT.anims.parado_branco)?'parado_branco':(zero&&BAT&&!pose.endsWith('_branco')&&BAT.anims[pose+'_branco'])?pose+'_branco':pose,at,charge:a.charge,filter:filtro,bino:a.quem==='felipe'?'felipe':a.quem==='bino'});
     if(a===JUX)tipPos=tp;c.restore();}};}
 function drawBattle(c,t,dt){
-  drawBackdrop(c,t,dt,G.dim*(hero.quem==='bino'?1:.3));   // o Jux escurece a tela bem menos nas habilidades
+  if(typeof camPasso==='function')camPasso(dt);
+  c.save();if(typeof camFundo==='function')camFundo(c);drawBackdrop(c,t,dt,G.dim*(hero.quem==='bino'?1:.3));c.restore();   // o fundo acompanha a camera (camera_luta.js)   // o Jux escurece a tela bem menos nas habilidades
   c.save();camApply(c);   // daqui ate o fim do campo, coordenadas do mundo
   climaFundo(c,dt);
   rastrosPasso();if(window.FXC&&FXC.desenhaChao)FXC.desenhaChao(c);if(window.ACFX&&window.FXC&&FXC.on)ACFX.chao(c,dt);desenhaPegadas(c);desenhaManchas(c);   // marcas dos golpes, pegadas e sangue no chao (ficam ate o fim da luta)
@@ -2649,9 +2662,11 @@ function drawBattle(c,t,dt){
   etiquetas(c,t);drawPops(c);
   if(G.entra>0){G.entra=Math.max(0,G.entra-dt*1.4);c.save();c.globalAlpha=G.entra*G.entra;c.fillStyle='#000';c.fillRect(0,0,c.canvas.width,c.canvas.height);c.restore();}
   if(G.bannerT>0){G.bannerT-=dt;const ba=clamp(G.bannerT*2,0,1);c.globalAlpha=ba;   // nome da habilidade: faixa escura com fio dourado e a fonte de fantasia
-    {const g=c.createLinearGradient(W/2-260,0,W/2+260,0);g.addColorStop(0,'rgba(8,10,24,0)');g.addColorStop(.18,'rgba(8,10,24,.82)');g.addColorStop(.82,'rgba(8,10,24,.82)');g.addColorStop(1,'rgba(8,10,24,0)');c.fillStyle=g;c.fillRect(W/2-260,26,520,40);
-     const l=c.createLinearGradient(W/2-220,0,W/2+220,0);l.addColorStop(0,'rgba(232,196,110,0)');l.addColorStop(.5,'rgba(232,196,110,.9)');l.addColorStop(1,'rgba(232,196,110,0)');c.fillStyle=l;c.fillRect(W/2-220,26,440,1.5);c.fillRect(W/2-220,64.5,440,1.5);}
-    c.textAlign='center';textoPop(c,G.banner,W/2,55,21,'#f3e6c4',700,1.5);c.globalAlpha=1;}
+    // (layout 2026-12-05) texto comprido ('2x Acolito do Eclipse, Agua-viva do Degelo e Lobo da Geada (Nv 22) apareceram!') passava das 2 bordas da tela: a letra diminui ate caber (min 15) e a faixa acompanha
+    c.font=`700 21px ${FONTE_POP}`;if('letterSpacing' in c)c.letterSpacing='1.5px';const bw0=c.measureText(G.banner).width,btam=bw0>W-90?Math.max(15,Math.floor(21*(W-90)/bw0)):21,bh=Math.max(260,Math.min(W/2-8,bw0*btam/21/2+70)),bl=bh-40;if('letterSpacing' in c)c.letterSpacing='0px';
+    {const g=c.createLinearGradient(W/2-bh,0,W/2+bh,0);g.addColorStop(0,'rgba(8,10,24,0)');g.addColorStop(.18,'rgba(8,10,24,.82)');g.addColorStop(.82,'rgba(8,10,24,.82)');g.addColorStop(1,'rgba(8,10,24,0)');c.fillStyle=g;c.fillRect(W/2-bh,26,bh*2,40);
+     const l=c.createLinearGradient(W/2-bl,0,W/2+bl,0);l.addColorStop(0,'rgba(232,196,110,0)');l.addColorStop(.5,'rgba(232,196,110,.9)');l.addColorStop(1,'rgba(232,196,110,0)');c.fillStyle=l;c.fillRect(W/2-bl,26,bl*2,1.5);c.fillRect(W/2-bl,64.5,bl*2,1.5);}
+    c.textAlign='center';textoPop(c,G.banner,W/2,53+btam/21*2,btam,'#f3e6c4',700,1.5);if('letterSpacing' in c)c.letterSpacing='0px';c.globalAlpha=1;}
   if(G.alerta){const A=G.alerta;A.t-=dt;if(A.t<=0)G.alerta=null;else{const a=clamp(Math.min((3.6-A.t)*4,A.t*2),0,1),s=1+.15*Math.max(0,1-(3.6-A.t)*5);c.save();c.globalAlpha=a;c.translate(W/2,H*.38);c.scale(s,s);
     win_(c,-330,-58,660,112);txt(c,A.tit,0,-8,42,A.cor,'center');txt(c,A.sub,0,32,19,'#e8f6ff','center');c.restore();}}
   if(G.scene!=='win')drawHUD(c,t);
@@ -2667,11 +2682,13 @@ function painelEcoVitoria(c,re,x,y,w,h,t){const E=ECOS[re.eco];if(!E)return;cons
   if(im&&im.complete&&im.naturalWidth)c.drawImage(im,rx+2,ry+2,rs-4,rs-4);else{c.fillStyle=E.cor;c.beginPath();c.arc(rx+rs/2,ry+rs/2,rs*.3,0,6.283);c.fill();}
   c.strokeStyle=E.cor;c.lineWidth=2;c.beginPath();c.roundRect(rx,ry,rs,rs,8);c.stroke();c.restore();
   const tx=rx+rs+16,tw=w-(tx-x)-16;
-  txtCabe(c,E.nome+(BICHO_ECO[re.eco]?' ('+BICHO_ECO[re.eco]+')':''),tx,y+32,22,E.cor,tw*.62);
-  if(subiu){const p=1+.06*Math.sin(t*6);c.save();c.translate(x+w-16,y+32);c.scale(p,p);c.shadowColor='#ffe27a';c.shadowBlur=12;txt(c,'Nv '+re.antes+' → '+re.depois+'  SUBIU!',0,0,20,'#ffe27a','right');c.restore();}
-  else txt(c,'Nv '+re.depois,x+w-16,y+32,20,'#fff','right');
+  // (layout 2026-12-05) painel estreito (3 no grupo): 'Nv 3 -> 4  SUBIU!' ficava por cima do nome do Eco; ali o nivel desce para o lado da barra e o nome usa a linha toda
+  const nar=w<500,lvS=subiu?'Nv '+re.antes+' → '+re.depois+'  SUBIU!':'Nv '+re.depois,lvT=nar?17:20,lvY=nar?y+57:y+32;c.font=`bold ${lvT}px "Trebuchet MS"`;const lw=c.measureText(lvS).width;
+  txtCabe(c,E.nome+(BICHO_ECO[re.eco]?' ('+BICHO_ECO[re.eco]+')':''),tx,y+32,22,E.cor,nar?tw:tw*.62);
+  if(subiu){const p=1+.06*Math.sin(t*6);c.save();c.translate(x+w-16,lvY);c.scale(p,p);c.shadowColor='#ffe27a';c.shadowBlur=12;txt(c,lvS,0,0,lvT,'#ffe27a','right');c.restore();}
+  else txt(c,lvS,x+w-16,lvY,lvT,'#fff','right');
   {const nv=re.depois,a=PE_NIVEL[nv-1]||0,b=PE_NIVEL[nv]||PE_NIVEL[NIVEL_MAX_ECO-1],pe=(estadoEcos().pe[re.eco]||0),k=nv>=NIVEL_MAX_ECO?1:Math.max(0,Math.min(1,(pe-a)/(b-a)));
-    bar(c,tx,y+44,tw,12,k,E.cor,E.cor);txt(c,'+'+re.pe+' PE',tx,y+76,17,'#c8b0ff');txt(c,nv>=NIVEL_MAX_ECO?'nível máximo':'faltam '+Math.max(0,b-pe)+' PE p/ o Nv '+(nv+1),x+w-16,y+76,15,'#9fb3e8','right');}
+    bar(c,tx,y+44,nar?Math.max(60,tw-lw-16):tw,12,k,E.cor,E.cor);txt(c,'+'+re.pe+' PE',tx,y+76,17,'#c8b0ff');txt(c,nv>=NIVEL_MAX_ECO?'nível máximo':'faltam '+Math.max(0,b-pe)+' PE p/ o Nv '+(nv+1),x+w-16,y+76,15,'#9fb3e8','right');}
   let linha='';if(subiu&&re.ganho){linha='Bônus para '+(NOME_QUEM[re.quem]||'Jux')+': '+re.ganho.txt+(re.ganho.marco?' · '+re.ganho.marco:'');}
   if(re.novas&&re.novas.length)linha=(linha?linha+'  ·  ':'')+'✦ Nova: '+re.novas.map(hb=>HABS[hb].nome).join(', ');
   if(!linha)linha='Equipado em '+(NOME_QUEM[re.quem]||'Jux');
@@ -2682,17 +2699,21 @@ function drawEnd(c,t,ok){
     {const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(10,22,60,.6)');g.addColorStop(1,'rgba(2,6,22,.8)');c.fillStyle=g;c.fillRect(0,0,W,H);}   // fundo na tela inteira (antes da escala)
     c.save();c.scale(.75,.75);   // desenhado em 1280x720 e reduzido para a tela de 960x540
     const R0=G.recompensa||{exp:0,gil:0,de:prog.nivel,para:prog.nivel,novas:[]};
-    c.save();c.shadowColor='#ffb400';c.shadowBlur=18;txt(c,'VITÓRIA!',640,84,60,'#ffe27a','center');c.restore();
-    c.fillStyle='rgba(255,226,122,.55)';c.fillRect(300,100,680,2);
+    // (layout 2026-12-05) a faixa da PECA RARA ficava espremida entre a caixa e os cartoes: o titulo subiu um pouco e, quando cai peca rara, a caixa das recompensas cresce 26 e a faixa fica DENTRO dela (os cartoes descem junto)
+    const ra=(R0.drops||[]).find(d=>d.rara&&ITENS[d.id]),by=96,bh=ra?112:86;
+    c.save();c.shadowColor='#ffb400';c.shadowBlur=18;txt(c,'VITÓRIA!',640,70,60,'#ffe27a','center');c.restore();
+    c.fillStyle='rgba(255,226,122,.55)';c.fillRect(300,84,680,2);
     // recompensas
-    win_(c,170,116,940,86);
-    const chip=(x,rot,val,cor)=>{txt(c,rot,x,146,18,'#9fb3e8','center');txt(c,val,x,184,34,cor,'center');};
+    win_(c,170,by,940,bh);
+    const chip=(x,rot,val,cor)=>{txt(c,rot,x,by+30,18,'#9fb3e8','center');txt(c,val,x,by+68,34,cor,'center');};
     chip(290,'EXPERIÊNCIA','+'+R0.exp,'#bff6ff');chip(470,'GIL','+'+R0.gil,'#ffe27a');if(R0.eco)chip(640,'PE DO ECO','+'+R0.eco.pe,'#c8b0ff');
-    if(R0.drops){const l=R0.drops;if(!l.length){txt(c,'ITENS',900,146,18,'#9fb3e8','center');txt(c,'Nenhum item caiu',900,180,22,'#a9b8e0','center');}
-      else{txt(c,'ITENS',900,146,18,'#9fb3e8','center');let xx=760+(l.length>2?0:60);l.slice(0,3).forEach(d=>{iconeItem(c,d.id,xx,156,32);txt(c,(d.raro?'★':'')+'×'+(d.n||1),xx+36,182,20,d.raro?'#ffd36a':'#e8f6ff');xx+=110;});}}
+    if(R0.drops){const l=R0.drops;if(!l.length){txt(c,'ITENS',900,by+30,18,'#9fb3e8','center');txt(c,'Nenhum item caiu',900,by+64,22,'#a9b8e0','center');}
+      else{txt(c,'ITENS',900,by+30,18,'#9fb3e8','center');let xx=760+(l.length>2?0:60);l.slice(0,3).forEach(d=>{iconeItem(c,d.id,xx,by+40,32);txt(c,(d.raro?'★':'')+'×'+(d.n||1),xx+36,by+66,20,d.raro?'#ffd36a':'#e8f6ff');xx+=110;});}}
+    if(ra){const k=.65+.35*Math.sin(t*5),fy=by+82,g=c.createLinearGradient(190,0,1090,0);g.addColorStop(0,'rgba(255,211,106,0)');g.addColorStop(.5,'rgba(255,211,106,.2)');g.addColorStop(1,'rgba(255,211,106,0)');   // destaque da peca rara (parte 3), dentro da caixa
+      c.fillStyle='rgba(255,211,106,.35)';c.fillRect(230,fy-1,820,1);c.save();c.globalAlpha=k;c.fillStyle=g;c.fillRect(190,fy,900,bh-86);c.restore();txtCabe(c,'★ PEÇA RARA: '+ITENS[ra.id].nome+' ★',640,fy+20,19,'#ffd36a',860,'center');}
     // cartoes do grupo
     const membros=[{quem:'jux'}];if(temBino()&&R0.bino)membros.push({quem:'bino'});if(R0.felipe&&typeof temFelipe==='function'&&temFelipe())membros.push({quem:'felipe'});
-    const pw=membros.length>2?132:200,cw=membros.length>2?396:membros.length>1?540:660,gap=26,x0=640-(membros.length*cw+(membros.length-1)*gap)/2,cy=216,ch=342;
+    const pw=membros.length>2?132:200,cw=membros.length>2?396:membros.length>1?540:660,gap=26,x0=640-(membros.length*cw+(membros.length-1)*gap)/2,cy=by+bh+14,ch=342;
     // os Ecos que ganharam PE nesta luta, por quem esta com ele equipado (2026-11-21: 'mostrar qual eco upou, a fotinha, a habilidade e o status')
     const ecoDe={};if(R0.eco)for(const r of [R0.eco,...(R0.eco.outros||[])])ecoDe[r.quem]=r;
     const barra=(x,y,w,rot,v,mx,cor,cor2)=>{txt(c,rot,x,y+15,18,'#9fb3e8');bar(c,x+56,y,w-56,16,mx>0?v/mx:0,cor,cor2);txt(c,Math.max(0,Math.round(v))+' / '+mx,x+w,y+40,18,'#dfe9ff','right');};
@@ -2706,7 +2727,7 @@ function drawEnd(c,t,ok){
       let yy=cy+84;
       if(sobe){const pul=1+.05*Math.sin(t*6);c.save();c.translate(tx,yy+20);c.scale(pul,pul);c.shadowColor='#ffe27a';c.shadowBlur=14;txtCabe(c,'SUBIU DE NÍVEL!  '+de+' → '+pa,0,0,24,'#ffe27a',tw/1.06);c.restore();yy+=48;
         const sa=fel?statusFelipe(de):bino?statusBino(de):stats(de),sb=fel?statusFelipe(pa):bino?statusBino(pa):stats(pa);
-        for(const [nm,k] of [['HP','hp'],['MP','mp'],['ATQ','atk']]){if(sa[k]==null||sb[k]==null)continue;txt(c,nm,tx,yy,20,'#9fb3e8');txt(c,sa[k]+'  →  '+sb[k],tx+70,yy,20,'#e8f6ff');if(sb[k]>sa[k])txt(c,'+'+(sb[k]-sa[k]),tx+tw,yy,20,'#7dffa8','right');yy+=27;}}
+        for(const [nm,k] of [['HP','hp'],['MP','mp'],['ATQ','atk']]){if(sa[k]==null||sb[k]==null)continue;txt(c,nm,tx,yy,20,'#9fb3e8');txt(c,sa[k]+(tw<260?' → ':'  →  ')+sb[k],tx+(tw<260?52:70),yy,20,'#e8f6ff');if(sb[k]>sa[k])txt(c,'+'+(sb[k]-sa[k]),tx+tw,yy,20,'#7dffa8','right');yy+=27;}}
       else{barra(tx,yy,tw,'HP',U.hp,U.max,'#7dffa8','#1f9a55');yy+=52;barra(tx,yy,tw,'MP',U.mp,U.mmax,'#8fd0ff','#2a6fc0');yy+=58;}
       // EXP ate o proximo nivel (Jux e Bino)
       {const nvA=bino?pa:prog.nivel,ex=fel?((typeof JOGO==='object'&&JOGO.felipe)?JOGO.felipe.exp||0:0):bino?((typeof JOGO==='object'&&JOGO.bino)?JOGO.bino.exp:0):prog.exp;
@@ -2723,7 +2744,7 @@ function drawEnd(c,t,ok){
   }else{
     txt(c,'FIM DE JOGO',W/2,230,64,'#ff9a8a','center');txt(c,'Jux caiu em batalha...',W/2,290,26,'#fff','center');
   }
-  c.globalAlpha=.5+.5*Math.sin(t*4);txt(c,G.encontro?(ok?'Pressione ENTER ou toque para voltar ao mapa':(lutaDeChefe()?'ENTER: voltar para perto dele e tentar de novo (vida cheia)':'ENTER: a Vovó Hilda te arrasta de volta para a vila')):'Pressione ENTER ou toque para a próxima luta',ok?W/2:W/2,ok?531:380,15,'#fff','center');c.globalAlpha=1;
+  c.globalAlpha=.5+.5*Math.sin(t*4);txt(c,G.encontro?(ok?'Pressione ENTER para voltar ao mapa':(lutaDeChefe()?'ENTER: voltar para perto dele e tentar de novo (vida cheia)':'ENTER: a Vovó Hilda te arrasta de volta para a vila')):'Pressione ENTER para a próxima luta',ok?W/2:W/2,ok?531:380,15,'#fff','center');c.globalAlpha=1;
 }
 
 /* ---------- tela de titulo ---------- */

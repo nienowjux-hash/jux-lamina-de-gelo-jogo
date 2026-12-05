@@ -138,43 +138,55 @@ function formaMarca(c, forma, x, y, r, cor, a) {
 // ---------- HUD: minimapa no canto + setas na borda
 function miniHud() {
   if (fala || !MAPA.complete || !V.w) return;
-  const mw = 112, mh = Math.round(mw * V.h / V.w), mx = W - mw - 10, my = 100, k = mw / V.w, al = alvosAgora();
-  ctx.save(); ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 8); ctx.fillStyle = 'rgba(6,16,40,.45)'; ctx.fill(); ctx.clip();
-  ctx.globalAlpha = .55; ctx.drawImage(MAPA, mx, my, mw, mh); ctx.globalAlpha = 1;
+  // (consertos rapidos 2026-12-05: minimapa 112 -> 150 px e mais nitido; moradores com '!' aparecem nele)
+  const mw = 150, mh = Math.min(120, Math.round(mw * V.h / V.w)), mx = W - mw - 10, my = 100, k = mw / V.w, al = alvosAgora();
+  ctx.save(); ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 8); ctx.fillStyle = 'rgba(6,16,40,.6)'; ctx.fill(); ctx.clip();
+  ctx.globalAlpha = .9; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(MAPA, mx, my, mw, mh); ctx.globalAlpha = 1;
   const pul = .75 + .25 * Math.sin(t * 5);
+  if (typeof POS_NPC === 'function' && typeof marcaMissao === 'function') {const pos = POS_NPC();
+    for (const id in pos) {const n = pos[id]; if (!n || marcaMissao(id) !== '!') continue; const x = mx + n.x * k, y = my + n.y * k;
+      ctx.fillStyle = '#ffe27a'; ctx.strokeStyle = '#2a1a00'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 3, 0, 6.283); ctx.fill(); ctx.stroke();}}
   for (const a of al) {
     if (a.semMarca) continue;
     const x = mx + a.x * k, y = my + a.y * k; ctx.strokeStyle = a.cor; ctx.globalAlpha = .6 * pul; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 9 + 3 * Math.sin(t * 4), 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1;
     formaMarca(ctx, a.forma, x, y, 5, a.cor);
     if (a.fora) {
-      ctx.font = 'bold 9px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,20,.9)';
-      const tx = Math.min(mx + mw - 18, Math.max(mx + 18, x)), ty = y > my + mh - 14 ? y - 10 : y + 17;
+      ctx.font = 'bold 10px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,20,.9)';
+      // (layout 2026-12-05) 9 -> 10 px e preso pela largura do texto ('→ Trilha (lago)' passava da borda do minimapa)
+      const vw = ctx.measureText('→ ' + a.via).width / 2, tx = Math.min(mx + mw - 4 - vw, Math.max(mx + 4 + vw, x)), ty = y > my + mh - 14 ? y - 10 : y + 17;
       ctx.strokeText('→ ' + a.via, tx, ty); ctx.fillStyle = '#fff'; ctx.fillText('→ ' + a.via, tx, ty);
     }
   }
   const hx = mx + hero.x * k, hy = my + hero.y * k; ctx.fillStyle = '#6fe3ff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(hx, hy, 3.6, 0, 6.283); ctx.fill(); ctx.stroke();
   ctx.restore(); ctx.save(); ctx.strokeStyle = 'rgba(143,220,255,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 8); ctx.stroke(); ctx.restore();
   // objetivos escritos
-  let ty = my + mh + 15;
+  // objetivos e tarefas: quebram em linhas (antes cortavam com '…' e o jogador nao lia a tarefa inteira)
+  const linhas = (s, ww, tam) => {ctx.font = `bold ${tam}px "Trebuchet MS"`; const out = []; let lin = '';
+    for (const p of String(s).split(' ')) {const tt = lin ? lin + ' ' + p : p; if (lin && ctx.measureText(tt).width > ww) {out.push(lin); lin = p;} else lin = tt;}
+    if (lin) out.push(lin); return out.slice(0, 3);};
+  const tw = 196, tx0 = W - tw - 10; let ty = my + mh + 15;
+  {let alt = 0; for (const a of al) alt += linhas(a.txt || '', tw - 20, 11).length * 14 + 3;
+    const lp0 = typeof listaPreparo === 'function' ? listaPreparo() : null; if (lp0) {alt += 16; for (const [s0] of lp0) alt += linhas('☐ ' + s0, tw - 8, 11).length * 14;}
+    if (alt) {ctx.save(); ctx.fillStyle = 'rgba(6,16,40,.55)'; ctx.beginPath(); ctx.roundRect(tx0 - 4, ty - 14, tw + 4, alt + 8, 6); ctx.fill(); ctx.restore();}}
   for (const a of al) {
-    formaMarca(ctx, a.forma, mx + 7, ty - 4, 5, a.cor); let s = a.txt || ''; ctx.font = 'bold 11px "Trebuchet MS"';
-    const o = s; while (s.length > 4 && ctx.measureText(s).width > mw - 24) s = s.slice(0, -2);
-    if (s !== o) s += '…'; texto(s, mx + 17, ty, 11, '#e8f6ff'); ty += 16;
+    formaMarca(ctx, a.forma, tx0 + 7, ty - 4, 5, a.cor);
+    for (const l of linhas(a.txt || '', tw - 20, 11)) {texto(l, tx0 + 17, ty, 11, '#e8f6ff'); ty += 14;} ty += 3;
   }
   // PREPARATIVOS DO FESTIVAL: a lista das 3 tarefas embaixo dos objetivos
   {const lp = typeof listaPreparo === 'function' ? listaPreparo() : null;
-    if (lp) {texto(JOGO.cap2 && JOGO.cap2.fase === 'ataque' && typeof atqFeitas === 'function' ? 'O ataque ' + atqFeitas() + '/3' : typeof rondaAtiva === 'function' && rondaAtiva() ? 'Ronda do festival' : 'Preparativos', mx + 4, ty, 11, JOGO.cap2 && JOGO.cap2.fase === 'ataque' ? '#ff9ae8' : '#ffe27a'); ty += 14;
-      for (const [s0, ok] of lp) {let s = (ok ? '✔ ' : '☐ ') + s0; ctx.font = 'bold 10px "Trebuchet MS"'; while (s.length > 6 && ctx.measureText(s).width > mw - 6) s = s.slice(0, -2);
-        texto(s, mx + 4, ty, 10, ok ? '#7dffa8' : '#e8f6ff'); ty += 13;} ty += 4;}}
-  if (typeof descRegiao === 'function' && descRegiao(REGIAO).length) {const f = descFeitas(REGIAO), t = descRegiao(REGIAO).length; texto('◈ Descobertas ' + f + '/' + t, mx + 4, ty, 11, f === t ? '#7dffa8' : '#9fe8ff');}
+    if (lp) {texto(JOGO.cap2 && JOGO.cap2.fase === 'ataque' && typeof atqFeitas === 'function' ? 'O ataque ' + atqFeitas() + '/3' : typeof rondaAtiva === 'function' && rondaAtiva() ? 'Ronda do festival' : 'Preparativos', tx0 + 4, ty, 11, JOGO.cap2 && JOGO.cap2.fase === 'ataque' ? '#ff9ae8' : '#ffe27a'); ty += 14;
+      for (const [s0, ok] of lp) {for (const l of linhas((ok ? '✔ ' : '☐ ') + s0, tw - 8, 11)) {texto(l, tx0 + 4, ty, 11, ok ? '#7dffa8' : '#e8f6ff'); ty += 14;}} ty += 4;}}
+  if (typeof descRegiao === 'function' && descRegiao(REGIAO).length) {const f = descFeitas(REGIAO), t = descRegiao(REGIAO).length; texto('◈ Descobertas ' + f + '/' + t, tx0 + 4, ty + 4, 11, f === t ? '#7dffa8' : '#9fe8ff');}
   // setas na borda para os alvos fora da tela
+  const hudFim = ty + 12;
   for (const a of al) {
     if (a.semMarca) continue;
     const sx = W / 2 + (a.x - cam.x) * Z, sy = H / 2 + (a.y - cam.y) * Z, m = 46;
     if (sx > m && sx < W - m && sy > m && sy < H - m) continue;
     const dx = sx - W / 2, dy = sy - H / 2, ang = Math.atan2(dy, dx), ex = W / 2 - m, ey = H / 2 - m;
     const s = Math.min(ex / Math.max(Math.abs(Math.cos(ang)), 1e-6), ey / Math.max(Math.abs(Math.sin(ang)), 1e-6));
-    const ax = W / 2 + Math.cos(ang) * s, ay = H / 2 + Math.sin(ang) * s, bob = Math.sin(t * 5) * 3;
+    let ax = W / 2 + Math.cos(ang) * s; const ay = H / 2 + Math.sin(ang) * s, bob = Math.sin(t * 5) * 3;
+    if (ax + 34 > tx0 - 4 && ay - 34 < hudFim) ax = tx0 - 4 - 36;   // (layout 2026-12-05) a seta da borda direita caia em cima do minimapa, da lista de objetivos ou do botao Menu: fica a esquerda da coluna
     ctx.save(); ctx.translate(ax + Math.cos(ang) * bob, ay + Math.sin(ang) * bob); ctx.globalAlpha = .93;
     ctx.fillStyle = 'rgba(6,16,40,.82)'; ctx.strokeStyle = a.cor; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 17, 0, 6.283); ctx.fill(); ctx.stroke();
     formaMarca(ctx, a.forma, 0, 0, 9, a.cor);

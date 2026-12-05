@@ -68,7 +68,7 @@ const ITENS={
   botas_neve: {nome:'Botas de Neve',       tipo:'botas',preco:230, cor:'#d8e6f2',desc:'VEL +1, Esquiva +1%.',bonus:{vel:1,esq:1}},
   pedra_raposa:{nome:'Pedrinha da Raposa',  tipo:'acessorio',preco:0,venda:0,cor:'#7fd8ff',desc:'Presente da raposinha da toca, na Floresta. SOR +3, Esquiva +2%.',bonus:{sor:3,esq:2}},
   anel_goblin:{nome:'Anel do Goblin',      tipo:'acessorio',preco:0,venda:60, cor:'#9adf5a',desc:'Roubado de alguém. VEL +1, Esquiva +2%, SOR +2.',bonus:{vel:1,esq:2,sor:2}},
-  lanterna_halvard:{nome:'Lanterna do Halvard',tipo:'acessorio',preco:0,venda:0,cor:'#9fe8ff',desc:'A lanterna do caçador, dada pelo Tico. HP +30, MP +10 e Regen no começo de cada luta.',bonus:{hp:30,mp:10}},
+  lanterna_halvard:{nome:'Lanterna do Halvard',tipo:'acessorio',preco:0,venda:0,cor:'#9fe8ff',desc:'A lanterna do caçador, dada pelo Tico. HP +30, MP +10 e Regen no começo de cada luta.',bonus:{hp:30,mp:10},inicio:['regen',3]},
   presa_anciao:{nome:'Presa do Ancião',   tipo:'acessorio',preco:0,venda:120, cor:'#cfe6ff',desc:'Um dente do Lobo Ancião, dado por respeito. ATQ +5, Crítico +2%.',bonus:{atk:5,crit:2}},
   amuleto_vida:{nome:'Amuleto da Vida',    tipo:'acessorio',preco:420,req:{nivel:8}, cor:'#ff7a8a',desc:'HP +40.',bonus:{hp:40}},
   // --- trilha das cinzas (Cap. 3, Parte A2): as luvas do baú das ruínas e o prêmio da Mãe-Salamandra
@@ -92,6 +92,36 @@ const ITENS={
   espeto_brasa:{nome:'Espeto de Brasa',tipo:'comida',preco:120,cor:'#d8603a',desc:'+15% de ATQ e +10% de DEF por 3 batalhas.',buff:{atk:.15,def:.10},lutas:3},
   // material das Salamandras de Cinza (missão "Escamas de cinza" da Dona Sálvia; o Mercado compra)
   escama_salamandra:{nome:'Escama de Salamandra',tipo:'material',preco:0,venda:30,cor:'#8a7a7a',desc:'Cinza-chumbo com rachaduras de brasa. Cai das Salamandras de Cinza. A Dona Sálvia quer.'},
+  // --- FEITOS NA FORJA (PLANO_FORJA.md parte 2): não se compram, só se criam com os materiais de cada continente (RECEITAS).
+  // esp = efeito especial que a luta já entende (quebra, sede, contra, vontade, curaMais); inicio = estado no começo de cada luta
+  capa_pelagem:  {nome:'Capa de Pelagem',     tipo:'armadura',preco:0,venda:150,cor:'#e8f0f8',desc:'Pelo de Lobo da Geada costurado em camadas. DEF +9, DEF.M +5, HP +30.',bonus:{def:9,defm:5,hp:30},
+                  receita:{cont:'invernalia',mats:{pelagem:6,minerio:2},gil:250,nivel:5}},
+  botas_pelagem: {nome:'Botas Forradas',      tipo:'botas',preco:0,venda:120,cor:'#c8d8e8',desc:'Forradas de pelagem, solado de geleia de neve. VEL +2, Esquiva +2%, DEF +3.',bonus:{vel:2,esq:2,def:3},
+                  receita:{cont:'invernalia',mats:{pelagem:4,geleia:4},gil:280,nivel:6}},
+  amuleto_cristal:{nome:'Amuleto de Cristal',  tipo:'acessorio',preco:0,venda:160,cor:'#9ff0ff',desc:'Frio antigo preso num cristal. MP +15, ATQ.M +6. Curas +15%.',bonus:{mp:15,atkm:6},esp:{curaMais:.15},
+                  receita:{cont:'invernalia',mats:{cristal:6,geleia:3},gil:350,nivel:6}},
+  elmo_cristal:  {nome:'Elmo de Cristal',     tipo:'elmo',preco:0,venda:150,cor:'#bfe8ff',desc:'Ferro com placas de cristal de gelo. DEF +5, DEF.M +8, HP +15.',bonus:{def:5,defm:8,hp:15},
+                  receita:{cont:'invernalia',mats:{cristal:4,minerio:4},gil:300,nivel:7}},
+  luvas_alfa:    {nome:'Luvas do Alfa',       tipo:'luvas',preco:0,venda:220,cor:'#8a7aa8',desc:'Feitas com a pelagem do Skoll. ATQ +6, Crítico +2%. Enche a barra de Quebra 20% mais rápido.',bonus:{atk:6,crit:2},esp:{quebra:.2},
+                  receita:{cont:'invernalia',mats:{pelagem_alfa:1,pelagem:4,minerio:3},gil:400,nivel:8}},
+  talisma_cacador:{nome:'Talismã do Caçador', tipo:'acessorio',preco:0,venda:200,cor:'#d8b07a',desc:'Dente, pelo e brasa amarrados num cordão. SOR +3. +20% de dano em quem tem menos da metade da vida.',bonus:{sor:3},esp:{sede:.2},
+                  receita:{cont:'invernalia',mats:{pelagem:5,brasa:2,geleia:2},gil:450,nivel:10}},
+  anel_brasa:    {nome:'Anel de Brasa',       tipo:'acessorio',preco:0,venda:240,cor:'#ff8a3c',desc:'Uma brasa de Ignarok presa em cristal. ATQ +7. 15% de chance de revidar um golpe.',bonus:{atk:7},esp:{contra:.15},
+                  receita:{cont:'invernalia',mats:{brasa:3,cristal:3,minerio:2},gil:500,nivel:11}},
+  manto_escama:  {nome:'Manto de Escamas',    tipo:'armadura',preco:0,venda:400,cor:'#8a7a7a',desc:'Escamas de salamandra sobrepostas. DEF +16, DEF.M +10. Resiste a Queimadura (30%).',bonus:{def:16,defm:10},resQueima:30,
+                  receita:{cont:'brasaria',mats:{escama_salamandra:6,minerio:3},gil:900,nivel:18}},
+  anel_salamandra:{nome:'Anel da Salamandra', tipo:'acessorio',preco:0,venda:420,cor:'#ff6a2a',desc:'Ainda quente. ATQ.M +12, HP +40. Começa cada luta com Regen.',bonus:{atkm:12,hp:40},inicio:['regen',3],
+                  receita:{cont:'brasaria',mats:{escama_salamandra:4,brasa:4},gil:1100,nivel:20}},
+  // --- PEÇAS RARAS (PLANO_FORJA.md parte 3): não se compram nem se criam. Ficam em baús escondidos (TESOUROS, vila_menu.js)
+  // ou caem, com pouca chance, de elites e chefes (RAROS_INIMIGO). Cada continente tem as suas.
+  manto_nevoa:   {nome:'Manto da Névoa',      tipo:'armadura',preco:0,venda:300,rara:true,cor:'#b8c8e0',desc:'Tecido que some na neblina da Garganta. DEF +11, DEF.M +9, Esquiva +3%.',bonus:{def:11,defm:9,esq:3}},
+  botas_vale:    {nome:'Botas do Vale Quieto',tipo:'botas',preco:0,venda:260,rara:true,cor:'#9ad8a0',desc:'Não fazem barulho nem na neve dura. VEL +3, Esquiva +3%, DEF +2.',bonus:{vel:3,esq:3,def:2}},
+  anel_aurora:   {nome:'Anel da Aurora',      tipo:'acessorio',preco:0,venda:350,rara:true,cor:'#9fffe0',desc:'Brilha como o céu do norte. ATQ.M +10, MP +20. Uma vez por luta, segura um golpe mortal com 1 de HP.',bonus:{atkm:10,mp:20},esp:{vontade:1}},
+  elmo_uivo:     {nome:'Elmo do Uivo',        tipo:'elmo',preco:0,venda:300,rara:true,cor:'#cfe0ff',desc:'Forjado no alto do Pico, onde o vento uiva. DEF +7, HP +35, ATQ +3.',bonus:{def:7,hp:35,atk:3}},
+  presa_geada:   {nome:'Presa da Geada',      tipo:'acessorio',preco:0,venda:200,rara:true,cor:'#e8f6ff',desc:'Dente de um Lobo Alfa, frio como a lâmina. ATQ +6, Crítico +3%.',bonus:{atk:6,crit:3}},
+  coroa_goblin:  {nome:'Coroa Torta do Goblin',tipo:'elmo',preco:0,venda:220,rara:true,cor:'#e0c060',desc:'Roubada de algum rei que ninguém lembra. SOR +6, DEF +3.',bonus:{sor:6,def:3}},
+  nucleo_geleia: {nome:'Núcleo de Geleia',    tipo:'acessorio',preco:0,venda:180,rara:true,cor:'#bfe8ff',desc:'O coração gelado de uma Bolota. HP +50, DEF.M +4.',bonus:{hp:50,defm:4}},
+  coracao_ignarok:{nome:'Coração de Ignarok', tipo:'acessorio',preco:0,venda:400,rara:true,cor:'#ff7a3a',desc:'Ainda bate, quente. ATQ +8, ATQ.M +8. Resiste a Queimadura (20%).',bonus:{atk:8,atkm:8},resQueima:20},
   // --- coisas de missão (missoes.js): não vendem, somem ao entregar
   saco_carvao:{nome:'Saco de Carvão',tipo:'missao',preco:0,cor:'#4a4a4a',desc:'Carvão da Úrsula para o Tibério, na trilha das cinzas. Pesa e suja tudo.'},
   fruta:   {nome:'Fruta Silvestre',tipo:'missao',preco:0,cor:'#d8406a',desc:'Fruta vermelha e azedinha. A Ingrid quer para a torta.'},
@@ -124,9 +154,67 @@ const serveEm=(it,q)=>!!it&&(it.tipo!=='arma'||(it.para||'jux')===(q||'jux'));
 function equipadoEmAlguem(id){if(Object.values(JOGO.equip).includes(id))return true;for(const k in (JOGO.equipDe||{}))if(Object.values(JOGO.equipDe[k]).includes(id))return true;return false;}
 // RESISTÊNCIA A QUEIMADURA (Brasária): soma o resQueima de tudo o que o personagem veste, até 75%; devolve de 0 a 0,75
 function resistQueima(q){const E=equipDe(q);let r=0;for(const [s] of SLOTS_EQ){const it=ITENS[E[s]];if(it&&it.resQueima)r+=it.resQueima;}return Math.min(75,r)/100;}
-function bonusEquipDe(q){const eq={},E=equipDe(q);for(const [s] of SLOTS_EQ){const it=ITENS[E[s]];if(it&&it.bonus)for(const k in it.bonus)eq[k]=(eq[k]||0)+it.bonus[k];}return eq;}
+function bonusEquipDe(q){const eq={},E=equipDe(q),som=b=>{for(const k in b)eq[k]=(eq[k]||0)+b[k];};for(const [s] of SLOTS_EQ)if(E[s])som(bonusItem(E[s]));som(bonusBase(q));return eq;}
+// ---------- FORJA: MELHORAR +1..+5 (plano aprovado 2026-12-05; PLANO_FORJA.md)
+// Vale para o JOGO TODO: cada continente tem os seus MATERIAIS e o seu ferreiro (MATERIAIS_CONT). A receita de cada nivel usa os
+// materiais do continente do ferreiro que esta melhorando. Continente novo = uma entrada nova aqui (materiais, ferreiros) e pronto.
+const REFINO_MAX=5;
+const MATERIAIS_CONT={
+  invernalia:{nome:'Invernália',ferreiros:['borin'],arma:['minerio','cristal','brasa'],protecao:['pelagem','minerio','cristal'],acessorio:['cristal','geleia','brasa']},
+  brasaria:{nome:'Brasária',ferreiros:['ursula'],arma:['minerio','escama_salamandra','brasa'],protecao:['escama_salamandra','minerio','brasa'],acessorio:['brasa','escama_salamandra','cristal']},
+};
+// a arma de base de cada heroi (nao e item: fica sempre na mao) tambem melhora; porNivel = o que cada +1 soma
+const ARMAS_BASE={
+  aurora:{nome:'Aurora Gélida',quem:'jux',porNivel:{atk:3,atkm:2},preco:600,icone:'aurora'},
+  marreta_pedra:{nome:'Marreta de Pedra',quem:'bino',porNivel:{atk:4,def:1},preco:600,icone:'marreta_pedra'},
+  arco_vento:{nome:'Arco do Vento Sul',quem:'felipe',porNivel:{atk:3,crit:1},preco:600,icone:'arco_vento'},
+};
+const NIVEL_JUX_REFINO=[0,1,4,7,10,13];   // nivel do Jux para chegar a cada +N (o resto e material e gil)
+const refinoDe=id=>((JOGO.refino||{})[id]||0);
+const nomeIt=id=>{const it=ITENS[id]||ARMAS_BASE[id];if(!it)return id;const L=refinoDe(id);return it.nome+(L?' +'+L:'');};
+// o que o +N soma num item: 10% de cada status bom (no minimo 1) por nivel
+function extraRefino(id,L){const it=ITENS[id],b={};if(L==null)L=refinoDe(id);if(!L)return b;
+  if(ARMAS_BASE[id]){for(const k in ARMAS_BASE[id].porNivel)b[k]=ARMAS_BASE[id].porNivel[k]*L;return b;}
+  if(it&&it.bonus)for(const k in it.bonus){const v=it.bonus[k];if(v>0)b[k]=Math.max(1,Math.ceil(v*.1))*L;}return b;}
+function bonusItem(id){const it=ITENS[id],b=Object.assign({},(it&&it.bonus)||{}),x=extraRefino(id);for(const k in x)b[k]=(b[k]||0)+x[k];return b;}
+function bonusBase(q){for(const id in ARMAS_BASE)if(ARMAS_BASE[id].quem===(q||'jux'))return extraRefino(id);return {};}
+const grupoRefino=id=>{const t=ARMAS_BASE[id]?'arma':(ITENS[id]||{}).tipo;return t==='arma'?'arma':t==='acessorio'?'acessorio':'protecao';};
+const contDoFerreiro=f=>{for(const c in MATERIAIS_CONT)if(MATERIAIS_CONT[c].ferreiros.includes(f))return c;return 'invernalia';};
+// custo do proximo nivel (L = o nivel que vai ficar): [{id,n}] de material + gil + nivel do Jux
+function custoRefino(id,L,ferreiro){const C=MATERIAIS_CONT[contDoFerreiro(ferreiro)],m=C[grupoRefino(id)],it=ITENS[id]||ARMAS_BASE[id]||{};
+  const mats=[{id:m[0],n:L+1},{id:m[1],n:L}];if(L>=3)mats.push({id:m[2],n:L-2});
+  return {mats,gil:Math.max(60*L,Math.round((it.preco||300)*.2*L/10)*10),nivel:NIVEL_JUX_REFINO[L]||1};}
+function faltaRefino(id,ferreiro){const L=refinoDe(id)+1;if(L>REFINO_MAX)return 'no máximo';const c=custoRefino(id,L,ferreiro);
+  if(JOGO.nivel<c.nivel)return 'Nv '+c.nivel;if(JOGO.gil<c.gil)return 'gil';for(const m of c.mats)if(qtd(m.id)<m.n)return 'falta '+(ITENS[m.id]?ITENS[m.id].nome:m.id);return '';}
+function fazRefino(id,ferreiro){if(faltaRefino(id,ferreiro))return false;const L=refinoDe(id)+1,c=custoRefino(id,L,ferreiro);
+  JOGO.gil-=c.gil;for(const m of c.mats)tiraItem(m.id,m.n);JOGO.refino=JOGO.refino||{};JOGO.refino[id]=L;return true;}
+// o que da para levar na forja: as armas de base do grupo + tudo que e equipavel e o jogador tem (na bolsa ou vestido)
+// ---------- PEÇAS RARAS QUE CAEM NA LUTA (parte 3): por tipo de inimigo, [item, chance normal, chance elite (Lobo Alfa), chance chefe].
+// No maximo UMA peca rara por luta. Continente novo = linhas novas aqui com os inimigos de la.
+const RAROS_INIMIGO={
+  lobo:['presa_geada',.006,.15,0], goblin:['coroa_goblin',.01,.1,0], bolota:['nucleo_geleia',.008,.1,0],
+  bolotao:['nucleo_geleia',0,0,.35], capitao:['coroa_goblin',0,0,.35], skoll:['presa_geada',0,0,.35], presa:['presa_geada',0,0,.35],
+  ignarok:['coracao_ignarok',.004,.05,0], ignarok_chefe:['coracao_ignarok',0,0,.35],
+};
+function sorteiaRaros(ens,sor){const b=1+Math.max(0,(sor||10)-10)/40;
+  for(const e of ens){const R=RAROS_INIMIGO[e.tipo];if(!R||e.fugiu)continue;const chefe=e.chefe||(R[3]>0&&!R[1]),ch=(chefe?(R[3]||R[2]):e.elite?R[2]:R[1])*b;   // chefe do mapa (mini-chefe) usa a chance de chefe ou, se o tipo nao tiver, a de elite
+    if(ch>0&&Math.random()<ch)return [{id:R[0],n:1,raro:true,rara:true}];}
+  return [];}
+// ---------- FORJA: CRIAR (parte 2). As receitas sao os itens com 'receita'; cada ferreiro faz as do continente dele.
+const receitasDe=ferreiro=>{const c=contDoFerreiro(ferreiro);return Object.keys(ITENS).filter(id=>ITENS[id].receita&&ITENS[id].receita.cont===c);};
+function faltaCria(id){const R=ITENS[id].receita;if(JOGO.nivel<R.nivel)return 'Nv '+R.nivel;if(JOGO.gil<R.gil)return 'gil';
+  for(const m in R.mats)if(qtd(m)<R.mats[m])return 'falta '+(ITENS[m]?ITENS[m].nome:m);return '';}
+function fazCria(id){if(faltaCria(id))return false;const R=ITENS[id].receita;JOGO.gil-=R.gil;for(const m in R.mats)tiraItem(m,R.mats[m]);daItem(id,1);JOGO.criados=JOGO.criados||{};JOGO.criados[id]=(JOGO.criados[id]||0)+1;return true;}
+// efeitos especiais das pecas vestidas (somados): entram no esp_ dos status, junto com os dos Ecos
+function espEquip(q){const r={},E=equipDe(q);for(const [s] of SLOTS_EQ){const it=ITENS[E[s]];if(it&&it.esp)for(const k in it.esp)r[k]=(r[k]||0)+it.esp[k];}return r;}
+const somaEsp=(a,b)=>{const r=Object.assign({},a||{});for(const k in (b||{}))r[k]=(typeof r[k]==='number'?r[k]:0)+b[k];return r;};
+function listaRefino(){const g=['jux',...((typeof grupoForm==='function')?grupoForm().filter(q=>q!=='jux'):((JOGO.bino&&JOGO.bino.ativo)?['bino']:[]))];
+  const L=Object.keys(ARMAS_BASE).filter(id=>g.includes(ARMAS_BASE[id].quem)),vistos=new Set();
+  const tem=id=>{if(vistos.has(id)||!ITENS[id]||!EQUIPAVEL.includes(ITENS[id].tipo))return;vistos.add(id);L.push(id);};
+  for(const [s] of SLOTS_EQ){tem(JOGO.equip[s]);for(const q in (JOGO.equipDe||{}))tem(JOGO.equipDe[q][s]);}
+  for(const id in JOGO.inv)if(qtd(id))tem(id);return L;}
 const ARMA_BASE={jux:'Aurora Gélida',bino:'Marreta de Pedra',felipe:'Arco do Vento Sul'};
-function nomeArmaDe(q){const a=ITENS[equipDe(q).arma];return a?a.nome:(ARMA_BASE[q||'jux']||'Nenhuma arma');}
+function nomeArmaDe(q){const a=equipDe(q).arma;if(a&&ITENS[a])return nomeIt(a);for(const id in ARMAS_BASE)if(ARMAS_BASE[id].quem===(q||'jux'))return nomeIt(id);return ARMA_BASE[q||'jux']||'Nenhuma arma';}   // com o +N da forja
 const LOJAS={
   vovo:  {nome:'Remédios da Vovó Hilda',quem:'Vovó Hilda',itens:['pocao','hipocao','eter','antidoto','colirio','ecoervas','remedio','repelente','fenix'],ola:'Poções feitas com ervas da montanha. Paga e não reclama.'},
   borin: {nome:'Forja do Borin',quem:'Borin',itens:['esp_ferro','esp_runica','esp_aco','esp_boreal','mar_ferro','mar_runica','mar_aco','mar_glaciar','gorro_la','casaco_pele','luvas_ferr','botas_neve','anel_gelo','elmo_ferro','amuleto_vida','cota_malha'],ola:'HA! Ferro bom, preço justo! ...Quase justo!',compra:true},
@@ -180,7 +268,7 @@ function mostraErro(e,onde){try{const m=(e&&(e.message||e.reason&&e.reason.messa
 addEventListener('error',ev=>mostraErro(ev.error||ev.message,(ev.filename||'').split('/').pop()+':'+ev.lineno));
 addEventListener('unhandledrejection',ev=>mostraErro(ev.reason));
 // OPCOES (menu Sistema, 2026-11-19): velocidade do texto das falas e tremor da tela. localStorage 'jux_opc'
-const OPC=(()=>{const d={texto:1,tremor:true};try{return Object.assign(d,JSON.parse(localStorage.getItem('jux_opc')||'{}'));}catch(e){return d;}})();
+const OPC=(()=>{const d={texto:1,tremor:true,camera:true};try{return Object.assign(d,JSON.parse(localStorage.getItem('jux_opc')||'{}'));}catch(e){return d;}})();
 const VEL_TEXTO=[[.5,'Lento'],[1,'Normal'],[2,'Rápido'],[99,'Na hora']];
 function salvaOpc(){try{localStorage.setItem('jux_opc',JSON.stringify(OPC));}catch(e){}}
 const SAVE_J='jux_save';
@@ -250,7 +338,7 @@ const AURORA={atk:24,atkm:20};
 function statusJux(nivel,semEquip){
   const n=nivel||JOGO.nivel,b=baseNivel(n);
   const eq={hp:0,mp:0,atk:0,def:0,atkm:0,defm:0,vel:0,sor:0,crit:0,esq:0};
-  if(!semEquip)for(const [s] of SLOTS_EQ){const id=JOGO.equip[s],it=id&&ITENS[id];if(it&&it.bonus)for(const k in it.bonus)eq[k]=(eq[k]||0)+it.bonus[k];}
+  if(!semEquip){for(const [s] of SLOTS_EQ){const id=JOGO.equip[s];if(id){const bb=bonusItem(id);for(const k in bb)eq[k]=(eq[k]||0)+bb[k];}}const ba=bonusBase('jux');for(const k in ba)eq[k]=(eq[k]||0)+ba[k];}   // com o +N da forja (e da Aurora)
   const f=(!semEquip&&JOGO.buff&&ITENS[JOGO.buff.id])?ITENS[JOGO.buff.id].buff:{};
   const B=(!semEquip&&typeof bonusEcos==='function')?bonusEcos():{pct:{},soma:{},esp:{}},F=B.flat||{};
   const m=k=>1+(f[k]||0)+(B.pct[k]||0);
@@ -267,14 +355,14 @@ function statusJux(nivel,semEquip){
   r.crit=Math.min(50,Math.round(5+r.sor/4+eq.crit+(B.soma.crit||0)));
   r.critd=150;
   r.esq=Math.min(50,Math.round(r.sor/6+eq.esq+(B.soma.esq||0)));
-  r.esp_=B.esp;
+  r.esp_=semEquip?B.esp:somaEsp(B.esp,espEquip('jux'));   // + efeitos das pecas da forja (parte 2)
   r.base=statusBase(n);r.comida=f;r.eq=eq;
   return r;
 }
 // o mesmo sem nada equipado (para comparar e para o laboratorio)
 function statusBase(n){const b=baseNivel(n);return {hp:Math.round(200+b.vig*10),mp:Math.round(30+b.esp*3),atk:Math.round(b.for+AURORA.atk),def:Math.round(b.vig),
   atkm:Math.round(b.mag+AURORA.atkm),defm:Math.round(b.esp),vel:Math.round(b.vel),crit:Math.round(5+b.sor/4),critd:150,esq:Math.round(b.sor/6)};}
-function nomeArma(){const a=ITENS[JOGO.equip.arma];return a?a.nome:'Nenhuma arma';}
+function nomeArma(){const a=JOGO.equip.arma;return a&&ITENS[a]?nomeIt(a):nomeIt('aurora');}   // o Jux sempre tem a Aurora (com o +N da forja)
 // desenho do ícone de um item (sem imagem: frasco, pão, peça de equipamento, gema)
 let ICO_IMG=null;
 function iconeItem(c,id,x,y,s){

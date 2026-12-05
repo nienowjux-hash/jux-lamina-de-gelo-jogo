@@ -5,7 +5,7 @@
 'use strict';
 // lugares na tela da batalha (960x540): os inimigos ficam a esquerda, entao FRENTE = mais para a esquerda
 // 2026-11-23: mais espaco entre as fileiras (3 herois + o 4o lugar livre) e os Ecos atras de todos (index.html SPR_ECO.pos)
-const LUGARES_FORM = [{ x: 630, y: 325, linha: 'frente' }, { x: 590, y: 490, linha: 'frente' }, { x: 870, y: 300, linha: 'tras' }, { x: 840, y: 470, linha: 'tras' }];
+const LUGARES_FORM = [{ x: 630, y: 230, linha: 'frente' }, { x: 590, y: 490, linha: 'frente' }, { x: 870, y: 215, linha: 'tras' }, { x: 840, y: 470, linha: 'tras' }];
 const ORDEM_PADRAO_FORM = { jux: 0, bino: 1, felipe: 2 };   // onde cada heroi entra se ainda nao tiver lugar
 function grupoForm() { const g = ['jux']; if ((typeof JOGO === 'object' && JOGO.bino && JOGO.bino.ativo) || (typeof temBino === 'function' && typeof TESTE !== 'undefined' && TESTE && temBino())) g.push('bino'); if ((typeof JOGO === 'object' && JOGO.felipe && JOGO.felipe.ativo) || (typeof temFelipe === 'function' && typeof TESTE !== 'undefined' && TESTE && temFelipe())) g.push('felipe'); return g; }
 // RESERVA ESCOLHIDA (2026-11-29, 'botao para tirar o personagem da equipe; so o Jux nao pode'): JOGO.reserva = ids que o

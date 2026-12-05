@@ -7,7 +7,8 @@ const FX = {mundo: [], tela: [], cinza: 0, barras: 0, barrasAlvo: 0, vinheta: 0,
 
 // Efeitos mais contidos para o Jux (dava para nao enxergar a animacao por baixo): tamanho, quantidade e brilho menores. O Bino mantem a escala cheia (os dele sao proprios).
 // zoom de camera mais discreto para o Jux (so 30% do exagero); o Bino mantem o dele
-const camK = z => (typeof hero !== 'undefined' && hero && hero.quem === 'bino') ? z : 1;   // Jux: camera parada (sem zoom em golpe nenhum)
+// (2026-12-05, decisao do usuario 'Jux leve'): o Jux ganha 35% do zoom das habilidades; desliga tudo com OPC.camera = false (camera_luta.js)
+const camK = z => (typeof camLigada === 'function' && !camLigada()) ? 1 : (typeof hero !== 'undefined' && hero && hero.quem === 'bino') ? z : 1 + (z - 1) * .35;
 const fxEsc = () => (typeof hero !== 'undefined' && hero && hero.quem === 'bino') ? {t: 1, q: 1, a: 1} : {t: .5, q: .3, a: .4, limpo: true};   // Jux: visual LIMPO (sem raios, pilares, estrelas, clarao de tela nem quadro de impacto); ficam so os efeitos desenhados + cortes e brilho discretos
 function fxAdd(lista, ms, fn) { lista.push({t: 0, ms, fn}); }
 const fxEase = k => 1 - Math.pow(1 - k, 3);

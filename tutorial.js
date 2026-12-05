@@ -5,7 +5,7 @@
    Desliga no menu -> Sistema -> "Dicas do tutorial" (OPC.dicas = false). Usado no mapa (vila_motor.js) e na luta (index.html). */
 'use strict';
 const TUTS = {
-  andar: {t: 'Explorando', l: ['Setas ou WASD: andar · Shift: correr.', 'ENTER (ou toque): falar com as pessoas e examinar o que brilha.', 'M ou Esc: abre o menu (equipamento, missões, mapa e mais).']},
+  andar: {t: 'Explorando', l: ['Setas ou WASD: andar · Shift: correr.', 'ENTER: falar com as pessoas e examinar o que brilha.', 'M ou Esc: abre o menu (equipamento, missões, mapa e mais).']},
   missao_npc: {t: 'Missões', l: ['O "!" em cima de alguém quer dizer: tem uma missão para você.', 'O "✔" quer dizer: a missão está pronta, volte e entregue.', 'Chegue perto e aperte ENTER para conversar.']},
   habilidade: {t: 'Sua primeira habilidade', l: ['Com a Aurora você aprendeu a Lâmina Glacial: um golpe de gelo que gasta MP.', 'Na luta, ela fica em Magia.', 'No Menu → Habilidades você vê todas e pode ligar ou desligar cada uma.'], aba: 3},
   missao: {t: 'Diário de missões', l: ['Menu → Missões mostra tudo o que você aceitou.', '★ A missão principal aparece sempre no minimapa, com uma seta na beira da tela.', '◆ As outras você escolhe rastrear: selecione a missão e aperte ENTER.'], aba: 5},
@@ -52,7 +52,7 @@ function tutAbre() {
     c.appendChild(p);
   }
   const r = document.createElement('div');
-  r.textContent = 'ENTER ou toque para continuar';
+  r.textContent = 'ENTER para continuar';
   r.style.cssText = 'font:bold 13px "Trebuchet MS",sans-serif;color:#8fa6cc;text-align:right;margin-top:12px';
   c.appendChild(r);
   fundo.appendChild(c);

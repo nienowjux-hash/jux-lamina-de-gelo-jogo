@@ -43,12 +43,13 @@ function statusFelipe(n, semEquip) {
     const e = bonusEquipDe('felipe');
     for (const k of ['hp', 'mp', 'atk', 'def', 'atkm', 'defm', 'vel', 'sor', 'crit', 'esq']) if (e[k]) r[k] += e[k];
     r.eq = e;
+    if (typeof espEquip === 'function') r.esp_ = somaEsp(r.esp_, espEquip('felipe'));   // efeitos das pecas da forja (PLANO_FORJA.md parte 2)
     // Eco do Felipe: mesma conta do Jux e do Bino
     if (typeof bonusEcos === 'function') {
       const B = bonusEcos('felipe'), F = B.flat || {};
       for (const k of ['hp', 'mp', 'atk', 'def', 'atkm', 'defm']) if (F[k] || B.pct[k]) r[k] = Math.round((r[k] + (F[k] || 0)) * (1 + (B.pct[k] || 0)));
       for (const k of ['crit', 'esq', 'vel']) if (B.soma[k]) r[k] += B.soma[k];
-      r.esp_ = Object.assign({}, r.esp_, B.esp);
+      r.esp_ = typeof somaEsp === 'function' ? somaEsp(r.esp_, B.esp) : Object.assign({}, r.esp_, B.esp);
     }
   }
   return r;
