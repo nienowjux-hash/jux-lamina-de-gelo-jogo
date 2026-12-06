@@ -176,10 +176,10 @@ if (CACAM) for (const [n, a] of Object.entries(CACAM.alfas)) CACAMI[n] = Object.
 function desenhaAlfaMapa(c) {
   if (chefeFeito(c.id) || (c.req && !c.req())) return;
   const A = CACAM && CACAM.alfas[c.tipo], im = CACAMI[c.tipo]; if (!A || !im || !im.complete) return;
-  const q = Math.floor(t * 3) % A.n, esp = hero.x < c.x ? -1 : 1, d = Math.hypot(hero.x - c.x, hero.y - c.y), p = .6 + .4 * Math.sin(t * 3);
+  const q = [0, 1, 2, 1][Math.floor(t * 2.4) % 4] % A.n, esp = hero.x < c.x ? -1 : 1, d = Math.hypot(hero.x - c.x, hero.y - c.y), p = .6 + .4 * Math.sin(t * 3);   // respira 0-1-2-1 (o quadro 3 mudava a mao de lugar)
   ctx.save(); ctx.fillStyle = 'rgba(8,10,30,.5)'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 2, 18, 5, 0, 0, 6.283); ctx.fill();
   ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(c.x, c.y - 20, 0, c.x, c.y - 20, 48); g.addColorStop(0, `rgba(255,70,50,${.26 * p})`); g.addColorStop(1, 'rgba(255,40,30,0)'); ctx.fillStyle = g; ctx.fillRect(c.x - 48, c.y - 68, 96, 96); ctx.globalCompositeOperation = 'source-over';
   ctx.translate(c.x, c.y); ctx.scale(esp, 1); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(im, q * A.w, 0, A.w, A.h, -A.ancora[0], -A.ancora[1], A.w, A.h); ctx.restore();
+  const r = A.r || 1; ctx.drawImage(im, q * A.w * r, 0, A.w * r, A.h * r, -A.ancora[0], -A.ancora[1], A.w, A.h); ctx.restore();   // r: atlas em alta resolucao (tools/cut_caca_mapa.py)
   if (d < 100) {ctx.save(); ctx.font = 'bold 11px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText('☠ ' + c.nome, c.x, c.y - A.h - 6); ctx.fillStyle = '#ffd36a'; ctx.fillText('☠ ' + c.nome, c.x, c.y - A.h - 6); ctx.restore();}
 }

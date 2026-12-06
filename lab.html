@@ -2540,7 +2540,7 @@ setInterval(()=>{if(semRAF||!ultRAF)return;if(performance.now()-ultRAF>1000){sem
 // um erro num quadro nao congela a luta: mostra (jogo.js mostraErro) e segue
 function frame(now){try{frame0(now);}catch(e){try{for(let i=0;i<40;i++)ctx.restore();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.filter='none';ctx.globalCompositeOperation='source-over';}catch(_){}if(typeof mostraErro==='function')mostraErro(e);requestAnimationFrame(frame);}}
 function frame0(now){if(window.__carregando){if(window.CARGA_SOB_DEMANDA&&G.scene==='battle')try{ctx.save();drawBattle(ctx,G.t,0);ctx.restore();}catch(e){}requestAnimationFrame(frame);return;}   // carregando: desenha a cena (escondida) so para pedir as imagens dela
-  if(window.__tut||window.__pausa){last=now;requestAnimationFrame(frame);return;}   // cartao do tutorial ou menu de PAUSA aberto: luta congelada
+  if(window.__tut||window.__pausa){last=now;ultRAF=performance.now();requestAnimationFrame(frame);return;}   // (2026-12-06) a musica continua com o cartao do tutorial/pausa aberto   // cartao do tutorial ou menu de PAUSA aberto: luta congelada
   if(now-last<(document.hasFocus()?12:28)){requestAnimationFrame(frame);return;}   // no maximo 60 qps (30 sem foco): alivia a placa de video
   // TUTORIAL (tutorial.js): a primeira luta e a primeira Ressonancia cheia
   if(!TESTE&&typeof tutMostra==='function'&&typeof JOGO==='object'&&G.scene==='battle'&&menu.open&&!G.busy&&!cine){

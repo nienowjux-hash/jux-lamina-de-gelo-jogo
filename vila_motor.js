@@ -4352,8 +4352,8 @@ setInterval(()=>{if(semRAF||!ultRAF)return;if(performance.now()-ultRAF>1000){sem
 // um erro num quadro nao congela mais o jogo: mostra o erro (jogo.js mostraErro) e segue
 function zeraCtx(c){try{for(let i=0;i<40;i++)c.restore();c.setTransform(HD,0,0,HD,0,0);c.globalAlpha=1;c.filter='none';c.globalCompositeOperation='source-over';}catch(_){}}
 function quadro(now){try{quadro0(now);}catch(e){zeraCtx(ctx);if(typeof mostraErro==='function')mostraErro(e);requestAnimationFrame(quadro);}}
-function quadro0(now){if(window.__carregando){ult=now;requestAnimationFrame(quadro);return;}
-  if(window.__tut){ult=now;for(const k in teclas)teclas[k]=false;requestAnimationFrame(quadro);return;}   // cartao do tutorial aberto: jogo pausado
+function quadro0(now){if(window.__carregando){ult=now;ultRAF=performance.now();requestAnimationFrame(quadro);return;}   // (2026-12-06) ultRAF: a tela de carregar e o tutorial NAO calam a musica ('parece que o jogo travou')
+  if(window.__tut){ult=now;ultRAF=performance.now();for(const k in teclas)teclas[k]=false;requestAnimationFrame(quadro);return;}   // cartao do tutorial aberto: jogo pausado
   // LIMITE DE QUADROS (2026-11-20: 'a Twitch trava com o jogo aberto'): no maximo 60 por segundo (monitor de 144 Hz desenhava 144),
   // e 30 quando a janela do jogo nao esta em foco (o jogador olhando outra coisa): sobra placa de video para o resto do PC
   if(now-ult<(document.hasFocus()?12:28)){requestAnimationFrame(quadro);return;}
