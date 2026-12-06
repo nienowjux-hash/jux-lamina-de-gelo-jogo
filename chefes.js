@@ -154,7 +154,7 @@ function desenhaFlocoMapa(c) {
   if (!FLOM || !FLOMI.complete) return;
   const d = Math.hypot(hero.x - c.x, hero.y - c.y), bob = Math.sin(t * 2) * 1.2;
   ctx.save(); ctx.fillStyle = 'rgba(8,10,30,.4)'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 2, 20, 5, 0, 0, 6.283); ctx.fill();
-  ctx.imageSmoothingEnabled = false; ctx.drawImage(FLOMI, 0, 0, FLOM.w, FLOM.h, c.x - FLOM.ancora[0], c.y - FLOM.ancora[1] + bob, FLOM.w, FLOM.h); ctx.restore();
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; {const r = FLOM.r || 1; ctx.drawImage(FLOMI, 0, 0, FLOM.w * r, FLOM.h * r, c.x - FLOM.ancora[0], c.y - FLOM.ancora[1] + bob, FLOM.w, FLOM.h);} ctx.restore();   // r: atlas HD
   if (d < 100) {ctx.save(); ctx.font = 'bold 11px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText('Sr. Floco', c.x, c.y - 48); ctx.fillStyle = '#fff'; ctx.fillText('Sr. Floco', c.x, c.y - 48); ctx.restore();}
 }
 // o Capitao no mapa (sprite do tools/cut_capitao_mapa.py): no covil quando a missao o revela; depois da luta vira mercador no mesmo lugar
@@ -165,8 +165,8 @@ function desenhaCapitaoMapa(c) {
   const q = Math.floor(t * (feito ? 1.6 : 3)) % CAPM.n, esp = hero.x < c.x ? -1 : 1, d = Math.hypot(hero.x - c.x, hero.y - c.y);
   ctx.save(); ctx.fillStyle = 'rgba(8,10,30,.5)'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 2, 20, 6, 0, 0, 6.283); ctx.fill();
   if (!feito) {ctx.globalCompositeOperation = 'lighter'; const p = .6 + .4 * Math.sin(t * 3), g = ctx.createRadialGradient(c.x, c.y - 24, 0, c.x, c.y - 24, 52); g.addColorStop(0, `rgba(255,70,50,${.28 * p})`); g.addColorStop(1, 'rgba(255,40,30,0)'); ctx.fillStyle = g; ctx.fillRect(c.x - 52, c.y - 76, 104, 104); ctx.globalCompositeOperation = 'source-over';}
-  ctx.translate(c.x, c.y); ctx.scale(esp, 1); ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(CAPMI, q * CAPM.w, 0, CAPM.w, CAPM.h, -CAPM.ancora[0], -CAPM.ancora[1], CAPM.w, CAPM.h); ctx.restore();
+  ctx.translate(c.x, c.y); ctx.scale(esp, 1); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  {const r = CAPM.r || 1; ctx.drawImage(CAPMI, q * CAPM.w * r, 0, CAPM.w * r, CAPM.h * r, -CAPM.ancora[0], -CAPM.ancora[1], CAPM.w, CAPM.h);} ctx.restore();   // r: atlas HD (tools/cut_capitao_mapa.py)
   if (d < 100) {ctx.save(); ctx.font = 'bold 11px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; const nm = feito ? 'Capitão (mercador)' : c.nome; ctx.strokeText(nm, c.x, c.y - 74); ctx.fillStyle = '#fff'; ctx.fillText(nm, c.x, c.y - 74); ctx.restore();}
 }
 
