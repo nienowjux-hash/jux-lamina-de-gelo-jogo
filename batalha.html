@@ -68,7 +68,7 @@ if(location.hash==='#acolito')try{localStorage.setItem('jux_encontro',JSON.strin
 <script src="sprites_felipe.js?v=sf3"></script>
 <script src="sprites_batalha.js?v=dp3"></script>
 <script src="ecos_sprites.js?v=fr8"></script>
-<script src="inimigos_sprites.js?v=cc1"></script>
+<script src="inimigos_sprites.js?v=cc2"></script>
 <script src="final_bolotao_sprites.js?v=f6cb"></script>
 <script src="final_bolotao.js?v=f6e"></script>
 <script src="final_fenrir_sprites.js?v=5"></script>
@@ -111,7 +111,7 @@ if(location.hash==='#acolito')try{localStorage.setItem('jux_encontro',JSON.strin
 <script src="acolito_intro.js?v=2"></script>
 <script src="acolito_fx.js?v=4"></script>
 <script src="ambiente_luta.js?v=7"></script>
-<script src="fx_inimigos_sprites.js?v=g1"></script>
+<script src="fx_inimigos_sprites.js?v=g2"></script>
 <script src="fx_bino_sprites.js?v=vb1"></script>
 <script src="fx_felipe_sprites.js?v=ff2"></script>
 <script src="ecos_tartarok.js?v=g1"></script>
@@ -1087,7 +1087,7 @@ function hitEnemy(n,weak,mudo){
   addRes(r.fraco?5:3);if(!mudo)hitSfx();
   if(DOR_TIPO[e.tipo]&&e.hp>0&&!mudo)som(DOR_TIPO[e.tipo],.55);   // cada bicho da trilha das cinzas tem o proprio som de dor
   // barra de Quebra: enche com o dano (muito mais no ponto fraco); cheia = QUEBRADO por 1 turno, toma +50% e o Jux age de novo
-  if(e.hp>0&&!(e.quebrado>0)){e.qb=Math.min(100,(e.qb||0)+Math.max(2,Math.min(30,n/e.max*100*.9))*r.quebra*(1+((st.esp_||{}).quebra||0))*(e.tipo==='forjado'&&hero.quem==='bino'?2:1));
+  if(e.hp>0&&!(e.quebrado>0)){e.qb=Math.min(100,(e.qb||0)+Math.max(2,Math.min(30,n/e.max*100*.9))*r.quebra*(1+((st.esp_||{}).quebra||0))*(e.tipo==='forjado'&&hero.quem==='bino'?2:1)*(CHEFE_TIPOS.has(e.tipo)?.5:1));   // chefe: quebra na metade do ritmo
     if(e.qb>=100){e.qb=0;e.quebrado=1;pop(e.x,e.y-260,'QUEBRA!','#ffb400');shake=Math.max(shake,16);som('gelo_quebra',.8);
       if(e.tipo==='forjado'&&!e.rachado){e.rachado=true;som('forjado_racha',1);fxiPlay('forjado_martelada',e.x,e.y-80,900,{escala:1.2,de:3});setTimeout(()=>pop(e.x,e.y-290,'A BLINDAGEM RACHOU!','#c9a6ff'),500);}
       if(e.tipo==='bolotao'&&e.acumulo){e.forca/=Math.pow(1.1,e.acumulo);e.acumulo=0;setTimeout(()=>pop(e.x,e.y-290,'A NEVE CAIU!','#9fe8ff'),500);}
@@ -1738,6 +1738,7 @@ const ESP_LAB={'Sopro da Montanha':()=>presaSopro(),'Uivo do Bando':()=>presaUiv
   'Uivo da Matilha':async()=>{const e=enemy;e.fase2=false;e.turn=3;await skollEspecial();},
   'Mudança de fase':async()=>{const e=enemy,f={skoll:skollEspecial,capitao:capitaoEspecial,bolotao:bolotaoEspecial,presa:presaEspecial}[e.tipo];if(!f)return;const fo=e.forca,ve=e.vel,hp=e.hp;
     e.fase2=false;e.hp=Math.round(e.max*.45);e.turn=1;await f();e.fase2=false;e.forca=fo;e.vel=ve;e.hp=hp;}};   // volta ao normal para poder repetir
+const CHEFE_TIPOS=new Set(['skoll','ignarok_chefe','ignarok_f2','serpente','serpente_f2','mae_salamandra','fenrir_prova','presa','bolotao','capitao','goblin_rei','sombra_oskar','sombra_ingrid','sombra_borin']);   // chefes e mini-chefes (mais rapidos e duros de quebrar)
 const ROSNA_TIPO={goblin_rei:'grukk_rosna',salamandra:'salamandra_sibilo',fuligem:'fuligem_risinho',forjado:'forjado_ranger',mae_salamandra:'mae_rugido',enguia:'enguia_sibilo',sapo_fervente:'sapo_borbulha',caramujo:'caramujo_gosma',morcego:'morcego_guincho',agua_viva:'aguaviva_pulso',piranha:'piranha_salto',lontra:'lontra_risada',caranguejo:'caranguejo_pinca',sombra_oskar:'som_oskar_abraco',sombra_borin:'som_borin_lamento',sombra_ingrid:'som_ingrid_lamento',ignarok_chefe:'ignarok_rosna',ignarok_f2:'ignarok_rosna',presa:'presa_rosna',capitao:'capitao_rosna',bolotao:'bolotao_rosna',lobo:'lobo_rosna',skoll:'skoll_rosna',serpente:'serpente_sibilo',serpente_f2:'serpente_sibilo',fenrir_prova:'fenrir_rosna'};
 const FALA_ABERTURA={goblin_rei:['Pão é do REI! Tudo nesta trilha é do REI!','Grukk','#e0c060','grukk_rosna'],presa:['…Fraco não entra na minha toca.','Presa-Antiga','#cfe6ff','presa_rosna'],capitao:['ALTO! Isto é território do Capitão Dente-de-Ferro!','Capitão','#c9e89a','capitao_bravata'],bolotao:['MEU. LAGO.','Bolotão','#9fd8ff','bolotao_rosna'],skoll:['Fuja… eu não consigo parar.','Skoll','#c9a6ff','fenrir_rosna'],fenrir_prova:['Mostre que é digno.','Fenrir','#9fe8ff','fenrir_rosna']};
 async function skollCai(sk){   // queda gentil: ele nao morre de raiva, e libertado
@@ -2571,7 +2572,9 @@ function updateBattle(dt){
   // ORDEM DE TURNO POR VELOCIDADE (como no Final Fantasy): aliados e inimigos enchem a barra na MESMA escala; quem e mais rapido age antes e mais vezes,
   // quem tem a mesma velocidade alterna (1 turno para cada). So age em sequencia quem tem Pressa/arma/habilidade que acelere. e.vel = velocidade relativa ao heroi base.
   const velRef=statusBase(prog.nivel).vel;
-  for(const e of inimigos())e.atb=Math.min(1,e.atb+dt*.2*(e.vel*velRef)/10*multVelEst(e)*(e.nevasca>0?.5:1));   // na nevasca: lento
+  // CHEFES MAIS AMEACADORES (2026-12-06, 'no Skoll eu ataco 3 vezes seguidas enquanto ele nao faz nada'): o chefe enche a barra
+  // 1,4x mais rapido (age quase tanto quanto os dois herois juntos) e a QUEBRA dele enche na metade do ritmo (CHEFE_TIPOS)
+  for(const e of inimigos())e.atb=Math.min(1,e.atb+dt*.2*(e.vel*velRef)/10*multVelEst(e)*(e.nevasca>0?.5:1)*(CHEFE_TIPOS.has(e.tipo)?1.4:1));   // na nevasca: lento
   for(const a of vivosA){if(a.atb>=1&&!a.tickFeito){a.tickFeito=true;const r=tickEstados(a,a.max);
     if(r.vida){a.hp=clamp(a.hp+r.vida,1,a.max);pop(a.x,a.y-190,(r.vida>0?'+':'')+r.vida,r.vida>0?'#7dffa8':'#c08cff');}
     if(r.perde){a.atb=0;a.tickFeito=false;banner(nomeAliado(a)+' está '+ESTADOS[r.perde].nome.toLowerCase()+' e perde a vez!');return;}}}

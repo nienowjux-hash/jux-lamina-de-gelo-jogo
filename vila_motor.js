@@ -3294,7 +3294,11 @@ function mundo2Inicio(){if(!MAPA2)return;const q=location.search;try{const bv=do
     JOGO.cap2=(tp&&!/[?&](preparo|noite|ronda)/.test(q))?JSON.parse(tp):/[?&]ronda/.test(q)?Object.assign({fase:'noite',tarefas:{borin:true,pao:true,lenha:true},ronda:Object.assign({on:true,vovoSaiu:true,vovoChegou:true},/[?&]pote/.test(q)?{frutas:true,ensopado:true}:{},/[?&]tudo/.test(q)?{frutas:true,ensopado:true,caneca:true,laco:true,guarda:true,lanterna:true,danca:true}:{})},/[?&]pote/.test(q)?{pote:true}:{}):/[?&]noite/.test(q)?{fase:'noite',tarefas:{borin:true,pao:true,lenha:true}}:{fase:'preparo'};abVista=true;comecou=true;}}   // ?noite: a noite do festival (5B); ?ronda: a noite ja com a ronda comecada (a Vovo na praca)
   let c=null;try{c=sessionStorage.getItem('chega2');sessionStorage.removeItem('chega2');}catch(e){}
   const J=JOGO,novo=!(J.vila&&J.vila.abertura),P=J[REGIAO];let p;
+  if(c&&V.chegadas&&!V.chegadas[c]&&V.chegadas[c.replace(/\d+$/,'')])c=c.replace(/\d+$/,'');   // pico1 -> pico, caverna1 -> caverna, garganta1 -> garganta
   if(c&&V.chegadas&&V.chegadas[c])p=V.chegadas[c];
+  // (2026-12-06, 'quando volta aparece em lugares estranhos e daqui a pouco carrega outro mapa') o mapa de onde veio nao esta
+  // na lista de chegadas (nome diferente): nasce ao lado da SAIDA que leva de volta para ele, um passo para dentro do mapa
+  else if(c&&V.saidas&&V.saidas.some(sd=>(sd.pagina||'').split('.')[0]===c||sd.id===c)){const sd=V.saidas.find(q=>(q.pagina||'').split('.')[0]===c||q.id===c);p=chegadaDaSaida(sd);}
   else if(P&&P.x&&J.local===REGIAO)p=[P.x,P.y];
   else if(novo&&ACORDA2[REGIAO])p=ACORDA2[REGIAO];
   else p=V.inicio;
@@ -3310,6 +3314,12 @@ function mundo2Inicio(){if(!MAPA2)return;const q=location.search;try{const bv=do
   const om=((J.missoes||{}).olhos_roxos||{}).st;
   if(J.bino&&J.bino.ativo&&om!=='feita'&&!(J.bino.entrou2)){J.bino.ativo=false;if(Array.isArray(J.formacao))J.formacao=J.formacao.map(q=>q==='bino'?null:q);}}
 let saindo2=0;   // mundo novo: a tela escurece aos poucos antes de trocar de bairro (2026-11-28, 'o load entre bairros ta esquisito')
+// um ponto livre logo para DENTRO do mapa a partir de uma saida (fora do circulo dela)
+function chegadaDaSaida(sd){const cx=V.w/2,cy=V.h/2;let dx=cx-sd.x,dy=cy-sd.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+  for(let k=sd.r+14;k<sd.r+160;k+=6){const x=sd.x+dx*k,y=sd.y+dy*k;if(livre(x,y))return [x,y];}return V.inicio;}
+// a SAIDA so funciona depois que o Jux ficou fora de todas as saidas uma vez (quem chega em cima de uma nao volta sozinho)
+let saidaArmada=false;
+function confereSaidaArmada(){if(saidaArmada||!V.saidas)return;if(!V.saidas.some(sd=>Math.hypot(sd.x-hero.x,sd.y-hero.y)<sd.r+3))saidaArmada=true;}
 function vaiPara(pagina){if(MAPA2&&/^trilha\.html/.test(pagina))JOGO.trilha=null;salvaVila();if(MAPA2){saindo2=performance.now();setTimeout(()=>{paraAudio();location.href=jp(pagina);},460);return;}paraAudio();setTimeout(()=>{location.href=jp(pagina);},250);}
 // TRANSICAO COM NEVOA DE NEVE (2026-12-06): ao sair do bairro, uma nevoa azulada com a neve (folhas ref/luz/neve_camadas.png) passa rapido
 // e cobre a tela; a tela de carregamento da proxima area e a mesma nevoa (carrega.js), e o mapa novo aparece de dentro dela
@@ -3784,7 +3794,8 @@ function passo(dt){
   if(MAPA2&&V.saidas&&!transicao)for(const sd of V.saidas)if(/^(trilha|vale|garganta|pico|caverna|vila)[.]html/.test(sd.pagina||'')&&Math.hypot(sd.x-hero.x,sd.y-hero.y)<sd.r+2){
     const dx=hero.x-sd.x,dy=hero.y-sd.y,d=Math.hypot(dx,dy)||1;hero.x=sd.x+dx/d*(sd.r+8);hero.y=sd.y+dy/d*(sd.r+8);hero.alvo=null;hero.pontoAlvo=null;
     if(!window.__neveAvisou||t-window.__neveAvisou>4){window.__neveAvisou=t;aviso('A neve fechou esse caminho.','#c8d8f0');}}
-  if(V.saidas&&!hero.saiu&&!transicao&&t>2.2)for(const sd of V.saidas)if(sd.pagina&&!(MAPA2&&/^(trilha|vale|garganta|pico|caverna|vila)[.]html/.test(sd.pagina))&&Math.hypot(sd.x-hero.x,sd.y-hero.y)<sd.r){hero.saiu=true;if(sd.pagina==='garganta.html')JOGO.garganta={x:935,y:405};if(sd.pagina==='pico.html')JOGO.pico={x:650,y:990};if(sd.pagina==='caverna.html')JOGO.caverna={x:720,y:420};if(sd.pagina==='vale.html')JOGO.vale={x:REGIAO==='vale1'?740:735,y:REGIAO==='vale1'?560:985};   // do V1 novo chega no meio do Vale antigo (perto do moinho)
+  confereSaidaArmada();
+  if(V.saidas&&!hero.saiu&&!transicao&&t>2.2&&saidaArmada)for(const sd of V.saidas)if(sd.pagina&&!(MAPA2&&/^(trilha|vale|garganta|pico|caverna|vila)[.]html/.test(sd.pagina))&&Math.hypot(sd.x-hero.x,sd.y-hero.y)<sd.r){hero.saiu=true;if(sd.pagina==='garganta.html')JOGO.garganta={x:935,y:405};if(sd.pagina==='pico.html')JOGO.pico={x:650,y:990};if(sd.pagina==='caverna.html')JOGO.caverna={x:720,y:420};if(sd.pagina==='vale.html')JOGO.vale={x:REGIAO==='vale1'?740:735,y:REGIAO==='vale1'?560:985};   // do V1 novo chega no meio do Vale antigo (perto do moinho)
        // a Garganta antiga (mapa velho): chega depois da ponte
     try{sessionStorage.setItem('chega2',sd.chega);}catch(e){}vaiPara(sd.pagina);break;}   // mundo novo: andou ate a borda -> o bairro vizinho
   if(hero.vaiPoco){if(teclas['arrowup']||teclas['arrowdown']||teclas['arrowleft']||teclas['arrowright']||teclas['w']||teclas['a']||teclas['s']||teclas['d'])hero.vaiPoco=false;else if(!hero.alvo||Math.hypot(POCO_V.pe[0]-hero.x,POCO_V.pe[1]-hero.y)<4){pocoJa();dx=0;dy=0;}}   // anda ate a frente do poco e so entao bebe   // bebendo agua no poco

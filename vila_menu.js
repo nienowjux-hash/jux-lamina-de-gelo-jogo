@@ -51,7 +51,7 @@ const TESOUROS=[
   {id:'v_mirante',regiao:'vale2',tipo:'brilho',x:184,y:168,da:{gil:80,item:'hipocao',n:2}},   // ao lado do bau desenhado no mirante
   {id:'v_carroca',regiao:'vale1',tipo:'bau',   x:239,y:303,da:{gil:80,item:'eter',n:2}},
   {id:'v_toca',   regiao:'vale1',tipo:'brilho',x:533,y:333,da:{item:'cristal',n:2}},
-  {id:'v_moinho', regiao:'vale2',tipo:'bau',   x:683,y:247,da:{gil:80,item:'fenix',n:1}},
+  {id:'v_moinho', regiao:'vale2',tipo:'bau',   x:711,y:274,da:{gil:80,item:'fenix',n:1}},
   {id:'v_lago',   regiao:'vale2',tipo:'brilho',x:500,y:376,da:{item:'eter',n:2}},
   {id:'v_sul',    regiao:'vale1',tipo:'brilho',x:667,y:356,da:{item:'minerio',n:3,gil:40}},
   // PICO DO UIVO (PICO_DO_UIVO.md)
