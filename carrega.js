@@ -25,6 +25,13 @@
     if ('serviceWorker' in navigator && (site || dev)) navigator.serviceWorker.register('sw.js').catch(() => {});
   } catch (e) {}
 })();
+// NEVOA DE NEVE NA TROCA DE AREA (2026-12-06): a tela da troca (classe 'troca') e a mesma nevoa azulada com neve caindo da saida do mapa
+(function () {
+  try {const st = document.createElement('style');
+    st.textContent = '#carregando.troca{background:#16233a url(assets/vila/neve_tras.png?v=1) repeat !important;background-size:300px 300px !important;animation:jxNeve 1.4s linear infinite}' +
+      '@keyframes jxNeve{from{background-position:0 0}to{background-position:-165px 300px}}';
+    document.head.appendChild(st);} catch (e) {}
+})();
 (function () {
   let tot = 0, ok = 0, pronto = false;
   // depois(fn): coisas que NAO precisam segurar a entrada (imagens das cutscenes) so comecam a baixar quando a tela de carregamento sai
@@ -60,6 +67,9 @@
     if (!b) { b = document.createElement('div'); b.className = 'barra'; b.style.cssText = 'width:220px;height:4px;border-radius:2px;background:#16304d;overflow:hidden'; b.innerHTML = '<i></i>'; el.appendChild(b); }
     const i = b.querySelector('i');
     if (tot) { i.style.cssText = 'display:block;height:100%;background:#8fe6ff;animation:none;transition:width .2s;width:' + Math.round(100 * ok / tot) + '%'; }
+    // a porcentagem em numero, embaixo da barra (2026-12-06)
+    let pc = el.querySelector('.pc'); if (!pc) { pc = document.createElement('div'); pc.className = 'pc'; pc.style.cssText = 'font:bold 14px "Trebuchet MS",sans-serif;color:#9fd8ff;letter-spacing:1px;margin-top:-8px'; el.appendChild(pc); }
+    if (tot) pc.textContent = Math.round(100 * ok / tot) + '%';
   }
   // SEM TELA DE CARREGAMENTO (2026-12-05): na troca de area a tela fica preta (classe 'troca'); so se demorar mais de 1,5 s
   // aparece o floco, para nao parecer travado
@@ -78,7 +88,7 @@
     setTimeout(precargaVizinhos, 2500);
     setTimeout(() => { while (fila.length) { try { fila.shift()(); } catch (e) {} } }, 50);
     const el = document.getElementById('carregando');
-    if (el) { el.style.transition = 'opacity .4s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 450); }
+    if (el) { const tr = el.className === 'troca'; el.style.transition = 'opacity ' + (tr ? '.8s' : '.4s'); el.style.opacity = '0'; setTimeout(() => el.remove(), tr ? 850 : 450); }   // da nevoa, o mapa aparece devagar
   }
   window.fimCarregar = function () {
     const t0 = Date.now();   // sob demanda: espera uns quadros para a primeira cena pedir as imagens dela

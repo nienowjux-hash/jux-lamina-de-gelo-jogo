@@ -44,6 +44,21 @@ const MINICHEFES = [
    pos:[['✦','Na neve, ao lado do baú do Capitão, ficou um dente enorme do lobo.'],
      ['Bino','…Ele te deu um dente.'], ['Aurora','É respeito, Portador. Entre lobos, não existe presente maior.']],
    rec:{exp:.5, gil:90, item:'presa_anciao', n:1, txt:'Presa do Ancião (acessório: ATQ +8, Crítico +4%), o Baú do Capitão, 90 gil e muita EXP'}},
+  // MISSOES DE CACA (PLANO_TATICO.md parte 3, 2026-12-06): so aparece depois de aceitar o cartaz no quadro Procura-se da praca (caca.js).
+  // Grukk fica na frente do acampamento goblin da trilha (trilha1), com dois saqueadores; ele e o primeiro (recebe a vida e a forca de chefe).
+  {id:'goblin_rei', regiao:'trilha1', nome:'Grukk, o Saqueador-Rei', tipo:'goblin_rei', tipos:['goblin_rei', 'goblin', 'goblin'], nv:7, hp:4.5, forca:1.3, exp:6, x:338, y:338,
+   cor:'#e0c060', musica:'chefe_grukk', caca:true, desenha:c => desenhaAlfaMapa(c),
+   req:() => typeof JOGO === 'object' && (JOGO.cacas || {}).goblin_rei === 'aceita',
+   pre:[['Grukk','PARADOS! Quem pisa na trilha do REI paga pedágio de pão!', 0],
+     ['Jux','Você é o goblin do cartaz. Dez carroças de pão, Grukk.'],
+     ['Grukk','Onze. O cartaz está velho.', 1],
+     ['Bino','…Ele está usando um lobo inteiro de capa.'],
+     ['Grukk','Rei usa capa. Rei usa coroa. Rei come pão. Bando! Pega eles!', 2]],
+   pos:[['Grukk','Tá bom, tá bom! Fica com a coroa! O pão eu já comi.', 3],
+     ['Jux','Os saqueadores vão embora da trilha?'],
+     ['Grukk','…Vão. Sem rei, o bando só sabe correr.', 1],
+     ['Bino','…Ele deixou o pão.']],
+   rec:{exp:.4, gil:260, item:'coroa_grukk', n:1, txt:'Coroa de Ossos do Grukk (elmo raro: ATQ +4, DEF +4, SOR +8), 260 gil e muita EXP'}},
   // TRILHA DAS CINZAS (Cap. 3, Parte A2, FICHA_CAP3_CINZAS.md): a caverna de lava em cima a esquerda, fora do caminho. Sem pistas:
   // chegar na boca da caverna ja pergunta se entra. Luta com fundo 'ninho' e musica propria (vao no jux_encontro: fundo, musica).
   {id:'mae_salamandra', regiao:'cinzas', nome:'Mãe-Salamandra', tipo:'mae_salamandra', nv:20, hp:5, forca:1.35, exp:7, x:244, y:232, cor:'#ff8a4a',
@@ -153,4 +168,18 @@ function desenhaCapitaoMapa(c) {
   ctx.translate(c.x, c.y); ctx.scale(esp, 1); ctx.imageSmoothingEnabled = false;
   ctx.drawImage(CAPMI, q * CAPM.w, 0, CAPM.w, CAPM.h, -CAPM.ancora[0], -CAPM.ancora[1], CAPM.w, CAPM.h); ctx.restore();
   if (d < 100) {ctx.save(); ctx.font = 'bold 11px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; const nm = feito ? 'Capitão (mercador)' : c.nome; ctx.strokeText(nm, c.x, c.y - 74); ctx.fillStyle = '#fff'; ctx.fillText(nm, c.x, c.y - 74); ctx.restore();}
+}
+
+// o alfa de uma CACA no mapa (caca_mapa.js, tools/cut_caca_mapa.py): parado respirando, virado para o Jux, brilho vermelho embaixo; some depois de vencido
+const CACAM = window.JUX_CACA || null, CACAMI = {};
+if (CACAM) for (const [n, a] of Object.entries(CACAM.alfas)) CACAMI[n] = Object.assign(new Image(), {src: a.atlas});
+function desenhaAlfaMapa(c) {
+  if (chefeFeito(c.id) || (c.req && !c.req())) return;
+  const A = CACAM && CACAM.alfas[c.tipo], im = CACAMI[c.tipo]; if (!A || !im || !im.complete) return;
+  const q = Math.floor(t * 3) % A.n, esp = hero.x < c.x ? -1 : 1, d = Math.hypot(hero.x - c.x, hero.y - c.y), p = .6 + .4 * Math.sin(t * 3);
+  ctx.save(); ctx.fillStyle = 'rgba(8,10,30,.5)'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 2, 18, 5, 0, 0, 6.283); ctx.fill();
+  ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(c.x, c.y - 20, 0, c.x, c.y - 20, 48); g.addColorStop(0, `rgba(255,70,50,${.26 * p})`); g.addColorStop(1, 'rgba(255,40,30,0)'); ctx.fillStyle = g; ctx.fillRect(c.x - 48, c.y - 68, 96, 96); ctx.globalCompositeOperation = 'source-over';
+  ctx.translate(c.x, c.y); ctx.scale(esp, 1); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(im, q * A.w, 0, A.w, A.h, -A.ancora[0], -A.ancora[1], A.w, A.h); ctx.restore();
+  if (d < 100) {ctx.save(); ctx.font = 'bold 11px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText('☠ ' + c.nome, c.x, c.y - A.h - 6); ctx.fillStyle = '#ffd36a'; ctx.fillText('☠ ' + c.nome, c.x, c.y - A.h - 6); ctx.restore();}
 }

@@ -157,6 +157,11 @@ const TIPOS_INIMIGO={
     atk:n=>21+1.6*(n-1),atkm:n=>14+1.2*(n-1),def:n=>9+1*(n-1),defm:n=>9+1*(n-1),
     golpes:[{nome:'Facada Suja',t:'f',poder:26,peso:4,est:['veneno',3,.3]},{nome:'Pedrada',t:'f',poder:22,peso:3},{nome:'Mão Leve',rouba:true,peso:2}],
     drops:[['pocao',.3],['pao_mel',.12],['antidoto',.15],['hipocao',.06,1],['anel_goblin',.03,1]]},
+  // CACA da trilha (PLANO_TATICO.md parte 3): Grukk, o rei dos goblins saqueadores. Machado de duas laminas, rouba e chama a coragem do bando
+  goblin_rei:{nome:'Grukk, o Saqueador-Rei',el:null,reacao:{gelo:1.5},fisico:1,magico:1,quebra:220,hp:.42,exp:.45,gil:.7,vel:1.25,
+    atk:n=>25+1.8*(n-1),atkm:n=>14+1.2*(n-1),def:n=>12+1.2*(n-1),defm:n=>10+1*(n-1),
+    golpes:[{nome:'Machado do Rei',t:'f',poder:56,peso:5,est:['fraqueza',2,.3]},{nome:'Golpe de Coroa',t:'f',poder:38,peso:3,est:['atordoado',1,.2]},{nome:'Mão Real',rouba:2,peso:2}],
+    drops:[['hipocao',.6],['pao_mel',.5],['eter',.3]]},
   // MINI-CHEFE do Vale dos Lobos (CHEFE_PRESA_ANCIA.md): lobo anciao livre. Sopro, Uivo, Investida e a fase 2 ficam em presaEspecial() (index.html)
   presa:{nome:'Presa-Antiga, o Lobo Ancião',el:'gelo',reacao:{gelo:.5},fisico:1,magico:1,quebra:280,hp:.46,exp:.5,gil:.5,vel:1.15,
     atk:n=>28+2*(n-1),atkm:n=>20+1.4*(n-1),def:n=>15+1.4*(n-1),defm:n=>12+1.1*(n-1),

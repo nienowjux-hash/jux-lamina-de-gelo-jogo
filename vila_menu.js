@@ -104,7 +104,7 @@ const BAU=window.JUX_BAU||null,BAUI=new Image();if(BAU)BAUI.src=BAU.atlas;
 function quadroBau(q,x,y,larg,alpha){const k=larg/BAU.larg;ctx.save();if(alpha!==undefined)ctx.globalAlpha=alpha;
   ctx.drawImage(BAUI,q*BAU.w,0,BAU.w,BAU.h,x-BAU.base[0]*k,y-BAU.base[1]*k,BAU.w*k,BAU.h*k);ctx.restore();}
 function uiMundo(){   // desenho no mapa (antes do heroi)
-  missoesMundo();if(typeof desenhaChefes==='function')desenhaChefes();if(typeof desenhaPescaMundo==='function')desenhaPescaMundo();if(typeof desenhaLargadaMundo==='function')desenhaLargadaMundo();
+  missoesMundo();if(typeof desenhaChefes==='function')desenhaChefes();if(typeof desenhaPescaMundo==='function')desenhaPescaMundo();if(typeof desenhaLargadaMundo==='function')desenhaLargadaMundo();if(typeof desenhaCacaMundo==='function')desenhaCacaMundo();
   const temImg=BAU&&BAUI.complete&&BAUI.naturalWidth;
   for(const s of TESOUROS){
     if((s.regiao||'vila')!==REGIAO)continue;

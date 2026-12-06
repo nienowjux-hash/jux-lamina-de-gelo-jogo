@@ -18,6 +18,7 @@ const sc=document.createElement('canvas');sc.width=W*HD;sc.height=H*HD;const sct
 const V=window.JUX_VILA,AND=window.JUX_ANDAR,K=V.k||1;
 const REGIAO=window.REGIAO||'vila',NA_VILA=REGIAO==='vila';
 const NOVO2=['praca','casas','forja','chiqueiro','portao','altar','floresta'].includes(REGIAO);
+for(const f of ['luzes_dados.js?v=1','lanternas_dados.js?v=1','luzes.js?v=4','fim_demo.js?v=1','conversas.js?v=2']){const sc=document.createElement('script');sc.src=f;document.head.appendChild(sc);}   // (2026-12-06) iluminacao e neve por imagem
 // MAPA2 = mapa no formato novo (bairros + trechos de fora refeitos, P8): Jux grande, saidas pelas bordas, chegadas, transicao preta
 const TRECHOS2=['trilha1','trilha2','trilha3','garganta1','garganta2','vale1','vale2','pico1','pico2','caverna1','caverna2'],MAPA2=NOVO2||TRECHOS2.includes(REGIAO);
 // quem ja joga no mundo novo (END GAME) nunca cai na vila antiga: vila.html manda para a Praca nova (os links de teste com # continuam)
@@ -269,7 +270,12 @@ const jp=p=>p+(p.includes('?')?'&':'?')+(window.__testeManha?'manha&':'')+'t='+D
 const BUILD=((document.currentScript&&document.currentScript.src.match(/v=(\d+)/))||[])[1]||'?';   // numero da versao do codigo (aparece no botao de musica, para conferir o que esta rodando)
 /* ---------- som */
 const ogg=new Audio().canPlayType('audio/ogg; codecs="vorbis"')?'.ogg':'.mp3';
-const arq=n=>{const a=new Audio();const [b,v]=n.split('?');a.src=b+ogg+(v?'?'+v:'');a.preload='auto';return a;};   // 'nome?v=2' troca o som sem o navegador usar o antigo guardado
+const arq=n=>{const a=new Audio();const [b,v]=n.split('?');a.src=b+ogg+(v?'?'+v:'');a.preload='auto';return a;};
+// DESEMPENHO (2026-12-06, antes da demo): as VOZES das cutscenes nao baixam mais ao abrir o mapa (eram dezenas de arquivos em toda pagina);
+// cada voz so baixa quando a cutscene dela vai tocar (aqueceVozes, em tocaFilme). Se tocar antes de baixar, o navegador baixa na hora.
+const arqV=n=>{const a=new Audio();a.dataset.tipo='voz';const [b,v]=n.split('?');a.src=b+ogg+(v?'?'+v:'');a.preload='none';return a;};
+const arqM=n=>{const a=new Audio();const [b,v]=n.split('?');a.src=b+ogg+(v?'?'+v:'');a.preload='none';return a;};
+function aqueceVozes(cenas){try{for(const c of cenas||[]){const m=c.mus&&typeof MUS_CINE==='object'&&MUS_CINE[c.mus];if(m&&m.preload!=='auto'){m.preload='auto';m.load();}}}catch(e){}try{for(const c of cenas||[])for(const v of (c.vozes||[])){const a=VOZES[v[1]];if(a&&a.preload!=='auto'){a.preload='auto';a.load();}}}catch(e){}}   // 'nome?v=2' troca o som sem o navegador usar o antigo guardado
 const SOM={ui_mover:arq('assets/sfx/novos/ui_mover'),ui_vez:arq('assets/sfx/novos/ui_vez'),whoosh:arq('assets/sfx/novos/whoosh2')};
 const SOM_DESL=[0,1,2,3].map(i=>arq('assets/vila/deslize_'+i));let tDesl=0;   // raspadas de bota no gelo (amostras reais de passos, mais graves e lentas), uma a cada 0,25-0,45 s enquanto desliza
 const PASSOS=[0,1,2,3].map(i=>arq('assets/vila/passo_'+i)),PASSOS_NEVE=[0,1,2,3].map(i=>arq('assets/vila/passo_neve_'+i)),PASSOS_MAD=[0,1,2,3].map(i=>arq('assets/vila/passo_madeira_'+i));const PASSOS_LAMA=[0,1,2,3].map(i=>arq('assets/vila/lama_passo_'+i));   // passo na lama do chiqueiro (CC0, rubberduck, ver CREDITOS.txt)
@@ -289,7 +295,7 @@ let MUS=null;function pegaMus(){if(MUS)MUS.pause();MUS=musI<MUSICAS.length?arq('
   try{const q=JSON.parse(sessionStorage.getItem('jux_mus_pos')||'null');if(q&&q.n===MUSICAS[musI][1]&&Date.now()-q.t<8000){const ir=()=>{try{MUS.currentTime=q.p+(Date.now()-q.t)/1000;}catch(e){}};if(MUS.readyState>0)ir();else MUS.addEventListener('loadedmetadata',ir,{once:true});}}catch(e){}}}pegaMus();
 addEventListener('pagehide',()=>{try{if(MUS&&!MUS.paused)sessionStorage.setItem('jux_mus_pos',JSON.stringify({n:MUSICAS[musI][1],p:MUS.currentTime,t:Date.now()}));}catch(e){}});
 const BIGORNA=[0,1,2].map(i=>arq('assets/vila/bigorna_'+i)),OINC=[0,1,2,3].map(i=>arq('assets/vila/porco_'+i)),GUINCHO=arq('assets/vila/porco_guincho');
-const VENTO=arq('assets/vila/vento');VENTO.loop=true;VENTO.volume=.22;
+const VENTO=arq('assets/vila/vento?v=2');VENTO.loop=true;VENTO.volume=.22;
 
 let AC=null,fogoG=null,rioG=null,pasG=null,riachoG=null,ventoG=null,uivoG=null,uivoF=null,roncoG=null;
 // pardais (2026-11-26): piados curtos e revoada (sons livres, ver assets/musica/CREDITOS.txt)
@@ -3007,7 +3013,8 @@ function desenhaVista(){if(!VISTA||!VISTA_IMG||!VISTA_IMG.complete)return;const 
   const bar=H*.1*clamp(VISTA.sai?1-VISTA.s/1.2:VISTA.t/.8,0,1);ctx.fillStyle='#000';ctx.fillRect(0,0,W,bar);ctx.fillRect(0,H-bar,W,bar);}
 function abreFala(id,fim){if(id.startsWith('tes_')){pegaTesouro(id.slice(4));return;}
   if(id==='pesca'&&!fim&&typeof abrePesca==='function'){abrePesca();return;}   // pesca no lago (pesca.js)
-  if(id==='descida'&&!fim&&typeof abreDescida==='function'){abreDescida();return;}   // a corrida de patins (corrida_ponto.js -> descida.html)
+  if(id==='descida'&&!fim&&typeof abreDescida==='function'){abreDescida();return;}
+  if(id==='caca'&&!fim&&typeof abreCaca==='function'){abreCaca();return;}   // o quadro Procura-se da praca (caca.js)   // a corrida de patins (corrida_ponto.js -> descida.html)
   if(id==='mirante_pico'&&VISTA_IMG&&!VISTA&&!fim){VISTA={t:0,s:0,sai:false};hero.alvo=null;hero.pontoAlvo=null;for(const k in teclas)teclas[k]=false;
     setTimeout(()=>abreFala('mirante_pico',()=>{if(VISTA)VISTA.sai=true;}),2600);return;}
   if(!fim&&typeof regiaoFala==='function'&&regiaoFala(id))return;   // falas e pontos da regiao (cinzas.js)
@@ -3181,7 +3188,7 @@ const PROVAS={fenrir:{tipos:['fenrir_prova'],nv:12},skoll:{tipos:['skoll'],nv:9}
   atq_3:{tipos:['sombra_ingrid','acolito','acolito'],nv:14,chefe:{nome:'Sombra da Ingrid',hp:4.5,forca:1.7,exp:2.2}}};
 // a folha da Sombra do Borin ainda nao chegou como arquivo (ref/inimigos/sombra_borin.png): ate la a luta 2 espera
 const BORIN_FOLHA=true;   // lutas fixas: o nivel NAO acompanha o heroi
-for(const c of MINICHEFES)PROVAS['chefe_'+c.id]={tipos:[c.tipo],nv:c.nv,chefe:{nome:c.nome,hp:c.hp,forca:c.forca,exp:c.exp},extra:c.fundo||c.musica?{fundo:c.fundo,musica:c.musica}:null};
+for(const c of MINICHEFES)PROVAS['chefe_'+c.id]={tipos:c.tipos||[c.tipo],nv:c.nv,chefe:{nome:c.nome,hp:c.hp,forca:c.forca,exp:c.exp},extra:c.fundo||c.musica?{fundo:c.fundo,musica:c.musica}:null};
 // lago grande (trecho 2): a luta do Bolotao e no fundo do lago congelado (assets/batalha/fundo_lago_gelo.jpg)
 if(REGIAO==='vale1'&&PROVAS.chefe_presa)PROVAS.chefe_presa.extra=Object.assign({},PROVAS.chefe_presa.extra||{},{fundo:'vale_toca'});   // a Presa-Antiga luta na frente da toca
 if(REGIAO==='garganta1'&&PROVAS.chefe_capitao)PROVAS.chefe_capitao.extra=Object.assign({},PROVAS.chefe_capitao.extra||{},{fundo:'garganta_acamp'});   // o Capitao no trecho 1 novo luta no fundo da Garganta
@@ -3303,8 +3310,14 @@ function mundo2Inicio(){if(!MAPA2)return;const q=location.search;try{const bv=do
   const om=((J.missoes||{}).olhos_roxos||{}).st;
   if(J.bino&&J.bino.ativo&&om!=='feita'&&!(J.bino.entrou2)){J.bino.ativo=false;if(Array.isArray(J.formacao))J.formacao=J.formacao.map(q=>q==='bino'?null:q);}}
 let saindo2=0;   // mundo novo: a tela escurece aos poucos antes de trocar de bairro (2026-11-28, 'o load entre bairros ta esquisito')
-function vaiPara(pagina){if(MAPA2&&/^trilha\.html/.test(pagina))JOGO.trilha=null;salvaVila();if(MAPA2){saindo2=performance.now();setTimeout(()=>{paraAudio();location.href=jp(pagina);},420);return;}paraAudio();setTimeout(()=>{location.href=jp(pagina);},250);}
-function desenhaSaindo2(){if(!saindo2)return;const k=Math.min(1,(performance.now()-saindo2)/360);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=k;ctx.fillStyle='#000';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();}
+function vaiPara(pagina){if(MAPA2&&/^trilha\.html/.test(pagina))JOGO.trilha=null;salvaVila();if(MAPA2){saindo2=performance.now();setTimeout(()=>{paraAudio();location.href=jp(pagina);},460);return;}paraAudio();setTimeout(()=>{location.href=jp(pagina);},250);}
+// TRANSICAO COM NEVOA DE NEVE (2026-12-06): ao sair do bairro, uma nevoa azulada com a neve (folhas ref/luz/neve_camadas.png) passa rapido
+// e cobre a tela; a tela de carregamento da proxima area e a mesma nevoa (carrega.js), e o mapa novo aparece de dentro dela
+function desenhaSaindo2(){if(!saindo2)return;const k=Math.min(1,(performance.now()-saindo2)/400),tt=performance.now()/1000,Wc=ctx.canvas.width,Hc=ctx.canvas.height;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=k*.96;ctx.fillStyle='#16233a';ctx.fillRect(0,0,Wc,Hc);
+  if(typeof NEVE_IMG==='object'&&NEVE_IMG[2]&&NEVE_IMG[2].complete){for(const [im,tam,v,al] of [[NEVE_IMG[0],Hc*.55,700,.75],[NEVE_IMG[1],Hc*.8,1200,.5]]){
+    const ox=((-v*.55*tt)%tam+tam)%tam-tam,oy=((v*tt)%tam+tam)%tam-tam;ctx.globalAlpha=k*al;for(let x=ox;x<Wc;x+=tam)for(let y=oy;y<Hc;y+=tam)ctx.drawImage(im,x,y,tam,tam);}}
+  ctx.restore();}
 /* ---------- entrada */
 /* ---------- ABERTURA: como o Jux foi parar em Elyria (8 cenas em assets/cine_intro, prompts em PROMPTS_CINE_INTRO.md).
    Toca na primeira visita (ou pelo botao "Abertura"). Cada cena: camera que anda/aproxima, legendas digitando,
@@ -3319,11 +3332,13 @@ let CENAS=[
   {mus:'vila',cam:[.5,.5,1.25, .5,.52,1.05],dur:3.8,fx:'impacto',falas:[],sons:[[.15,'impacto'],[.3,'oinc']],treme:[.1,1.1],flash:.12},
   {mus:'vila',cam:[.48,.5,1.05, .5,.48,1.2],dur:10,fx:'neve',voz:[2,7],falas:[[.7,'Sir Bacon','Oinc.'],[2,'Jux','Respawn no chiqueiro. Começo humilde.'],[6.8,'Jux','Vou gostar dessa história.']],sons:[[.7,'oinc']]},
 ];
-const VOZES={};for(let k=1;k<=8;k++)VOZES[k]=arq('assets/cine_intro/voz_'+k);
+const VOZES={};for(let k=1;k<=8;k++)VOZES[k]=arqV('assets/cine_intro/voz_'+k);
 // filmes: fora a abertura na vila, as imagens so baixam DEPOIS da tela de carregamento (nao seguram a entrada no mapa); tocaFilme espera chegarem
-function imgsFilme(urls){return urls.map(u=>{const im=new Image();(window.depois||(f=>f()))(()=>{im.src=u;});return im;});}
+// (2026-12-06) as imagens das cutscenes tambem so baixam quando a cutscene vai tocar (tocaFilme espera elas ficarem prontas)
+function imgsFilme(urls){return urls.map(u=>{const im=new Image();im._src=u;return im;});}
+function aqueceImgs(imgs){for(const im of imgs||[])if(im&&im._src&&!im.src)im.src=im._src;}
 const cenaIntroArq=i=>'assets/cine_intro/cena_'+(i+1)+(NOVO2&&i===7?'_laco':'')+'.jpg';   // mundo novo: a cena 8 com o Sir Bacon de laco azul (igual ao mapa)
-let CENA_IMG=(REGIAO==='vila'||NOVO2)?CENAS.map((c,i)=>{const im=new Image();im.src=cenaIntroArq(i);return im;}):imgsFilme(CENAS.map((c,i)=>cenaIntroArq(i)));
+let CENA_IMG=(REGIAO==='vila'||NOVO2)&&!(JOGO.vila&&JOGO.vila.abertura)?CENAS.map((c,i)=>{const im=new Image();im.src=cenaIntroArq(i);return im;}):imgsFilme(CENAS.map((c,i)=>cenaIntroArq(i)));
 const CENAS_INTRO=CENAS,IMG_INTRO=CENA_IMG;
 /* ---------- CINEMATICA DA ESPADA (assets/cine_espada, prompts em PROMPTS_CINE_ESPADA.md): toca ao chegar no altar sem a espada */
 const CENAS_ESPADA=[
@@ -3338,8 +3353,8 @@ const CENAS_ESPADA=[
   {img:'assets/cine_espada/cena_olhos.jpg',mus:'heroi',cam:[.5,.5,1.0, .5,.46,1.14],dur:26,fx:'geada',vozes:[[.6,'o1'],[5.7,'o2'],[8.9,'o3'],[15.8,'o4'],[17.3,'o5'],[21.3,'o6']],falas:[[.6,'Aurora','O vínculo deixa uma marca, Portador. Olhe.',1],[5.7,'Jux','…Meus olhos eram castanhos.'],[8.9,'Aurora','Eram. Agora você enxerga como eu: através do gelo.',1],[15.8,'Jux','Dá pra devolver?'],[17.3,'Aurora','Quando a espada deixar de te escolher.',1],[21.3,'Jux','Então ficam. Combinam com o casaco.']],sons:[[.3,'brilho'],[1.6,'gelo'],[1.7,'whoosh']],treme:[1.5,2.7],flash:.1},
   {mus:'heroi',cam:[.5,.6,1.0, .5,.35,1.15],dur:9,fx:'neve',vozes:[[1,'e8a'],[4.8,'e8b']],falas:[[1,'Borin','Eu… eu não tô chorando! É neve no olho!'],[4.8,'Jux','Muito bem, Elyria. Vamos começar o jogo.']],sons:[[.2,'brilho']]},
 ];
-for(const k of ['1a','1b','2','3a','3b','4','5','6','7a','7b','8a','8b'])VOZES['e'+k]=arq('assets/cine_espada/voz_'+k);
-for(let k=1;k<=6;k++)VOZES['o'+k]=arq('assets/cine_espada/voz_olhos_'+k+['_aurora','_jux','_aurora','_jux','_aurora','_jux'][k-1]);
+for(const k of ['1a','1b','2','3a','3b','4','5','6','7a','7b','8a','8b'])VOZES['e'+k]=arqV('assets/cine_espada/voz_'+k);
+for(let k=1;k<=6;k++)VOZES['o'+k]=arqV('assets/cine_espada/voz_olhos_'+k+['_aurora','_jux','_aurora','_jux','_aurora','_jux'][k-1]);
 let _nEsp=0;const IMG_ESPADA=imgsFilme(CENAS_ESPADA.map(c=>c.img||'assets/cine_espada/cena_'+(++_nEsp)+'.jpg'));
 // CUTSCENE DE ENTRADA DO BINO (CINE_ENTRADA_BINO.md): ele ouve a Vovo e o Jux, conta de onde veio (2 flashbacks) e entra no time. Vozes em japones gravadas pelo Jux (assets/cine_bino_entrada/voz_*).
 // CUTSCENE DE ENTRADA DO SKOLL (CINE_SKOLL.md): toca ao escolher "Entrar" na Camara do Alfa; no fim comeca a luta
@@ -3349,7 +3364,7 @@ const CENAS_SKOLL=[
   {mus:'skoll',cam:[.5,.55,1.12, .5,.45,1.0],dur:7,fx:'escuro',vozes:[[4,'sk3']],falas:[[.8,'Skoll','Fuja… eu não consigo parar.',2],[4,'Bino','…Não vou fugir.']],sons:[[.2,'correntes'],[.5,'impacto'],[3.5,'quebra']],treme:[.2,3.2]},
   {mus:'skoll',cam:[.45,.5,1.0, .55,.4,1.15],dur:7,fx:'escuro',vozes:[[2.2,'sk4']],falas:[[2.2,'Jux','Então a gente quebra as correntes por você.']],sons:[[.1,'uivo'],[1.2,'quebra']],treme:[.1,2.4],flash:.12},
 ];
-for(const [k,f] of [['sk1','skoll_1_aurora'],['sk2','skoll_2_jux'],['sk3','skoll_3_bino'],['sk4','skoll_4_jux']])VOZES[k]=arq('assets/cine_skoll/voz_'+f);
+for(const [k,f] of [['sk1','skoll_1_aurora'],['sk2','skoll_2_jux'],['sk3','skoll_3_bino'],['sk4','skoll_4_jux']])VOZES[k]=arqV('assets/cine_skoll/voz_'+f);
 const IMG_SKOLL=imgsFilme(CENAS_SKOLL.map((c,i)=>'assets/cine_skoll/cena_'+(i+1)+'.jpg'));
 if((REGIAO==='caverna'||REGIAO==='caverna2')&&location.hash==='#cine_skoll')setTimeout(()=>tocaFilme(CENAS_SKOLL,IMG_SKOLL,()=>{}),1500);   // lab
 // CUTSCENE DE ENTRADA DO FENRIR (CINE_FENRIR.md, aprovada 2026-11-19): no circulo de pedras do Pico, ao escolher "Lutar agora";
@@ -3369,7 +3384,7 @@ const CENAS_FENRIR=[   // 10 cenas: o Fenrir (cena_1..5) intercalado com a equip
 // pacote (cine_fenrir.js, tools/pack_cine_fenrir.py): o artefato publicado tem limite de 512 arquivos; sem o pacote usa os arquivos soltos
 const PKF=window.JUX_CINE_FENRIR||null;
 for(const [k,f] of [['ff1','f1'],['ff2','f2'],['ff3','f3'],['ff4','f4'],['fe1','1_aurora'],['fe2','2_jux'],['fe3','3_bino'],['fe4a','4_aurora'],['fe4j','4_jux'],['fe5b','5_bino'],['fe5j','5_jux']]){
-  if(PKF&&PKF.voz[f]){const a=new Audio();a.dataset.tipo='voz';a.src=PKF.voz[f][ogg==='.ogg'?'ogg':'mp3'];a.preload='auto';VOZES[k]=a;}else VOZES[k]=arq('assets/cine_fenrir/voz_fenrir_'+f);}
+  if(PKF&&PKF.voz[f]){const a=new Audio();a.dataset.tipo='voz';a.src=PKF.voz[f][ogg==='.ogg'?'ogg':'mp3'];a.preload='none';VOZES[k]=a;}else VOZES[k]=arqV('assets/cine_fenrir/voz_fenrir_'+f);}
 const IMG_FENRIR=imgsFilme(CENAS_FENRIR.map(c=>(PKF&&PKF.img[c.img])||('assets/cine_fenrir/'+c.img+'.jpg')));
 if((REGIAO==='pico'||REGIAO==='pico2')&&location.hash==='#cine_fenrir')setTimeout(()=>tocaFilme(CENAS_FENRIR,IMG_FENRIR,()=>{}),1500);   // lab
 // CUTSCENE DE VITORIA DO FENRIR (CINE_FENRIR_VITORIA.md, aprovada 2026-11-20): ao voltar da prova vencida, no circulo do Pico.
@@ -3383,7 +3398,7 @@ const CENAS_FENRIR_V=[
   {img:'cena_5',mus:'fenrir',cam:[.55,.45,1.1, .6,.42,1.0],dur:9,fx:'neve',vozes:[[.8,'fv5j'],[5.6,'fv5b']],falas:[[.8,'Jux','Bem-vindo à equipe. O salário é em gil e elogios.'],[5.6,'Bino','…Hm.']],sons:[[.2,'brilho']]},
 ];
 // 2026-11-30: o Fenrir com voz (tools/voz_fenrir.py, VOICEVOX:麒ヶ島宗麟)
-for(const [k,f] of [['fvf1','f1'],['fvf2','f2'],['fvf3','f3'],['fv1','1_jux'],['fv2','2_bino'],['fv4','4_aurora'],['fv5j','5_jux'],['fv5b','5_bino']])VOZES[k]=arq('assets/cine_fenrir_vitoria/voz_fenrir_v_'+f);
+for(const [k,f] of [['fvf1','f1'],['fvf2','f2'],['fvf3','f3'],['fv1','1_jux'],['fv2','2_bino'],['fv4','4_aurora'],['fv5j','5_jux'],['fv5b','5_bino']])VOZES[k]=arqV('assets/cine_fenrir_vitoria/voz_fenrir_v_'+f);
 const IMG_FENRIR_V=imgsFilme(CENAS_FENRIR_V.map(c=>'assets/cine_fenrir_vitoria/'+c.img+'.jpg?v=fr5'));   // ?v: as cenas foram refeitas com o Fenrir novo (2026-11-30)
 if((REGIAO==='pico'||REGIAO==='pico2')&&location.hash==='#cine_fenrir_v')setTimeout(()=>tocaFilme(CENAS_FENRIR_V,IMG_FENRIR_V,()=>espiritoFenrir()),1500);   // lab
 // CUTSCENE "A AURORA PRETA" (FICHA_CAP2_ATAQUE.md, aprovada 2026-11-20): o brinde da Vovo vira o ataque da Ordem.
@@ -3396,7 +3411,7 @@ const CENAS_ATAQUE=[
   {img:'cena_4',mus:'ataque',cam:[.55,.5,1.0, .5,.55,1.12],dur:9.5,fx:'neve',vozes:[[.9,'at4i'],[5.6,'at4v']],falas:[[.9,'Ingrid','Jux… eu não consigo… parar…'],[5.6,'Vovó Hilda','Tico, para dentro! AGORA!']],sons:[[.2,'whoosh2'],[5.4,'impacto']],treme:[5.4,6.4]},
   {img:'cena_5',mus:'ataque',cam:[.62,.45,1.0, .55,.42,1.14],dur:22.5,fx:'escuro',vozes:[[1,'at5a'],[11.6,'at5b'],[19,'at5j']],falas:[[1,'Arauto','O forasteiro sem sombra. Você não pode ser esvaziado… mas eles podem.',2],[11.6,'Arauto','Vamos ver quanto tempo você aguenta vê-los chorar.',2],[19,'Jux','…Tá. Agora você me irritou.']],sons:[[.2,'whoosh'],[18.7,'gelo']],treme:[.2,1]},
 ];
-for(const [k,f] of [['at1v','1_vovo'],['at1j','1_jux'],['at2t','2_tico'],['at2a','2_aurora'],['at3b','3_bino'],['at3j','3_jux'],['at4i','4_ingrid'],['at4v','4_vovo'],['at5a','5_arauto_1'],['at5b','5_arauto_2'],['at5j','5_jux']])VOZES[k]=arq('assets/cine_ataque/voz_ataque_'+f+(f==='4_ingrid'?'?v=2':''));   // (2026-12-04) voz nova da Ingrid
+for(const [k,f] of [['at1v','1_vovo'],['at1j','1_jux'],['at2t','2_tico'],['at2a','2_aurora'],['at3b','3_bino'],['at3j','3_jux'],['at4i','4_ingrid'],['at4v','4_vovo'],['at5a','5_arauto_1'],['at5b','5_arauto_2'],['at5j','5_jux']])VOZES[k]=arqV('assets/cine_ataque/voz_ataque_'+f+(f==='4_ingrid'?'?v=2':''));   // (2026-12-04) voz nova da Ingrid
 const IMG_ATAQUE=imgsFilme(CENAS_ATAQUE.map(c=>'assets/cine_ataque/'+c.img+'.jpg'+(c.img==='cena_2'?'?v=caneca':'')));   // cena_2 refeita (2026-12-03): a Vovo com a caneca
 // TESTE (sem salvar): vila.html#ataque abre a vila ja em ataque; vila.html#brinde abre a festa com a Vovo pronta para o brinde
 if(REGIAO==='vila'&&location.hash.split('?')[0]==='#invasao'){window.__modoTeste=true;
@@ -3436,7 +3451,7 @@ const CENAS_IGNAROK=[
   {img:'cena_3b',mus:'ignarok',cam:[.5,.4,1.14, .5,.5,1.0],dur:4.2,fx:'neve',vozes:[],falas:[],sons:[[.1,'ig_rosna'],[1.2,'ig_queda']],treme:[1.2,2.6]},
   {img:'cena_4',mus:'ignarok',cam:[.6,.55,1.0, .45,.5,1.12],dur:12.5,fx:'neve',vozes:[[2.6,'ig4a'],[8.8,'ig4j']],falas:[[.4,'Ignarok','GELO… QUEBRA.',4],[2.6,'Aurora','O Cristal do Gelo está embaixo do altar! Se ele derreter o altar, leva o Cristal!',1],[8.8,'Jux','Então hoje ninguém derrete nada.']],sons:[[.2,'ig_punho'],[8.6,'gelo']],treme:[.2,1.4],flash:.1},
 ];
-for(const [k,f] of [['ig1j','1_jux'],['ig1a','1_arauto'],['ig2a','2_aurora'],['ig3b','3_bino'],['ig3j','3_jux'],['ig4a','4_aurora'],['ig4j','4_jux']])VOZES[k]=arq('assets/cine_ignarok/voz_ignarok_'+f);
+for(const [k,f] of [['ig1j','1_jux'],['ig1a','1_arauto'],['ig2a','2_aurora'],['ig3b','3_bino'],['ig3j','3_jux'],['ig4a','4_aurora'],['ig4j','4_jux']])VOZES[k]=arqV('assets/cine_ignarok/voz_ignarok_'+f);
 const IMG_IGNAROK=imgsFilme(CENAS_IGNAROK.map(c=>'assets/cine_ignarok2/'+c.img+'.jpg'));
 if(REGIAO==='vila'&&location.hash.split('?')[0]==='#cine_ignarok')setTimeout(()=>tocaFilme(CENAS_IGNAROK,IMG_IGNAROK,()=>{}),1500);   // lab: so o filme
 // CUTSCENE "O PRECO" (FICHA_CAP2_PRECO.md, aprovada 2026-11-20): logo depois da vitoria contra o Ignarok. O Halvard morre protegendo o Tico.
@@ -3457,7 +3472,7 @@ const CENAS_PRECO=[
      [15.2,'Jux','Não é. E eu não vou acordar.'],[19.6,'Jux','A Ordem vai pagar por cada um. Começando agora.']],sons:[]},
 ];
 for(const [k,f] of [['pr1a','1_aurora'],['pr2t','2_tico'],['pr2h','2_halvard'],['pr3i','3_ignarok'],['pr3j','3_jux'],['pr5t','5_tico'],['pr5ha','5_halvard_a'],['pr5hb','5_halvard_b'],['pr5j','5_jux'],['pr5hc','5_halvard_c'],['pr5b','5_bino'],
-  ['pr6a','6_aurora'],['pr6ja','6_jux_a'],['pr6jb','6_jux_b'],['pr6jc','6_jux_c']])VOZES[k]=arq('assets/cine_preco/voz_preco_'+f);
+  ['pr6a','6_aurora'],['pr6ja','6_jux_a'],['pr6jb','6_jux_b'],['pr6jc','6_jux_c']])VOZES[k]=arqV('assets/cine_preco/voz_preco_'+f);
 const IMG_PRECO=imgsFilme(CENAS_PRECO.map(c=>'assets/cine_preco2/'+c.img+'.jpg'));   // (2026-12-04) as 6 cenas refeitas no altar novo (ref/preco_cine2)
 if(REGIAO==='vila'&&location.hash.split('?')[0]==='#cine_preco')setTimeout(()=>tocaFilme(CENAS_PRECO,IMG_PRECO,()=>{}),1500);   // lab: so o filme
 // depois do filme: o Halvard morreu (some do jogo para sempre) e a historia segue para a Parte E
@@ -3479,7 +3494,7 @@ const CENAS_PARTIDA=[
   {img:'partida3',mus:'bino_b',cam:[.35,.6,1.12, .5,.5,1.0],dur:11.5,fx:'neve',vozes:[[.8,'pp3a'],[2.6,'pp3b'],[4.2,'pp3c']],falas:[[.8,'Jux','…Estamos sendo seguidos.'],[2.6,'Bino','…Por um porco.'],[4.2,'Jux','Bem-vindo à equipe, Sir Bacon. O salário é em pão.'],[9,'✦','Sir Bacon entrou no time!',1]],sons:[[.2,'oinc'],[8.8,'brilho']]},
 ];
 for(const [k,f] of [['pa1a','a1_vovo_a'],['pa1b','a1_vovo_b'],['pa2t','a2_tico'],['pa2b','a2_bino'],['pc1a','c1_vovo_a'],['pc1b','c1_vovo_b'],['pc2a','c2_aurora'],['pc2j','c2_jux'],['pc2v','c2_vovo'],
-  ['pp1v','p1_vovo'],['pp1b','p1_borin'],['pp1j','p1_jux'],['pp2j','p2_jux'],['pp2b','p2_bino'],['pp3a','p3_jux_a'],['pp3b','p3_bino'],['pp3c','p3_jux_b']])VOZES[k]=arq('assets/cine_partida/voz_partida_'+f+(/borin/.test(f)?'?v=2':''));   // (2026-12-04) voz nova do Borin
+  ['pp1v','p1_vovo'],['pp1b','p1_borin'],['pp1j','p1_jux'],['pp2j','p2_jux'],['pp2b','p2_bino'],['pp3a','p3_jux_a'],['pp3b','p3_bino'],['pp3c','p3_jux_b']])VOZES[k]=arqV('assets/cine_partida/voz_partida_'+f+(/borin/.test(f)?'?v=2':''));   // (2026-12-04) voz nova do Borin
 const imgPart=c=>c.img==='ordem1'?'assets/cine_ordem/cena_1.jpg':(NOVO2&&(/^adeus/.test(c.img)||c.img==='partida1')?'assets/cine_partida2/':'assets/cine_partida/')+c.img+'.jpg';   // (5E-3) O adeus refeito na praca nova (ref/partida_cine2)
 const IMG_ADEUS=imgsFilme(CENAS_ADEUS.map(imgPart)),IMG_CRISTAIS=imgsFilme(CENAS_CRISTAIS.map(imgPart)),IMG_PARTIDA=imgsFilme(CENAS_PARTIDA.map(imgPart));
 {const h=location.hash.split('?')[0];if(REGIAO==='vila'&&h==='#cine_partida')setTimeout(()=>tocaFilme(CENAS_PARTIDA,IMG_PARTIDA,()=>{}),1500);if(REGIAO==='vila'&&h==='#cine_adeus')setTimeout(()=>tocaFilme(CENAS_ADEUS,IMG_ADEUS,()=>{}),1500);}
@@ -3493,7 +3508,7 @@ const CENAS_BARCO=[
   {img:'barco3',mus:'rio',cam:[.4,.5,1.12, .55,.55,1.0],dur:12,fx:'neve',vozes:[[1,'bb3b'],[4.6,'bb3j']],
     falas:[[1,'Borin','Voltem vivos! E tragam histórias!'],[3.8,'Sir Bacon','Oinc!'],[4.6,'Jux','Sir Bacon, você não é o capitão.'],[8.4,'✦','O barco Halvard entrou no time. Desça o rio até o sul.',1]],sons:[[3.8,'oinc'],[8.2,'brilho']]},
 ];
-for(const [k,f] of [['bb1a','1_borin_a'],['bb1b','1_borin_b'],['bb1j','1_jux'],['bb1c','1_borin_c'],['bb2a','2_borin_a'],['bb2j','2_jux'],['bb2n','2_bino'],['bb2b','2_borin_b'],['bb3b','3_borin'],['bb3j','3_jux']])VOZES[k]=arq('assets/cine_barco/voz_barco_'+f+(/borin/.test(f)?'?v=2':''));   // (2026-12-04) voz nova do Borin
+for(const [k,f] of [['bb1a','1_borin_a'],['bb1b','1_borin_b'],['bb1j','1_jux'],['bb1c','1_borin_c'],['bb2a','2_borin_a'],['bb2j','2_jux'],['bb2n','2_bino'],['bb2b','2_borin_b'],['bb3b','3_borin'],['bb3j','3_jux']])VOZES[k]=arqV('assets/cine_barco/voz_barco_'+f+(/borin/.test(f)?'?v=2':''));   // (2026-12-04) voz nova do Borin
 let IMG_BARCO=null;   // carrega so quando precisa (e a cena 3 so entra quando a imagem existir)
 function filmeBarco(depois){const cenas=CENAS_BARCO.slice();const t=new Image();t.onload=()=>go(cenas);t.onerror=()=>go(cenas.slice(0,2));t.src='assets/cine_barco/barco3.jpg';
   function go(c){IMG_BARCO=imgsFilme(c.map(x=>'assets/cine_barco/'+x.img+'.jpg'));tocaFilme(c,IMG_BARCO,depois);}}
@@ -3507,7 +3522,7 @@ function manhaSeguinte(){noiteFade={t:0,virou:false,txt:'Na manhã seguinte…',
 function manhaSeguinte2(){noiteFade={t:0,virou:false,k:1.5,fica:REGIAO!=='praca',txt:'Na manhã seguinte…',vira:()=>{JOGO.cap2.fase='manha';JOGO.cap2.e={};JOGO.cap2.manhaChega=true;salvaJogo();
     if(REGIAO==='praca')aplicaManha2();},fim:()=>{if(REGIAO!=='praca'){try{sessionStorage.setItem('chega2','manha');}catch(e){}if(window.__semSalvar)window.__testeManha=true;vaiPara('praca.html');}else abreFala('manha2_chega');}};hero.alvo=null;hero.pontoAlvo=null;}
 function fimCapitulo2(){noiteFade={t:0,virou:false,k:1.8,txt:'Fim do Capítulo 2 — O festival da Rainha do Inverno',txt2:DEMO?'Fim da demo · obrigado por jogar END GAME!':'Capítulo 3: em breve',vira:()=>{JOGO.cap2.fase='fim';if(typeof marcaFimCapitulo==='function')marcaFimCapitulo(2);JOGO.cap2.baconTime=true;salvaJogo();
-    if(!NOVO2){hero.x=722;hero.y=700;}hero.olha='baixo';},fim:()=>{if(DEMO){fala={linhas:[['✦','Obrigado por jogar a demo de END GAME!'],['✦','O Capítulo 3, em outro continente, chega na próxima versão. Conte para o Jux o que você achou: o que gostou, o que travou, o que faltou.']],i:0,letras:0};}else aviso('Obrigado por jogar o Capítulo 2!','#ffe27a');}};}   // (5E-6) no mundo novo o Jux fica no portao
+    if(!NOVO2){hero.x=722;hero.y=700;}hero.olha='baixo';},fim:()=>{if(DEMO){if(typeof abreFimDemo==='function')abreFimDemo();else fala={linhas:[['✦','Obrigado por jogar a demo de END GAME!']],i:0,letras:0};}else aviso('Obrigado por jogar o Capítulo 2!','#ffe27a');}};}   // (5E-6) no mundo novo o Jux fica no portao
 // a lanterna do Tico: no alto do altar, depois do adeus
 function ticoAltar(){fala={linhas:FALAS.manha_tico_altar,i:0,letras:0,fim:()=>{daItem('lanterna_halvard',1);partMarca('lanterna');aviso('Você recebeu a Lanterna do Halvard! (acessório)','#9fe8ff');}};hero.alvo=null;hero.pontoAlvo=null;som(SOM.ui_vez,.5);}
 // o altar na vila em ataque: com as 3 lutas feitas (e o Capitulo 1 completo), a cutscene e a luta; depois de perder, so a luta
@@ -3553,7 +3568,7 @@ const CENAS_ORDEM=[
   {mus:'ordem',cam:[.45,.4,1.0, .45,.4,1.15],dur:10,fx:'escuro',vozes:[[1,'or4a']],falas:[[1,'Aurora','Quem manda é o Arauto. Ninguém viu o rosto dele. Ele fala pela boca dos outros.',1]],sons:[[.2,'rosna']]},
   {mus:'ordem',cam:[.5,.35,1.12, .5,.5,1.0],dur:13,fx:'escuro',vozes:[[.8,'or5a'],[6,'or5j']],falas:[[.8,'Aurora','Quando o último se apagar, vem o Eclipse Eterno.',1],[6,'Jux','Clássico. Ambicioso, dramático e péssimo para o turismo.']],sons:[[.1,'impacto']],treme:[.1,1.2],flash:.1},
 ];
-for(const [k,f] of [['or1a','1_aurora'],['or1j','1_jux'],['or2a','2_aurora'],['or3a','3_aurora'],['or3b','3_bino'],['or4a','4_aurora'],['or5a','5_aurora'],['or5j','5_jux']])VOZES[k]=arq('assets/cine_ordem/voz_ordem_'+f);
+for(const [k,f] of [['or1a','1_aurora'],['or1j','1_jux'],['or2a','2_aurora'],['or3a','3_aurora'],['or3b','3_bino'],['or4a','4_aurora'],['or5a','5_aurora'],['or5j','5_jux']])VOZES[k]=arqV('assets/cine_ordem/voz_ordem_'+f);
 const IMG_ORDEM=imgsFilme(CENAS_ORDEM.map((c,i)=>'assets/cine_ordem/cena_'+(i+1)+'.jpg'));
 function contaOrdem(){if(JOGO.ordemSabe)return;abreFala('ordem_ve',()=>tocaFilme(CENAS_ORDEM,IMG_ORDEM,()=>{JOGO.ordemSabe=true;salvaJogo();setTimeout(()=>abreFala('ordem_depois'),400);}));}
 if(REGIAO==='trilha'&&location.hash==='#cine_ordem')setTimeout(()=>tocaFilme(CENAS_ORDEM,IMG_ORDEM,()=>{}),1500);   // lab
@@ -3566,7 +3581,7 @@ const CENAS_BINO=[
   {mus:'bino_b',cam:[.45,.5,1.0, .5,.42,1.16],dur:20,fx:'neve',vozes:[[.5,'b6ja'],[6.4,'b6ba'],[7.9,'b6jb'],[11,'b6bb'],[13.1,'b6v']],falas:[[.5,'Jux','Eu sou o Jux. Sou bom em ideias e em cair em porcos.'],[6.4,'Bino','Bino.'],[7.9,'Jux','Prazer. Quer entrar no time?'],[11,'Bino','Já entrei.'],[13.1,'Vovó Hilda','Hmpf. Dois homens, quase um cérebro. Vão.']],sons:[[6.1,'brilho']]},
   {mus:'bino_b',cam:[.5,.5,1.0, .5,.55,1.16],dur:14,fx:'neve',vozes:[[.6,'b7a'],[5.2,'b7j']],falas:[[.6,'Aurora','Dois são mais difíceis de derrubar do que um, Portador.',1],[5.2,'Jux','E mais difíceis de convencer a andar na mesma direção.'],[10.6,'✦','Bino entrou no time!',1]],sons:[]},
 ];
-for(const [k,f] of Object.entries({'b1v': '1_vovo', 'b1j': '1_jux', 'b2': '2_bino', 'b3a': '3_bino_a', 'b3ja': '3_jux_a', 'b3b': '3_bino_b', 'b3jb': '3_jux_b', 'b3c': '3_bino_c', 'b4a': '4_bino_a', 'b4h': '4_halvard', 'b4b': '4_bino_b', 'b5b': '5_bino', 'b5a': '5_aurora', 'b6ja': '6_jux_a', 'b6ba': '6_bino_a', 'b6jb': '6_jux_b', 'b6bb': '6_bino_b', 'b6v': '6_vovo', 'b7a': '7_aurora', 'b7j': '7_jux'}))VOZES[k]=arq('assets/cine_bino_entrada/voz_'+f);
+for(const [k,f] of Object.entries({'b1v': '1_vovo', 'b1j': '1_jux', 'b2': '2_bino', 'b3a': '3_bino_a', 'b3ja': '3_jux_a', 'b3b': '3_bino_b', 'b3jb': '3_jux_b', 'b3c': '3_bino_c', 'b4a': '4_bino_a', 'b4h': '4_halvard', 'b4b': '4_bino_b', 'b5b': '5_bino', 'b5a': '5_aurora', 'b6ja': '6_jux_a', 'b6ba': '6_bino_a', 'b6jb': '6_jux_b', 'b6bb': '6_bino_b', 'b6v': '6_vovo', 'b7a': '7_aurora', 'b7j': '7_jux'}))VOZES[k]=arqV('assets/cine_bino_entrada/voz_'+f);
 const IMG_BINO=imgsFilme(CENAS_BINO.map((c,i)=>'assets/cine_bino_entrada/cena_'+(i+1)+'.jpg'));
 // TESTE DOS PREPARATIVOS (pedido 2026-11-20: 'rever a animacao'): vila.html#preparativos abre de dia com as 3 tarefas zeradas.
 // NADA e salvo nesse modo (o save de verdade fica intacto); ao recarregar sem o #, volta tudo como estava.
@@ -3578,7 +3593,7 @@ const ALTV=new Image();if(V.altar_vazio)ALTV.src=V.altar_vazio.img;let espadaSob
 // (demo 2026-12-05) espera as imagens do filme ate 10 s, mas: uma imagem quebrada (complete sem tamanho) nao segura mais a espera,
 // e um ENTER a mais durante a espera nao pede o mesmo filme de novo (o Fenrir chegava a tocar a cena duas vezes)
 let filmeEsperando=null;
-function tocaFilme(cenas,imgs,onFim){if(filmeEsperando===cenas)return;filmeEsperando=cenas;const t0=Date.now();
+function tocaFilme(cenas,imgs,onFim){if(filmeEsperando===cenas)return;filmeEsperando=cenas;const t0=Date.now();aqueceImgs(imgs);aqueceVozes(cenas);
   (function vai(){if(imgs.some(i=>!i.complete)&&Date.now()-t0<10000)return setTimeout(vai,100);filmeEsperando=null;tocaFilme0(cenas,imgs,onFim);})();}
 // REVER CUTSCENES (menu -> Sistema, pedido 2026-11-20): as cutscenes do mapa, na ordem da historia. visto(): saves de antes
 // desta lista contam pelo progresso; daqui em diante cada uma fica marcada em JOGO.cines quando toca
@@ -3603,7 +3618,8 @@ function reverFilme(id){const f=FILMES.find(x=>x.id===id);if(!f||!filmeVisto(f))
 function tocaFilme0(cenas,imgs,onFim){{const f=FILMES.find(x=>{try{return x.c()===cenas;}catch(e){return false;}});if(f){JOGO.cines=JOGO.cines||{};JOGO.cines[f.id]=true;}}CENAS=cenas;CENA_IMG=imgs;ab.onFim=onFim;ab.on=true;ab.neve=[];ab.i=0;ab.t=0;ab.fim=0;ab.segura=false;ab.liberado=false;fala=null;abToca();}
 function filmeEspada(){tocaFilme(CENAS_ESPADA,IMG_ESPADA,()=>{hero.espada=true;espadaSobe=-.6;salvaVila();clarao=1;hero.olha='baixo';
   for(let i=0;i<40;i++)poeira.push({x:hero.x+rnd(-14,14),y:hero.y-rnd(0,30),vx:rnd(-60,60),vy:rnd(-80,-10),v:0});});}
-const MUS_CINE={bino_b:arq('assets/musica/bino_b'),rio:arq('assets/musica/musica_rio'),preco_morte:arq('assets/musica/cine_preco_morte'),preco_luto:arq('assets/musica/cine_preco_luto'),preco:arq('assets/musica/cine_preco'),ignarok:arq('assets/musica/cine_ignarok'),festa:arq('assets/vila/musica_festival'),ataque:arq('assets/musica/cine_ataque'),piano:arq('assets/musica/intro_piano'),epico:arq('assets/musica/cine_4'),lenda:arq('assets/musica/espada_lenda'),heroi:arq('assets/musica/espada_heroi'),bino_a:arq('assets/musica/bino_a'),skoll:arq('assets/musica/chefe_skoll'),fenrir:arq('assets/musica/cine_fenrir'),ordem:arq('assets/musica/cine_ordem'),bino_b:arq('assets/musica/bino_b')};
+// (2026-12-06) as musicas das cutscenes so baixam quando a cutscene vai tocar (antes eram ~20 MB baixados em todo mapa)
+const MUS_CINE={bino_b:arqM('assets/musica/bino_b'),rio:arqM('assets/musica/musica_rio'),preco_morte:arqM('assets/musica/cine_preco_morte'),preco_luto:arqM('assets/musica/cine_preco_luto'),preco:arqM('assets/musica/cine_preco'),ignarok:arqM('assets/musica/cine_ignarok'),festa:arqM('assets/vila/musica_festival'),ataque:arqM('assets/musica/cine_ataque'),piano:arqM('assets/musica/intro_piano'),epico:arqM('assets/musica/cine_4'),lenda:arqM('assets/musica/espada_lenda'),heroi:arqM('assets/musica/espada_heroi'),bino_a:arqM('assets/musica/bino_a'),skoll:arqM('assets/musica/chefe_skoll'),fenrir:arqM('assets/musica/cine_fenrir'),ordem:arqM('assets/musica/cine_ordem'),bino_b:arqM('assets/musica/bino_b')};
 let musAtual=null,musNome=null,drone=null;
 function abMusica(nome){   // troca a musica com fusao de 1 s; 'sombrio' = drone grave sintetizado; 'vila' = musica da vila (continua no jogo)
   if(nome===musNome||window.__morta)return;musNome=nome;
@@ -3624,7 +3640,7 @@ const SOM_CINE={ig_rugido:arq('assets/sfx/novos/ignarok_rugido'),ig_rosna:arq('a
 const ab={on:false,esperando:false,i:0,t:0,fim:0,neve:[]};
 let abVista=false;try{abVista=localStorage.getItem('jux_abertura_vista')==='1';}catch(e){}
 function abSom(n){if(n==='oinc'){som(OINC[(Math.random()*OINC.length)|0],.8);return;}const a=SOM_CINE[n];if(a)som(a,.7);}
-function abComeca(){CENAS=CENAS_INTRO;CENA_IMG=IMG_INTRO;ab.onFim=null;ab.on=true;ab.esperando=true;ab.i=0;ab.t=0;ab.fim=0;ab.segura=false;ab.liberado=false;fala=null;
+function abComeca(){CENAS=CENAS_INTRO;CENA_IMG=IMG_INTRO;aqueceImgs(IMG_INTRO);aqueceVozes(CENAS_INTRO);ab.onFim=null;ab.on=true;ab.esperando=true;ab.i=0;ab.t=0;ab.fim=0;ab.segura=false;ab.liberado=false;fala=null;
   // (demo) veio do 'Novo jogo' da tela de titulo: se o navegador ja deixa tocar som, pula a tela 'Aperte ENTER' (era uma segunda tela de titulo)
   try{const AC0=new (window.AudioContext||window.webkitAudioContext)();const ok=AC0.state==='running';AC0.close();if(ok&&/[?&]novojogo/.test(location.search))setTimeout(()=>{if(ab.on&&ab.esperando)abToca();},300);}catch(e){}}
 function abToca(){ab.esperando=false;ligaAudio();if(MUS)MUS.pause();musNome=null;abMusica(CENAS[0].mus);ab.feitos=new Set();}
@@ -3712,6 +3728,7 @@ function abDesenha(){
 }
 
 addEventListener('keydown',e=>{ligaAudio();const k=e.key.toLowerCase();
+  if(typeof teclaFimDemo==='function'&&teclaFimDemo(k)){e.preventDefault();return;}   // a tela de fim da demo (fim_demo.js) segura as teclas
   if(!ab.on&&!fala&&uiTecla(k)){e.preventDefault();return;}
   if(ab.on){e.preventDefault();if(ab.esperando){if(k==='enter'||k===' ')abToca();}else if(k==='escape')abTermina();else if(k==='enter'||k===' '||k==='e')abContinua();return;}
   teclas[k]=true;
@@ -4187,6 +4204,7 @@ function desenha(){
   desenhaCinzasV(1/60);   // 5C: brasas, cinzas e fagulhas no ar (so no ataque)
   desenhaArvoreManha(1/60);desenhaFumacasManha();   // 5E-2: cinza caindo da arvore seca e fumacinha da rachadura do tronco
   desenhaCaindoV(1/60);   // por cima de tudo (cai da copa na frente de quem passa)
+  if(typeof desenhaLuzesMapa==='function'&&!ataque2()&&!manha2())desenhaLuzesMapa();   // (2026-12-06) os halos de luz das janelas, fogueiras e lanternas (luzes.js), por cima do Jux tambem
   desenhaAtaqueTopo();   // fogo roxo nos telhados e colunas de fumaca (vila em ataque)
   desenhaEspiritoFenrir();   // o espirito do Fenrir entrando no Jux (depois da cutscene de vitoria)
   desenhaFestaCeu();   // lanternas de papel e fogos de gelo na noite do festival
@@ -4202,9 +4220,11 @@ function desenha(){
   desenhaDicaBorda();
   ctx.restore();
   desenhaBaloes();if(!ab.on&&typeof marcasNoMundo==='function')marcasNoMundo();
+  if(typeof desenhaConversa==='function'&&!ab.on)desenhaConversa();   // conversas do grupo andando (conversas.js)
   // neve caindo em camadas (perto cai mais rapido e e maior)
   const ventoF=(typeof VPICO!=='undefined'&&PICO_VENTO.includes(REGIAO))?VPICO.forca():vento;   // Pico (2026-11-30): a neve da tela vem de lado, na forca das rajadas
-  if(REGIAO!=='caverna1'&&REGIAO!=='caverna2')for(const f of flocos){f.y+=f.v*f.z/60;f.x+=Math.sin(t+f.o)*.25*f.z-.15-ventoF*2.4*f.z;if(f.y>H){f.y=-4;f.x=rnd(0,W);}if(f.x<0)f.x=W;
+  const neveImg=REGIAO!=='caverna1'&&REGIAO!=='caverna2'&&REGIAO!=='cinzas'&&REGIAO!=='brasaria'&&typeof desenhaNeveCamadas==='function'&&desenhaNeveCamadas(ventoF);   // (2026-12-06) neve por imagem, em 2 camadas
+  if(!neveImg&&REGIAO!=='caverna1'&&REGIAO!=='caverna2')for(const f of flocos){f.y+=f.v*f.z/60;f.x+=Math.sin(t+f.o)*.25*f.z-.15-ventoF*2.4*f.z;if(f.y>H){f.y=-4;f.x=rnd(0,W);}if(f.x<0)f.x=W;
     ctx.fillStyle=(REGIAO==='cinzas'||REGIAO==='brasaria')?`rgba(150,140,140,${.3+.3*f.z})`:`rgba(240,250,255,${.45+.4*f.z})`;ctx.fillRect(f.x,f.y,f.s*f.z,f.s*f.z);}   // trilha das cinzas: cinza caindo
   // vinheta leve
   const vg=ctx.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,4,16,.32)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
@@ -4224,6 +4244,7 @@ function desenha(){
   if(fala)caixaFala();
   uiDesenha();
   desenhaTransicao();desenhaSaindo2();
+  if(typeof desenhaFimDemo==='function')desenhaFimDemo();
 }
 // AVISO DA BORDA (pedido 2026-11-20: 'senao o jogador acha que esta bugado'): perto de uma borda de subir/descer (pulos 'v'),
 // aparece 'Aperte ↑ para subir' / 'Aperte ↓ para descer' em cima do Jux e setas piscando na beirada
@@ -4272,13 +4293,13 @@ function expressao(quem,L,e){if(e!==undefined)return e;
   if(quem==='Sir Bacon')return /OINC/.test(L)?2:0;
   return quem==='Jux'?1:0;}
 // cenas ilustradas em tela cheia dentro de uma fala (fala.cena): zoom lento e a legenda na caixa
-const CENAS_FALA={reencontro:Object.assign(new Image(),{src:'assets/cine_halvard/reencontro.jpg'})};
+const CENAS_FALA={get reencontro(){return this._r||(this._r=Object.assign(new Image(),{src:'assets/cine_halvard/reencontro.jpg'}));}};   // (2026-12-06) so baixa quando a fala usa
 function desenhaCena(){const im=CENAS_FALA[fala.cena];if(!im||!im.complete)return;
   if(fala.cenaT0==null)fala.cenaT0=performance.now();const k=Math.min(1,(performance.now()-fala.cenaT0)/9000),a=Math.min(1,(performance.now()-fala.cenaT0)/500);
   ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;const z=1+.05*k,iw=W*z,ih=iw*im.naturalHeight/im.naturalWidth;
   ctx.drawImage(im,(W-iw)/2,(H-ih)/2-10*k,iw,ih);ctx.restore();}
 // PAPEIS NA FALA (2026-11-29): o mapa rasgado do sol negro aparece na tela, por cima do mapa, quando o Jux fala dele
-const PAPEL_IMG={sol_negro:Object.assign(new Image(),{src:'assets/vila/mapa_sol_negro.webp?v=1'})};
+const PAPEL_IMG={get sol_negro(){return this._s||(this._s=Object.assign(new Image(),{src:'assets/vila/mapa_sol_negro.webp?v=1'}));}};   // (2026-12-06) so baixa quando a fala usa
 const PAPEL_DE=[['acamp_pista',2,'sol_negro'],['ordem_ve',0,'sol_negro']];
 function papelDaFala(){if(!fala||!fala.linhas)return null;for(const [id,de,im] of PAPEL_DE)if(fala.linhas===FALAS[id]&&fala.i>=de)return {im,de};return null;}
 function desenhaPapel(){const pp=papelDaFala();if(!pp){if(fala)fala.papelT0=null;return;}const im=PAPEL_IMG[pp.im];if(!im||!im.complete||!im.naturalWidth)return;

@@ -39,12 +39,12 @@ if(window.__finalJa)(function vai(){try{const e=typeof ENEMIES!=='undefined'&&EN
 if(location.hash==='#skoll_forte')try{window.__semSalvar=true;window.__fenForte=true;localStorage.setItem('jux_encontro',JSON.stringify({regiao:'caverna',tipos:['skoll'],nv:9,volta:'caverna.html',prova:'skoll',lab:{hp:.12,forca:.15,res:true}}));}catch(e){}   // teste (2026-12-01): Skoll fraco, Bino no grupo e nada salvo, para ver a finalizacao
 if(location.hash==='#fenrir')try{localStorage.setItem('jux_encontro',JSON.stringify({regiao:'pico2',tipos:['fenrir_prova'],nv:12,volta:'pico2.html',prova:'fenrir',fundo:'pico'}));}catch(e){}   // teste (2026-11-30): a luta do Fenrir e a finalizacao
 if(location.hash==='#acolito')try{localStorage.setItem('jux_encontro',JSON.stringify({regiao:'trilha3',tipos:['acolito'],nv:8,volta:'trilha3.html',prova:'acolito'}));}catch(e){}</script>
-<script src="carrega.js?v=f3a"></script>
+<script src="carrega.js?v=f3c"></script>
 <script src="itens_icones.js?v=ic8"></script>
-<script src="jogo.js?v=cr2"></script>
+<script src="jogo.js?v=cc1"></script>
 <script src="formacao.js?v=cr1"></script>
 <script src="tutorial.js?v=cr1"></script>
-<script src="combate.js?v=1795569224"></script>
+<script src="combate.js?v=cc1"></script>
 <script src="bino_habs.js?v=fj2"></script>
 <script src="felipe_habs.js?v=fj2"></script>
 <script src="jux_habs.js?v=1795117438"></script>
@@ -62,13 +62,13 @@ if(location.hash==='#acolito')try{localStorage.setItem('jux_encontro',JSON.strin
 <script src="sangue.js?v=s1"></script>
 <script src="cortes.js?v=c1"></script>
 <script src="pegadas_luta.js?v=p1"></script>
-<script src="fx_codigo.js?v=f53"></script>
+<script src="fx_codigo.js?v=cc1"></script>
 <script src="lab_fx.js?v=l2"></script>
-<script src="sprites_bino.js?v=lb5"></script>
+<script src="sprites_bino.js?v=dp5"></script>
 <script src="sprites_felipe.js?v=sf3"></script>
-<script src="sprites_batalha.js?v=lb6"></script>
+<script src="sprites_batalha.js?v=dp3"></script>
 <script src="ecos_sprites.js?v=fr8"></script>
-<script src="inimigos_sprites.js?v=f5b"></script>
+<script src="inimigos_sprites.js?v=cc1"></script>
 <script src="final_bolotao_sprites.js?v=f6cb"></script>
 <script src="final_bolotao.js?v=f6e"></script>
 <script src="final_fenrir_sprites.js?v=5"></script>
@@ -87,6 +87,7 @@ if(location.hash==='#acolito')try{localStorage.setItem('jux_encontro',JSON.strin
 <script src="falas_luta.js?v=29"></script>
 <script src="efeitos_fx.js?v=cl1"></script>
 <script src="camera_luta.js?v=cl1"></script>
+<script src="fila_turnos.js?v=4"></script>
 <script src="trilha1_corvos.js?v=c2"></script>
 <script src="acamp_vivo_dados.js?v=1"></script>
 <script src="acamp_vivo.js?v=2"></script>
@@ -111,7 +112,7 @@ if(location.hash==='#acolito')try{localStorage.setItem('jux_encontro',JSON.strin
 <script src="acolito_fx.js?v=4"></script>
 <script src="ambiente_luta.js?v=7"></script>
 <script src="fx_inimigos_sprites.js?v=f5b"></script>
-<script src="fx_bino_sprites.js?v=lb2"></script>
+<script src="fx_bino_sprites.js?v=dp8"></script>
 <script src="fx_felipe_sprites.js?v=ff2"></script>
 <script src="ecos_tartarok.js?v=g1"></script>
 <script src="efeitos_inimigos.js?v=c5h"></script>
@@ -541,6 +542,7 @@ const DESENHO_INIM={ignarok:INIM.ignarok?[drawInimSprite('ignarok',1.6),2,{sprit
   bolota:INIM.bolota?[drawInimSprite('bolota',2.2),2,{sprite:1,sombra:58}]:[drawBolota,7],
   goblin:INIM.goblin?[drawInimSprite('goblin',2.6),2,{sprite:1,sombra:56}]:[drawGoblin,6],
   capitao:[drawInimSprite('capitao',2.2),2,{sprite:1,sombra:96}],
+  goblin_rei:[drawInimSprite('goblin_rei',2.4),2,{sprite:1,sombra:80}],   // caca da trilha (PLANO_TATICO.md parte 3)
   presa:[drawInimSprite('presa',2.9),2,{sprite:1,sombra:150}],
   bolotao:INIM.bolotao?[drawInimSprite('bolotao',2),4,{sprite:1,sombra:170}]:[drawBolota,7],
   acolito:[drawInimSprite('acolito',2.2,5),2,{sprite:1,sombra:50}],
@@ -1023,7 +1025,7 @@ function corte(tipo,x,y,esq,esc){if(CORT&&CORT[tipo])SANG_FX.push({corte:tipo,x,
 const PEG=window.JUX_PEGADAS_LUTA?(()=>{const o={};for(const k in window.JUX_PEGADAS_LUTA){const i=new Image();i.src=window.JUX_PEGADAS_LUTA[k].atlas;o[k]={...window.JUX_PEGADAS_LUTA[k],i};}return o;})():null;
 const PEGADAS=[];
 // 2026-11-30 ('pegadas de todos os bichos nas lutas, menos o acolito que flutua'): a marca de cada um, no tamanho dele
-const RASTRO_INIM={lobo:['pata',1],presa:['pata',1.45],skoll:['pata',1.55],fenrir_prova:['pata',1.6],goblin:['bota',.8],capitao:['bota',1.3],
+const RASTRO_INIM={lobo:['pata',1],presa:['pata',1.45],skoll:['pata',1.55],fenrir_prova:['pata',1.6],goblin:['bota',.8],capitao:['bota',1.3],goblin_rei:['bota',1.05],
   bolota:['bola',1],bolotao:['bola',1.9],ignarok:['bota',1.5],ignarok_chefe:['bota',1.8],ignarok_f2:['bota',1.8],forjado:['bota',1.3],sombra_borin:['bota',1.2],
   salamandra:['pata',.6],mae_salamandra:['pata',1.1],lontra:['pata',.7],caranguejo:['pata',.8],sapo_fervente:['pata',.7],caramujo:['bola',.8]};
 const SEM_RASTRO=new Set(['fenrir_prova','acolito','morcego','fuligem','agua_viva','piranha','enguia','serpente','serpente_f2','sombra_oskar','sombra_ingrid']);   // flutuam, voam ou nadam (o Fenrir: e espirito, e as pegadas viravam 'bolinhas' atras dele, 2026-11-30)
@@ -1034,6 +1036,7 @@ function rastrosPasso(){if(!PEG)return;const lista=[...ENEMIES.filter(e=>!e.dead
   const semMarca=!!(window.FXC&&FXC.chaoAtual&&['pedra','cinza','madeira'].includes(FXC.chaoAtual()));
   for(const [m,x,y,off,tipo,esc] of lista){
     if(m._rx==null){m._rx=x;m._ry=y;m._roff=off;m._rd=0;continue;}
+    if(m.voando){m._rx=x;m._ry=y;m._roff=off;m._rd=0;m._px=null;m._py=null;continue;}   // no ar (Dupla: o Jux lancado pela marreta) nao deixa pegada nem rastro
     const dx=x-m._rx,dy=y-m._ry,d=Math.hypot(dx,dy);
     if(off>4&&m._roff<=4&&d>0){if(!window.FXC||!FXC.chaoAtual||FXC.chaoAtual()==='neve')SANG_FX.push({neve:1,x:m._rx,y:m._ry+4,esq:dx>0,t:0});else if(FXC.poChao)FXC.poChao(m._rx,m._ry+4,10,.8);}   // saiu do lugar: levanta o chao (neve so em mapa de neve)
     if(off>4&&d>0&&d<120&&!semMarca){m._rd+=d;if(m._rd>42*Math.max(1,esc||1)){m._rd=0;if(window.FXC&&FXC.risca&&FXC.risca(m._px==null?x-dx:m._px,(m._py==null?y-dy:m._py)+2,x,y+2)){m._px=x;m._py=y;}else{if(PEGADAS.length>=40)PEGADAS.shift();PEGADAS.push({tipo,x,y:y+2,v:(Math.random()*4)|0,esq:dx<0,esc:esc||1});}}}else{m._px=null;m._py=null;}   // no gelo do lago: risca em vez de pegada
@@ -1363,7 +1366,7 @@ async function actNevasca(){
 // o gelo (bloco partido) e da dano dobrado, mas o congelamento acaba
 // Prisão de Gelo (nível 36, folhas ref/batalha/prisao.png e fx_prisao.png): a jaula de gelo sobe em volta do inimigo e
 // ele perde 2 turnos; a jaula fica desenhada em volta dele enquanto prende e explode quando solta
-const ALT_INIM={salamandra:120,fuligem:110,forjado:240,mae_salamandra:300,serpente:330,serpente_f2:330,ignarok_chefe:330,ignarok_f2:330,ignarok:182,lobo:120,bolota:112,goblin:144,capitao:268,bolotao:200,presa:290};
+const ALT_INIM={salamandra:120,fuligem:110,forjado:240,mae_salamandra:300,serpente:330,serpente_f2:330,ignarok_chefe:330,ignarok_f2:330,ignarok:182,lobo:120,bolota:112,goblin:144,goblin_rei:205,capitao:268,bolotao:200,presa:290};
 function caixaFx(name){const S=FXSRC[name];if(!S||!S.D.caixas)return null;const an=S.D.anims[name];return {S,cx:S.D.caixas[an.quadros[an.quadros.length-1]]};}
 // caixa REAL do desenho do inimigo (medida no 1o quadro do sprite, ja na escala do campo): a jaula cobre o corpo inteiro, largura e altura
 const CAIXA_INIM={};
@@ -1617,7 +1620,7 @@ async function heroTurn(kind){
   hero.guard=false;setAnim('parado');
   const alvo=enemy;
   // 2026-11-30: a Ressonancia ('res') usa sempre a folha desenhada (ref/batalha2/fx_ressonancia.png); o modo realista de codigo trocava a folha nova por efeitos de codigo
-  {const sem=['blade','potion','guard','res'].includes(kind)||kind.startsWith('item_')||kind.startsWith('hab_')||/pocao|guarda|defend/.test(kind),fxcK=(window.FXC&&FXC.on&&!sem)?kind:null;
+  {const sem=['blade','potion','guard','res','dupla'].includes(kind)||kind.startsWith('item_')||kind.startsWith('hab_')||/pocao|guarda|defend/.test(kind),fxcK=(window.FXC&&FXC.on&&!sem)?kind:null;
    if(fxcK){if(hero.quem==='jux')FXC.comeca(kind);else FXC.comecaTime(hero.quem,kind);}
    const foco=typeof FOCO_GOLPE==='object'&&FOCO_GOLPE[kind];if(foco)camFoco(hero,enemy,foco);   // camera chega perto no golpe de um alvo so (camera_luta.js)
   try{if(hero.quem==='bino'&&ACOES_BINO[kind])await ACOES_BINO[kind]();else if(hero.quem==='felipe'&&ACOES_FELIPE[kind])await ACOES_FELIPE[kind]();else if(kind.startsWith('item_'))await actItem(kind.slice(5));else if(kind.startsWith('hab_'))await actHab(kind.slice(4));else await ({attack:actAttack,blade:actBlade,prisao:actPrisao,espelho:actEspelho,estalactites:actEstalactites,coracao:actCoracao,aurora_b:actAurora,kelvin:actKelvin,final:actFinal,storm:actStorm,danca:actDanca,escudo:actEscudo,lanca:actLanca,nevasca:actNevasca,zero:actZero,res3:actCoroa,res:actResonance,potion:actPotion,guard:actGuard})[kind]();}finally{if(fxcK)FXC.termina();if(foco)camSolta();}}
@@ -1736,7 +1739,7 @@ const ESP_LAB={'Sopro da Montanha':()=>presaSopro(),'Uivo do Bando':()=>presaUiv
   'Mudança de fase':async()=>{const e=enemy,f={skoll:skollEspecial,capitao:capitaoEspecial,bolotao:bolotaoEspecial,presa:presaEspecial}[e.tipo];if(!f)return;const fo=e.forca,ve=e.vel,hp=e.hp;
     e.fase2=false;e.hp=Math.round(e.max*.45);e.turn=1;await f();e.fase2=false;e.forca=fo;e.vel=ve;e.hp=hp;}};   // volta ao normal para poder repetir
 const ROSNA_TIPO={salamandra:'salamandra_sibilo',fuligem:'fuligem_risinho',forjado:'forjado_ranger',mae_salamandra:'mae_rugido',enguia:'enguia_sibilo',sapo_fervente:'sapo_borbulha',caramujo:'caramujo_gosma',morcego:'morcego_guincho',agua_viva:'aguaviva_pulso',piranha:'piranha_salto',lontra:'lontra_risada',caranguejo:'caranguejo_pinca',sombra_oskar:'som_oskar_abraco',sombra_borin:'som_borin_lamento',sombra_ingrid:'som_ingrid_lamento',ignarok_chefe:'ignarok_rosna',ignarok_f2:'ignarok_rosna',presa:'presa_rosna',capitao:'capitao_rosna',bolotao:'bolotao_rosna',lobo:'lobo_rosna',skoll:'skoll_rosna',serpente:'serpente_sibilo',serpente_f2:'serpente_sibilo',fenrir_prova:'fenrir_rosna'};
-const FALA_ABERTURA={presa:['…Fraco não entra na minha toca.','Presa-Antiga','#cfe6ff','presa_rosna'],capitao:['ALTO! Isto é território do Capitão Dente-de-Ferro!','Capitão','#c9e89a','capitao_bravata'],bolotao:['MEU. LAGO.','Bolotão','#9fd8ff','bolotao_rosna'],skoll:['Fuja… eu não consigo parar.','Skoll','#c9a6ff','fenrir_rosna'],fenrir_prova:['Mostre que é digno.','Fenrir','#9fe8ff','fenrir_rosna']};
+const FALA_ABERTURA={goblin_rei:['Pão é do REI! Tudo nesta trilha é do REI!','Grukk','#e0c060','inimigo_rosna'],presa:['…Fraco não entra na minha toca.','Presa-Antiga','#cfe6ff','presa_rosna'],capitao:['ALTO! Isto é território do Capitão Dente-de-Ferro!','Capitão','#c9e89a','capitao_bravata'],bolotao:['MEU. LAGO.','Bolotão','#9fd8ff','bolotao_rosna'],skoll:['Fuja… eu não consigo parar.','Skoll','#c9a6ff','fenrir_rosna'],fenrir_prova:['Mostre que é digno.','Fenrir','#9fe8ff','fenrir_rosna']};
 async function skollCai(sk){   // queda gentil: ele nao morre de raiva, e libertado
   musicaSome(1400);sk.morrendo=true;
   for(const o of ENEMIES)if(o!==sk&&!o.dead&&!o.morrendo){o.morrendo=true;tween(o,'alpha',0,600).then(()=>{o.dead=true;o.morrendo=false;});}   // a matilha some junto
@@ -2553,6 +2556,7 @@ function frame0(now){if(window.__carregando){if(window.CARGA_SOB_DEMANDA&&G.scen
   ctx.restore();
   if(flash>.01){ctx.fillStyle=`rgba(255,255,255,${flash*(hero.quem==='bino'?1:0)})`;ctx.fillRect(0,0,W,H);flash*=.9;}
   if(G.scene!=='title')fxDesenhaTela(ctx,dt);   // clarao colorido, quadro de impacto, faixas de cinema
+  if(typeof drawFilaTurnos==='function'&&G.scene!=='title')drawFilaTurnos(ctx);   // a fila de turnos (fila_turnos.js)
   drawBotoesAuto(ctx,t);
   drawCine(ctx,dt);
   drawPensamento(ctx,dt);   // depois da cena: a telepatia dos Ecos aparece por cima das cinematicas (Ilha Viva)
@@ -2610,7 +2614,7 @@ function drawBattle(c,t,dt){
   c.save();if(typeof camFundo==='function')camFundo(c);drawBackdrop(c,t,dt,G.dim*(hero.quem==='bino'?1:.3));c.restore();   // o fundo acompanha a camera (camera_luta.js)   // o Jux escurece a tela bem menos nas habilidades
   c.save();camApply(c);   // daqui ate o fim do campo, coordenadas do mundo
   climaFundo(c,dt);
-  rastrosPasso();if(window.FXC&&FXC.desenhaChao)FXC.desenhaChao(c);if(window.ACFX&&window.FXC&&FXC.on)ACFX.chao(c,dt);desenhaPegadas(c);desenhaManchas(c);   // marcas dos golpes, pegadas e sangue no chao (ficam ate o fim da luta)
+  rastrosPasso();if(window.FXC&&FXC.desenhaChao)FXC.desenhaChao(c);if(window.ACFX&&window.FXC&&FXC.on)ACFX.chao(c,dt);desenhaPegadas(c);desenhaManchas(c);if(typeof desenhaChaoReage==='function')desenhaChaoReage(c,dt);   // marcas dos golpes, pegadas e sangue no chao (ficam ate o fim da luta)
   // todos no campo em ordem de profundidade (quem esta mais a frente por cima)
   const hy=hero.y+hero.ly;
   const lista=[...ENEMIES.map(e=>({y:e.y+e.ly,d:()=>drawInimigo(c,e,t)})),
@@ -2971,6 +2975,10 @@ requestAnimationFrame(frame);
 </script>
 <script src="bino_cines.js?v=1795120505"></script>
 <script src="felipe_cines.js?v=1795659365"></script>
+<script src="chao_reage.js?v=1"></script>
+<script src="chao_luta.js?v=3"></script>
+<script src="racha_dupla.js?v=1"></script>
+<script src="dupla.js?v=dp12"></script>
 <script src="jux_cines.js?v=1795565457"></script>
 <script src="jux_sons.js?v=js3"></script>
 <script src="eco_tartarok.js?v=1795457045"></script>

@@ -140,8 +140,9 @@ function miniHud() {
   if (fala || !MAPA.complete || !V.w) return;
   // (consertos rapidos 2026-12-05: minimapa 112 -> 150 px e mais nitido; moradores com '!' aparecem nele)
   const mw = 150, mh = Math.min(120, Math.round(mw * V.h / V.w)), mx = W - mw - 10, my = 100, k = mw / V.w, al = alvosAgora();
-  ctx.save(); ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 8); ctx.fillStyle = 'rgba(6,16,40,.6)'; ctx.fill(); ctx.clip();
-  ctx.globalAlpha = .9; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(MAPA, mx, my, mw, mh); ctx.globalAlpha = 1;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 8); ctx.fillStyle = 'rgba(6,16,40,.22)'; ctx.fill(); ctx.clip();
+  // (2026-12-06 'o mapa tem que ser transparente, senao fica na frente do cenario') o mapa pequeno fica meio transparente: o cenario aparece por tras
+  ctx.globalAlpha = .48; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(MAPA, mx, my, mw, mh); ctx.globalAlpha = 1;
   const pul = .75 + .25 * Math.sin(t * 5);
   if (typeof POS_NPC === 'function' && typeof marcaMissao === 'function') {const pos = POS_NPC();
     for (const id in pos) {const n = pos[id]; if (!n || marcaMissao(id) !== '!') continue; const x = mx + n.x * k, y = my + n.y * k;
@@ -158,7 +159,7 @@ function miniHud() {
     }
   }
   const hx = mx + hero.x * k, hy = my + hero.y * k; ctx.fillStyle = '#6fe3ff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(hx, hy, 3.6, 0, 6.283); ctx.fill(); ctx.stroke();
-  ctx.restore(); ctx.save(); ctx.strokeStyle = 'rgba(143,220,255,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 8); ctx.stroke(); ctx.restore();
+  ctx.restore(); ctx.save(); ctx.strokeStyle = 'rgba(143,220,255,.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 8); ctx.stroke(); ctx.restore();
   // objetivos escritos
   // objetivos e tarefas: quebram em linhas (antes cortavam com '…' e o jogador nao lia a tarefa inteira)
   const linhas = (s, ww, tam) => {ctx.font = `bold ${tam}px "Trebuchet MS"`; const out = []; let lin = '';
@@ -167,7 +168,7 @@ function miniHud() {
   const tw = 196, tx0 = W - tw - 10; let ty = my + mh + 15;
   {let alt = 0; for (const a of al) alt += linhas(a.txt || '', tw - 20, 11).length * 14 + 3;
     const lp0 = typeof listaPreparo === 'function' ? listaPreparo() : null; if (lp0) {alt += 16; for (const [s0] of lp0) alt += linhas('☐ ' + s0, tw - 8, 11).length * 14;}
-    if (alt) {ctx.save(); ctx.fillStyle = 'rgba(6,16,40,.55)'; ctx.beginPath(); ctx.roundRect(tx0 - 4, ty - 14, tw + 4, alt + 8, 6); ctx.fill(); ctx.restore();}}
+    if (alt) {ctx.save(); ctx.fillStyle = 'rgba(6,16,40,.38)'; ctx.beginPath(); ctx.roundRect(tx0 - 4, ty - 14, tw + 4, alt + 8, 6); ctx.fill(); ctx.restore();}}
   for (const a of al) {
     formaMarca(ctx, a.forma, tx0 + 7, ty - 4, 5, a.cor);
     for (const l of linhas(a.txt || '', tw - 20, 11)) {texto(l, tx0 + 17, ty, 11, '#e8f6ff'); ty += 14;} ty += 3;

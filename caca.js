@@ -1,0 +1,60 @@
+// MISSOES DE CACA (PLANO_TATICO.md parte 3, 2026-12-06): o quadro "Procura-se" da praca (ref/caca/quadro_procura.png ->
+// assets/caca/quadro_procura.png, tools/cut_caca_mapa.py). Ler o quadro mostra os cartazes; aceitar um cartaz faz o alfa aparecer
+// no mapa dele (MINICHEFES em chefes.js, com req JOGO.cacas[id] === 'aceita'). Vencer paga o premio (colheChefe) e o cartaz fica "CAÇADO".
+'use strict';
+const CACA_PONTO = {praca: {x: 172, y: 200, r: 28}};   // lado esquerdo da praca, abaixo do canteiro de pedra e ao lado do lampiao
+const CACAS = [
+  {id: 'goblin_rei', nome: 'Grukk, o Saqueador-Rei', onde: 'Trilha da Floresta, no acampamento goblin', nv: 7,
+   premio: 'Coroa de Ossos do Grukk (elmo raro) e 260 gil', txt: 'Roubou onze carroças de pão da trilha. Usa um lobo branco de capa.'},
+];
+const cacaEstado = id => (typeof chefeFeito === 'function' && chefeFeito(id)) ? 'feita' : ((JOGO.cacas || {})[id] === 'aceita' ? 'aceita' : 'nova');
+const cacaIv = setInterval(() => {
+  if (typeof V !== 'object' || !V.pontos || typeof REGIAO === 'undefined') return; clearInterval(cacaIv);
+  const P = CACA_PONTO[REGIAO]; if (!P) return;
+  if (typeof NOMES === 'object') NOMES.caca = 'Quadro de Caçadas';
+  if (!V.pontos.some(p => p.id === 'caca')) V.pontos.push({id: 'caca', x: P.x, y: P.y, r: P.r});
+}, 200);
+function abreCaca() {
+  const linhas = [['✦', 'Um quadro de madeira com cartazes pregados. Em cima, gravado à faca: PROCURA-SE. Recompensa para quem trouxer a paz de volta.']];
+  if (!(JOGO.cacas || {}).visto) linhas.push(['Bino', '…Monstro grande. Prêmio grande.'], ['Jux', 'Tradução do Bino: vamos.']);
+  JOGO.cacas = JOGO.cacas || {}; JOGO.cacas.visto = true;
+  fala = {linhas, i: 0, letras: 0, fim: () => setTimeout(menuCaca, 0)};
+}
+function menuCaca() {
+  const rot = {nova: '', aceita: '  (aceita)', feita: '  ✔ CAÇADO'};
+  const ops = CACAS.map(c => '☠ ' + c.nome + ' · Nv ' + c.nv + rot[cacaEstado(c.id)]).concat(['Fechar']);
+  UI.escolha = {id: 'caca', titulo: ['QUADRO DE CAÇADAS', 'Mais cartazes chegam com o tempo.'], ops, sel: 0, acao: i => {
+    UI.escolha = null; const c = CACAS[i]; if (!c) return;
+    const st = cacaEstado(c.id);
+    if (st === 'feita') {fala = {linhas: [['✦', c.nome + ': CAÇADO. Alguém riscou o cartaz com um X bem grande.']], i: 0, letras: 0, fim: () => setTimeout(menuCaca, 0)}; return;}
+    if (st === 'aceita') {fala = {linhas: [['✦', c.txt], ['✦', 'Onde: ' + c.onde + '.'], ['✦', 'Recompensa: ' + c.premio + '.']], i: 0, letras: 0, fim: () => setTimeout(menuCaca, 0)}; return;}
+    fala = {linhas: [['✦', 'PROCURA-SE: ' + c.nome + '. ' + c.txt], ['✦', 'Visto por último: ' + c.onde + '. Nível recomendado: ' + c.nv + '.'], ['✦', 'Recompensa: ' + c.premio + '.']], i: 0, letras: 0,
+      fim: () => setTimeout(() => {
+        UI.escolha = {id: 'caca_aceita', ops: ['Aceitar a caçada', 'Agora não'], sel: 0, acao: k => {
+          UI.escolha = null; if (k !== 0) return;
+          JOGO.cacas[c.id] = 'aceita'; try {salvaJogo();} catch (e) {}
+          if (typeof som === 'function' && typeof SOM === 'object') som(SOM.ui_vez, .6);
+          fala = {linhas: [['Jux', 'Arranquei o cartaz. ' + c.nome.split(',')[0] + ', aí vamos nós.'], ['Bino', '…Eu levo o pão de volta.'],
+            ['✦', 'Caçada aceita! Ele agora está esperando: ' + c.onde + '.']], i: 0, letras: 0};
+        }};
+        if (typeof som === 'function' && typeof SOM === 'object') som(SOM.ui_vez, .5);
+      }, 0)};
+  }};
+  if (typeof som === 'function' && typeof SOM === 'object') som(SOM.ui_vez, .5);
+}
+// o quadro desenhado na praca; um "!" dourado pulando quando tem cartaz novo
+const CACA_IMG = window.JUX_CACA ? Object.assign(new Image(), {src: JUX_CACA.quadro.src}) : null;
+function desenhaCacaMundo() {
+  const P = CACA_PONTO[REGIAO]; if (!P || !CACA_IMG || !CACA_IMG.complete || !CACA_IMG.naturalWidth) return;
+  const h = 82, w = h * CACA_IMG.naturalWidth / CACA_IMG.naturalHeight;
+  ctx.save(); ctx.fillStyle = 'rgba(8,12,30,.32)'; ctx.beginPath(); ctx.ellipse(P.x, P.y + 12, w * .45, 5, 0, 0, 6.283); ctx.fill();
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(CACA_IMG, P.x - w / 2, P.y + 14 - h, w, h);
+  if (CACAS.some(c => cacaEstado(c.id) === 'nova')) {
+    const y = P.y + 14 - h - 4 + Math.sin(performance.now() / 220) * 2;
+    ctx.font = 'bold 15px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(40,20,0,.9)'; ctx.strokeText('!', P.x, y); ctx.fillStyle = '#ffd36a'; ctx.fillText('!', P.x, y);
+  }
+  if (typeof hero === 'object' && Math.hypot(hero.x - P.x, hero.y - P.y) < 80) {
+    ctx.font = 'bold 9px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; const yt = P.y + 14 - h - 20; ctx.strokeText('Quadro de Caçadas', P.x, yt); ctx.fillStyle = '#ffe9b0'; ctx.fillText('Quadro de Caçadas', P.x, yt);
+  }
+  ctx.restore();
+}

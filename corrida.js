@@ -894,7 +894,7 @@ function crPodio() {
   const recorde = !R.recs[CR.dif] || J.fim < R.recs[CR.dif]; if (recorde) {R.recs[CR.dif] = J.fim; R.cpsRec = R.cpsRec || {}; R.cpsRec[CR.dif] = J.cp.slice();}
   if (CR.dif === 'normal') R.rec = R.recs.normal;
   R.pts = Math.max(R.pts || 0, CR.pts);
-  if (CR.dif === 'normal') {R.melhores = R.melhores || {}; for (const c of ord) if (!c.estimado && (!R.melhores[c.id] || c.fim < R.melhores[c.id])) R.melhores[c.id] = Math.round(c.fim * 100) / 100;}   // o recorde de cada morador (quadro da praca e Diario)
+  {R.melhores = R.melhores || {}; for (const c of ord) if ((!R.melhores[c.id] || c.fim < R.melhores[c.id])) R.melhores[c.id] = Math.round(c.fim * 100) / 100;}   // o recorde de cada morador (quadro da praca e Diario)
   if (recorde && CR.grava.length > 20 && !window.__semSalvar) {CR_FANT = {t: J.fim, p: CR.grava}; try {localStorage.setItem(crFantK(), JSON.stringify(CR_FANT));} catch (e) {}}
   const premio = [], mult = {facil: .6, normal: 1, lenda: 1.8}[CR.dif]; let gil = Math.round([150, 80, 50, 20, 20, 20][pos - 1] * mult);
   if (pos === 1) {R.vit = (R.vit || 0) + 1;

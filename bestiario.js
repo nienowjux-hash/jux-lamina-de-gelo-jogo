@@ -66,6 +66,9 @@ const BESTIARIO = [
    desc:'O ferreiro, consumido pela Ordem. O martelo de sombra faz a terra tremer. Vencido, desmaia e volta a ser gente.',marcos:[]},
   {id:'sombra_ingrid', nome:'Sombra da Ingrid', el:'Trevas', fraco:'Luz', resiste:'Trevas', drops:'Nenhum', cor:'#d6a6ff',
    desc:'A cozinheira, consumida pela Ordem. A Sopa Amarga envenena e a Lágrima roxa cura os acólitos. Vencida, desmaia e volta a ser gente.',marcos:[]},
+  {id:'goblin_rei', nome:'Grukk, o Saqueador-Rei', el:'Nenhum', fraco:'Gelo', resiste:'Nada', drops:'Hi-Poção, Pão de Mel, Éter', cor:'#e0c060',
+   desc:'O rei dos goblins saqueadores, procurado no quadro da praça. Usa a pele de um lobo branco como capa e uma coroa de ossos. Rouba pão de todas as carroças da trilha.',
+   marcos:[[1,{exp:.2,gil:200,txt:'20% de um nível e 200 gil'}]]},
   {id:'capitao', nome:'Capitão Dente-de-Ferro', el:'Nenhum', fraco:'Gelo', resiste:'Nada', drops:'Hi-Poção, Antídoto, Poção', cor:'#c9e89a',
    desc:'Um goblin enorme que se declarou capitão e vestiu as coisas de um homem que achava morto. Tem mais medo da Ordem do que de qualquer herói.',
    marcos:[[1,{exp:.2,gil:300,titulo:'Cobrador do Capitão',txt:'20% de um nível, 300 gil e o título Cobrador do Capitão'}]]},
@@ -103,7 +106,7 @@ function colheBestiario() {
 const VIVE_BESTA = {
   lobo: 'Trilha, Garganta, Vale, Caverna e Pico', bolota: 'Trilha, Garganta e Vale', goblin: 'Trilha, Garganta, Vale e Caverna',
   acolito: 'Trilha, Garganta, Caverna e Pico (depois que a Ordem aparece)', ignarok: 'Invernália: a fenda do altar, na noite do ataque (Capítulo 2)', skoll: 'Caverna: a câmara do Alfa (chefe)', presa: 'Vale dos Lobos: a toca (chefe)',
-  bolotao: 'Trilha: o lago congelado (chefe)', capitao: 'Garganta: o acampamento (chefe)',
+  bolotao: 'Trilha: o lago congelado (chefe)', capitao: 'Garganta: o acampamento (chefe)', goblin_rei: 'Trilha: procurado no quadro da praça (caça)',
   sombra_oskar: 'Invernália, na noite do ataque', sombra_borin: 'Invernália, na noite do ataque', sombra_ingrid: 'Invernália, na noite do ataque',
   piranha: 'O rio (Capítulo 3)', agua_viva: 'O rio (Capítulo 3)', lontra: 'O rio (Capítulo 3)', caranguejo: 'O rio (Capítulo 3)', enguia: 'O rio (Capítulo 3)',
   sapo_fervente: 'O rio (Capítulo 3)', caramujo: 'O rio (Capítulo 3)', morcego: 'O rio (Capítulo 3)', serpente: 'O rio (chefe, Capítulo 3)',
@@ -111,7 +114,7 @@ const VIVE_BESTA = {
 };
 let BESTA_PEDIU = false; const BESTA_IMG = {};
 function bestaFolha(id) {
-  if (!window.JUX_INIM) {if (!BESTA_PEDIU) {BESTA_PEDIU = true; const s = document.createElement('script'); s.src = 'inimigos_sprites.js?v=f5b'; document.head.appendChild(s);} return null;}
+  if (!window.JUX_INIM) {if (!BESTA_PEDIU) {BESTA_PEDIU = true; const s = document.createElement('script'); s.src = 'inimigos_sprites.js?v=cc1'; document.head.appendChild(s);} return null;}
   const I = window.JUX_INIM[id]; if (!I) return null;
   if (!BESTA_IMG[id]) {BESTA_IMG[id] = new Image(); BESTA_IMG[id].src = I.atlas;}
   return BESTA_IMG[id].complete && BESTA_IMG[id].naturalWidth ? [I, BESTA_IMG[id]] : null;
