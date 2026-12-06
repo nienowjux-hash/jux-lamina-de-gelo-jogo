@@ -351,3 +351,8 @@ sino: "Point bell" de Brandon75689 (OpenGameArt) — CC0
 salto, salto2, manobra: "Wind, hit, time morph" de qubodup (OpenGameArt) — CC0
 vento_rajada, queda, neve_fofa, floco: "25 sounds from Avalanche minigame" de fvcalderan (OpenGameArt) — CC0
 patins_loop, curva_raspa: sintetizados (ruído filtrado), feitos para o jogo
+
+2026-12-06 - sons do GRUKK, o Saqueador-Rei (caça da trilha), só dele:
+- grukk_rosna, grukk_risada (+ a risadinha de grukk_saque): "Goblins Sound Pack" - artisticdude - CC0 - https://opengameart.org/content/goblins-sound-pack (goblin-3, goblin-12, goblin-15, goblin-7), mais graves
+- grukk_machado (dois cortes cruzados), grukk_coroa (coroa girando e voltando), grukk_saque: montados no projeto com whoosh/whoosh2 ("RPG Sound Pack", artisticdude, CC0),
+  metal_1/2/3 e pancada_1 ("150 Combat Sound Effects", untamedpixels, CC0) e goblin_moedas ("Fantasy Sound Effects (tinysized sfx)", CC0), em outros tons e ritmos

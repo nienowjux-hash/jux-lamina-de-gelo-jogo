@@ -287,6 +287,8 @@ function assisteFilme(k){const f=FILMES[k];if(!f||!filmeVisto(f)){som(SOM.ui_mov
 function trocaSlot(s,dir){const E=equipDe(UI.quem),ops=opcoesSlot(s),cur=E[s]||null,i=ops.indexOf(cur),nx=ops[(i+dir+ops.length)%ops.length];
   if(nx===cur)return;if(cur)daItem(cur);if(nx)tiraItem(nx);E[s]=nx;som(SOM.ui_mover,.5);salvaJogo();}
 const SALVAR_OPS=['Volume da música','Volume dos efeitos','Volume das vozes','Velocidade do texto','Tremor da tela','Câmera da luta','Dicas do tutorial','Controles do teclado','Rever cutscenes','Salvar (escolher o espaço)','Carregar um espaço','Capítulos (voltar a um ponto)','Exportar o save (arquivo)','Importar um save (arquivo)','Novo jogo (apaga o progresso)'];
+// SAIR DO JOGO (2026-12-06): so na versao instalada do PC (app://, endgame-desktop), onde a tela cheia nao tem o X da janela
+if(location.protocol==='app:')SALVAR_OPS.push('Sair do jogo');
 // SAVE EM ARQUIVO (2026-11-19): leva o progresso para outro navegador/computador (o save fica no navegador, separado por site)
 function exportaSave(){salvaVila();const d={jogo:'jux-lamina-de-gelo',v:1,quando:new Date().toISOString(),dados:{}};
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('jux_')&&k!=='jux_pag_viva'&&k!=='jux_encontro')d.dados[k]=localStorage.getItem(k);}
@@ -304,6 +306,7 @@ function importaDados(texto){{try{const d=JSON.parse(texto);
   }catch(e){aviso('Não consegui ler esse arquivo.','#ff9a9a');}}}
 const VOL_OPS=['mus','sfx','voz'];
 function acaoSalvar(i,dir){
+  if(SALVAR_OPS[i]==='Sair do jogo'){if(dir)return;try{salvaVila();}catch(e){}som(SOM.ui_vez,.5);setTimeout(()=>window.close(),150);return;}
   if(i===3){const k=VEL_TEXTO.findIndex(v=>v[0]===OPC.texto),n=(Math.max(0,k)+(dir===-1?VEL_TEXTO.length-1:1))%VEL_TEXTO.length;OPC.texto=VEL_TEXTO[n][0];salvaOpc();som(SOM.ui_mover,.6);return;}
   if(i===4){OPC.tremor=!OPC.tremor;salvaOpc();som(SOM.ui_mover,.6);return;}
   if(i===5){OPC.camera=OPC.camera===false;salvaOpc();som(SOM.ui_mover,.6);aviso(OPC.camera===false?'Câmera da luta parada':'Câmera da luta se aproxima nos golpes',OPC.camera===false?'#ffb0b0':'#7dffa8');return;}   // (2026-12-05) camera que chega perto no golpe
@@ -762,8 +765,8 @@ function desenhaMenu(){
       else if(LE)texto(String(agora[k]),xx,by+57,14,'#5a6a88','center');});
     textoCabe(LE?'▲▼ escolhe · ENTER: equipar · Esc ou ◀: voltar · verde = fica melhor, vermelho = fica pior':'ENTER: escolher e comparar · ◀ ▶: troca rápida (o que sai volta para a bolsa)'+(grupoMenu().length>1?' · Q: personagem':''),cx,y+h-14,13,'#c8d8f0',w-48);
   }else{   // Salvar
-    const LS=22;   // altura de cada linha do Sistema: 15 opcoes + rodape cabem no painel (era 24 com 14)
-    SALVAR_OPS.forEach((o,i)=>{const yy=cy+i*LS;linhaSel(cx,yy,560,LS-3,i===UI.sel);texto(o,cx+30,yy+16,15,i===SALVAR_OPS.length-1?'#ff9a9a':'#fff');
+    const LS=SALVAR_OPS.length>15?21:22;   // altura de cada linha do Sistema: 15 opcoes + rodape cabem no painel (era 24 com 14)
+    SALVAR_OPS.forEach((o,i)=>{const yy=cy+i*LS;linhaSel(cx,yy,560,LS-3,i===UI.sel);texto(o,cx+30,yy+16,15,/^(Novo jogo|Sair)/.test(o)?'#ff9a9a':'#fff');
       if(i===3&&!UI.cines)texto('◀ '+(VEL_TEXTO.find(v=>v[0]===OPC.texto)||VEL_TEXTO[1])[1]+' ▶',cx+330,yy+16,14,'#9fe8ff');
       if(i===4&&!UI.cines)texto(OPC.tremor?'Ligado':'Desligado',cx+330,yy+16,14,OPC.tremor?'#7dffa8':'#ff9a9a');
       if(i===5&&!UI.cines)texto(OPC.camera===false?'Parada':'Chega perto no golpe',cx+330,yy+16,14,OPC.camera===false?'#ff9a9a':'#7dffa8');

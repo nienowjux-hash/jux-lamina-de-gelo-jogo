@@ -12,7 +12,7 @@ const FXI = window.JUX_FXI || {}, FXI_IMG = {};
 for (const k in FXI) { const im = new Image(); im.src = FXI[k].atlas; FXI_IMG[k] = im; }
 // 5C-5 (2026-12-03, 'o barulho e os poderes dos acolitos ficaram muito feios'): no modo realista (FXC) estes golpes eram trocados
 // pelo efeito generico por codigo. Os do ataque (acolito e Sombras) usam SEMPRE a folha desenhada
-const FXI_SEMPRE = new Set(['esfera_trevas', 'drenar_cristal', 'toque_vazio', 'lamento', 'abraco_sombra', 'tora_medo', 'martelada_sombra', 'sopa_amarga', 'lagrima_roxa']);
+const FXI_SEMPRE = new Set(['esfera_trevas', 'drenar_cristal', 'toque_vazio', 'lamento', 'abraco_sombra', 'tora_medo', 'martelada_sombra', 'sopa_amarga', 'lagrima_roxa', 'grukk_machado', 'grukk_coroa', 'grukk_saque']);
 function fxiPlay(nome, x, y, ms, o) {
   if (FXI_SEMPRE.has(nome) && FXI[nome]) return fxiDesenhada(nome, x, y, ms, o);
   return fxiPlay0(nome, x, y, ms, o);
@@ -77,6 +77,20 @@ const EFX_INIM = {
   'Saque Sujo': {
     hit(e, g) {const a = alvoHeroi(); som('capitao_risada', .8); som('goblin_moedas', .6);
       if (!fxiPlay('capitao_saque', a.x, a.y - 30, 900, {escala: 1.5})) fxFaiscas(a.x, a.y, 10, {cor: '255,215,120', vel: 500});}},
+  // ---------------- Grukk, o Saqueador-Rei (caça da trilha, FICHA_CACA_GRUKK.md): folhas grukk_* e sons grukk_* só dele ----------------
+  'Machado do Rei': {
+    prep(e) {som('grukk_rosna', .8);},
+    hit(e, g) {const a = alvoHeroi(); som('grukk_machado', .95);
+      if (fxiPlay('grukk_machado', a.x - 20, a.y + 10, 820, {escala: 1.15})) {fxFaiscas(a.x, a.y + 30, 12, {cor: '255,215,120', vel: 600}); shake = Math.max(shake, 11); return;}
+      fxCorte(a.x + 80, a.y - 90, a.x - 30, a.y + 40, {ms: 320, esp: 22, cor: '220,200,170'}); shake = Math.max(shake, 10);}},
+  'Golpe de Coroa': {
+    prep(e) {som('grukk_risada', .6);},
+    hit(e, g) {const a = alvoHeroi(); som('grukk_coroa', .9);
+      if (fxiPlay('grukk_coroa', a.x - 70, a.y, 900, {escala: 1.2})) {setTimeout(() => {fxFaiscas(a.x, a.y, 10, {cor: '255,215,120', vel: 520}); shake = Math.max(shake, 7);}, 380); return;}
+      fxFaiscas(a.x, a.y, 10, {cor: '255,215,120', vel: 500});}},
+  'Mão Real': {
+    hit(e, g) {const a = alvoHeroi(); som('grukk_saque', .85); setTimeout(() => som('grukk_risada', .7), 650);
+      if (!fxiPlay('grukk_saque', a.x - 60, a.y - 10, 1000, {escala: 1.15})) fxFaiscas(a.x, a.y, 10, {cor: '255,215,120', vel: 500});}},
   // ---------------- Lobo da Geada (marcado pelo Eclipse) ----------------
   'Mordida': {
     hit() { const a = alvoHeroi(); som('lobo_mordida', .7);

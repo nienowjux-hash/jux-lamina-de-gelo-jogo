@@ -2,18 +2,30 @@
 // assets/caca/quadro_procura.png, tools/cut_caca_mapa.py). Ler o quadro mostra os cartazes; aceitar um cartaz faz o alfa aparecer
 // no mapa dele (MINICHEFES em chefes.js, com req JOGO.cacas[id] === 'aceita'). Vencer paga o premio (colheChefe) e o cartaz fica "CAÇADO".
 'use strict';
-const CACA_PONTO = {praca: {x: 172, y: 200, r: 28}};   // lado esquerdo da praca, abaixo do canteiro de pedra e ao lado do lampiao
+// (2026-12-06, 'o quadro de caçadas tá bugado') antes ficava colado no pilar de pedra e no banco e era desenhado por cima de tudo:
+// agora fica no chao livre na frente do banco, com colisao e na ordem de profundidade dos bonecos (cacaDesenhos -> lista npcs)
+const CACA_PONTO = {praca: {x: 238, y: 234, r: 30}};   // x,y = pe do poste do quadro
+// so aparece depois que o Bino entra no time (pedido 2026-12-06)
+const cacaLiberada = () => typeof JOGO === 'object' && !!(JOGO.bino && JOGO.bino.ativo);
+const CACA_BLOQ = P => [P.x - 30, P.y - 8, P.x + 30, P.y + 3];
 const CACAS = [
   {id: 'goblin_rei', nome: 'Grukk, o Saqueador-Rei', onde: 'Trilha da Floresta, no acampamento goblin', nv: 7,
    premio: 'Coroa de Ossos do Grukk (elmo raro) e 260 gil', txt: 'Roubou onze carroças de pão da trilha. Usa um lobo branco de capa.'},
 ];
 const cacaEstado = id => (typeof chefeFeito === 'function' && chefeFeito(id)) ? 'feita' : ((JOGO.cacas || {})[id] === 'aceita' ? 'aceita' : 'nova');
+let cacaLivreFeito = false;
 const cacaIv = setInterval(() => {
-  if (typeof V !== 'object' || !V.pontos || typeof REGIAO === 'undefined') return; clearInterval(cacaIv);
-  const P = CACA_PONTO[REGIAO]; if (!P) return;
+  if (typeof V !== 'object' || !V.pontos || typeof REGIAO === 'undefined' || typeof livre !== 'function') return;
+  const P = CACA_PONTO[REGIAO]; if (!P) {clearInterval(cacaIv); return;}
   if (typeof NOMES === 'object') NOMES.caca = 'Quadro de Caçadas';
-  if (!V.pontos.some(p => p.id === 'caca')) V.pontos.push({id: 'caca', x: P.x, y: P.y, r: P.r});
-}, 200);
+  if (!cacaLivreFeito) {   // colisao do quadro (o pe e o poste): por cima do livre() do mapa
+    const livre0 = livre; cacaLivreFeito = true;
+    livre = function (x, y) { if (cacaLiberada()) { const [a, b, c, d] = CACA_BLOQ(P); if (x + 6 >= a && x - 6 <= c && y + 2 >= b && y - 4 <= d) return false; } return livre0(x, y); };
+  }
+  const tem = V.pontos.findIndex(p => p.id === 'caca');
+  if (cacaLiberada() && tem < 0) V.pontos.push({id: 'caca', x: P.x, y: P.y, r: P.r});
+  if (!cacaLiberada() && tem >= 0) V.pontos.splice(tem, 1);
+}, 300);
 function abreCaca() {
   const linhas = [['✦', 'Um quadro de madeira com cartazes pregados. Em cima, gravado à faca: PROCURA-SE. Recompensa para quem trouxer a paz de volta.']];
   if (!(JOGO.cacas || {}).visto) linhas.push(['Bino', '…Monstro grande. Prêmio grande.'], ['Jux', 'Tradução do Bino: vamos.']);
@@ -44,17 +56,24 @@ function menuCaca() {
 }
 // o quadro desenhado na praca; um "!" dourado pulando quando tem cartaz novo
 const CACA_IMG = window.JUX_CACA ? Object.assign(new Image(), {src: JUX_CACA.quadro.src}) : null;
-function desenhaCacaMundo() {
-  const P = CACA_PONTO[REGIAO]; if (!P || !CACA_IMG || !CACA_IMG.complete || !CACA_IMG.naturalWidth) return;
-  const h = 82, w = h * CACA_IMG.naturalWidth / CACA_IMG.naturalHeight;
-  ctx.save(); ctx.fillStyle = 'rgba(8,12,30,.32)'; ctx.beginPath(); ctx.ellipse(P.x, P.y + 12, w * .45, 5, 0, 0, 6.283); ctx.fill();
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(CACA_IMG, P.x - w / 2, P.y + 14 - h, w, h);
+const CACA_H = 82;
+function cacaDesenhos() {   // o quadro entra na lista dos bonecos, ordenado pelo pe (o Jux passa na frente e atras)
+  const P = CACA_PONTO[REGIAO]; if (!P || !cacaLiberada() || !CACA_IMG || !CACA_IMG.complete || !CACA_IMG.naturalWidth) return [];
+  return [[P.y, () => {
+    const h = CACA_H, w = h * CACA_IMG.naturalWidth / CACA_IMG.naturalHeight;
+    ctx.save(); ctx.fillStyle = 'rgba(8,12,30,.32)'; ctx.beginPath(); ctx.ellipse(P.x, P.y + 1, w * .42, 4.5, 0, 0, 6.283); ctx.fill();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(CACA_IMG, P.x - w / 2, P.y + 3 - h, w, h); ctx.restore();
+  }]];
+}
+function desenhaCacaMundo() {   // por cima de tudo: so o "!" e o nome
+  const P = CACA_PONTO[REGIAO]; if (!P || !cacaLiberada() || !CACA_IMG || !CACA_IMG.complete) return;
+  const topo = P.y + 3 - CACA_H; ctx.save();
   if (CACAS.some(c => cacaEstado(c.id) === 'nova')) {
-    const y = P.y + 14 - h - 4 + Math.sin(performance.now() / 220) * 2;
+    const y = topo - 4 + Math.sin(performance.now() / 220) * 2;
     ctx.font = 'bold 15px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(40,20,0,.9)'; ctx.strokeText('!', P.x, y); ctx.fillStyle = '#ffd36a'; ctx.fillText('!', P.x, y);
   }
   if (typeof hero === 'object' && Math.hypot(hero.x - P.x, hero.y - P.y) < 80) {
-    ctx.font = 'bold 9px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; const yt = P.y + 14 - h - 20; ctx.strokeText('Quadro de Caçadas', P.x, yt); ctx.fillStyle = '#ffe9b0'; ctx.fillText('Quadro de Caçadas', P.x, yt);
+    ctx.font = 'bold 9px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; const yt = topo - 20; ctx.strokeText('Quadro de Caçadas', P.x, yt); ctx.fillStyle = '#ffe9b0'; ctx.fillText('Quadro de Caçadas', P.x, yt);
   }
   ctx.restore();
 }
