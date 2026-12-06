@@ -161,3 +161,9 @@ chefe_bolotao.ogg/.mp3 — "Battle in the winter", Johan Brodd (jobromedia, Open
 Musica da vila em ataque no mundo novo (assets/vila/atq_piano_assombrado), CC0 (Freesound, preview HQ com fade e volume igualado):
 - "Haunting Piano #1 (With Intro) (D Minor)", kanaizo - https://freesound.org/s/752596/
 cine_preco_luto.ogg/.mp3 — "Death Is Just Another Path", Otto Halmén (OpenGameArt.org), CC-BY 3.0 — https://opengameart.org/content/death-is-just-another-path. Cutscene "O preço", cenas 5 e 6 (a morte do Halvard e o amanhecer), uma música só correndo pelas duas (pedido 2026-12-04: música bem triste e pesada).
+
+corrida: "Determined Pursuit (epic orchestra loop)" de Emma_MA (OpenGameArt) — CC0 — a música da corrida "A Grande Descida do Pico"
+corrida_alegre: "Dizzy Racing" de Zane Little Music (OpenGameArt) — CC0 — a música da corrida (trocada em 2026-12-06: a anterior era tensa demais)
+corrida_podio: "Wintery Loop" de Emma_MA (OpenGameArt) — CC0 — tela de entrada e pódio da corrida
+corrida_dance: "Black Diamond" de Joth (OpenGameArt) — CC0 — drum & bass de gelo, a música da corrida (2026-12-06)
+corrida_dance2: "Bouncer" de Of Far Different Nature (OpenGameArt) — CC0 — tela de entrada e pódio da corrida

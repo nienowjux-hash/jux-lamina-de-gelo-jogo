@@ -76,7 +76,7 @@ function seletorGrupo(cx,cy){const g=grupoMenu();if(!g.includes(UI.quem))UI.quem
   g.forEach((q,i)=>{const bx=cx+100+i*120,on=q===UI.quem;ctx.fillStyle=on?COR_GRUPO[q]:'rgba(42,58,102,.9)';ctx.beginPath();ctx.roundRect(bx,cy,110,28,7);ctx.fill();
     texto(NOME_GRUPO[q]||q,bx+55,cy+20,16,'#fff','center');ZONAS.push([bx,cy,bx+110,cy+28,()=>{if(UI.quem!==q){UI.quem=q;UI.sel=0;som(SOM.ui_mover,.4);}}]);});
   if(g.length>1)texto('Q: troca de personagem',cx+110+g.length*120,cy+20,12,'#8fa6cc');}
-function uiAberto(){return UI.menu||!!UI.loja||!!UI.escolha||!!UI.saves||!!UI.forja||!!UI.cria;}
+function uiAberto(){return UI.menu||!!UI.loja||!!UI.escolha||!!UI.saves||!!UI.forja||!!UI.cria||!!UI.coz||!!UI.pesca;}
 function aviso(txt,cor){UI.avisos.push({txt,cor:cor||'#ffe27a',v:0});}
 function pegou(id){return JOGO.pegos.includes(id);}
 
@@ -104,7 +104,7 @@ const BAU=window.JUX_BAU||null,BAUI=new Image();if(BAU)BAUI.src=BAU.atlas;
 function quadroBau(q,x,y,larg,alpha){const k=larg/BAU.larg;ctx.save();if(alpha!==undefined)ctx.globalAlpha=alpha;
   ctx.drawImage(BAUI,q*BAU.w,0,BAU.w,BAU.h,x-BAU.base[0]*k,y-BAU.base[1]*k,BAU.w*k,BAU.h*k);ctx.restore();}
 function uiMundo(){   // desenho no mapa (antes do heroi)
-  missoesMundo();if(typeof desenhaChefes==='function')desenhaChefes();
+  missoesMundo();if(typeof desenhaChefes==='function')desenhaChefes();if(typeof desenhaPescaMundo==='function')desenhaPescaMundo();if(typeof desenhaLargadaMundo==='function')desenhaLargadaMundo();
   const temImg=BAU&&BAUI.complete&&BAUI.naturalWidth;
   for(const s of TESOUROS){
     if((s.regiao||'vila')!==REGIAO)continue;
@@ -146,7 +146,7 @@ function uiFala(id){
   if(!LOJAS[id]||uiAberto())return false;
   if(id==='vovo'&&typeof diaFestival==='function'&&(diaFestival()||emFestival()||(emManha()&&JOGO.cap2.fase==='manha')))return false;   // na festa ela vai direto ao brinde   // Capitulo 2: na volta/preparativos a Vovo fala direto da historia
   const mk=marcaMissao(id);
-  UI.escolha={id,ops:[...(mk?[mk==='!'?'❗ Missão':mk==='✔'?'✔ Entregar':'Missão']:[]),'Comprar',...(typeof MATERIAIS_CONT==='object'&&Object.values(MATERIAIS_CONT).some(c=>c.ferreiros.includes(id))?['Melhorar',...(typeof receitasDe==='function'&&receitasDe(id).length?['Criar']:[])]:[]),'Conversar','Sair'],sel:0};som(SOM.ui_vez,.5);return true;
+  UI.escolha={id,ops:[...(mk?[mk==='!'?'❗ Missão':mk==='✔'?'✔ Entregar':'Missão']:[]),'Comprar',...(id==='ingrid'&&typeof abreCozinha==='function'?['Cozinhar']:[]),...(typeof MATERIAIS_CONT==='object'&&Object.values(MATERIAIS_CONT).some(c=>c.ferreiros.includes(id))?['Melhorar',...(typeof receitasDe==='function'&&receitasDe(id).length?['Criar']:[])]:[]),'Conversar','Sair'],sel:0};som(SOM.ui_vez,.5);return true;
 }
 function escolhe(i){const e=UI.escolha;UI.escolha=null;
   if(e.acao){e.acao(i);return;}   // escolha com acao propria (mural e taverna de Brasaria)
@@ -159,7 +159,8 @@ function escolhe(i){const e=UI.escolha;UI.escolha=null;
   if(e.id==='prova'){const q=e.prova||'fenrir';if(i===0&&q==='skoll'&&typeof tocaFilme==='function'&&typeof CENAS_SKOLL!=='undefined'){tocaFilme(CENAS_SKOLL,IMG_SKOLL,()=>iniciaProva('skoll'));return;}if(i===0&&q==='fenrir'&&typeof tocaFilme==='function'&&typeof CENAS_FENRIR!=='undefined'&&REGIAO==='pico'){tocaFilme(CENAS_FENRIR,IMG_FENRIR,()=>iniciaProva('fenrir'));return;}if(i===0)iniciaProva(q);else if(q.startsWith('chefe_'))aviso('Volte quando estiver pronto.','#c8d8f0');else abreFala(q==='skoll'?'caverna_depois':'prova_depois');return;}   // prova de um Eco: lutar agora ou voltar depois
   if(e.ops[i]==='Comprar'){UI.loja={id:e.id,sel:0,modo:'comprar'};som(SOM.ui_vez,.5);}
   else if(e.ops[i]==='Melhorar'){UI.forja={id:e.id,sel:0};som(SOM.ui_vez,.5);}
-  else if(e.ops[i]==='Criar'){UI.cria={id:e.id,sel:0};som(SOM.ui_vez,.5);}   // FORJA parte 2 (forja_tela.js)   // FORJA: melhorar +1..+5 (jogo.js)
+  else if(e.ops[i]==='Criar'){UI.cria={id:e.id,sel:0};som(SOM.ui_vez,.5);}
+  else if(e.ops[i]==='Cozinhar'){abreCozinha(e.id);}   // cozinha.js (PLANO_ATIVIDADES.md parte 3)   // FORJA parte 2 (forja_tela.js)   // FORJA: melhorar +1..+5 (jogo.js)
   else if(e.ops[i]==='Conversar'){UI.pulaLoja=true;UI.soConversa=true;abreFala(e.id);UI.pulaLoja=false;UI.soConversa=false;
     if(e.id==='vovo'&&JOGO.vida&&Object.keys(JOGO.vida).length){encheVida();salvaJogo();setTimeout(()=>aviso('A Vovó enfiou uma sopa quente em todo mundo: HP e MP cheios!','#7dffa8'),400);}}
   else if(e.ops[i]!=='Sair'){UI.pulaLoja=true;abreFala(e.id);UI.pulaLoja=false;}
@@ -485,6 +486,8 @@ function listaAtual(){
   if(UI.loja)return itensLoja();
   if(UI.forja)return listaRefino();
   if(UI.cria)return receitasDe(UI.cria.id);
+  if(UI.coz)return UI.coz.fase==='lista'?COZ_PRATOS:[];
+  if(typeof ABA_DIARIO!=='undefined'&&UI.aba===ABA_DIARIO)return diarioLista();
   if(UI.aba===1)return itensBolsa();if(UI.aba===2)return SLOTS_EQ;if(UI.aba===ABA_HABS)return habsMenu();if(UI.aba===ABA_ECOS)return UI.ecoCol?ECOS[ecoVisto()].habs:ecoLista();if(UI.aba===ABA_MISSOES)return listaDiario();if(UI.aba===ABA_SALVAR)return SALVAR_OPS;if(UI.aba===ABA_BESTA)return BESTIARIO;return [];}
 function ativa(i){
   if(UI.escolha)return escolhe(i);
@@ -492,6 +495,8 @@ function ativa(i){
   if(UI.loja){const l=itensLoja();if(l[i])compra(l[i]);return;}
   if(UI.forja){const l=listaRefino();if(l[i])melhora(l[i]);return;}
   if(UI.cria){const l=receitasDe(UI.cria.id);if(l[i])criaItem(l[i]);return;}
+  if(UI.coz){if(UI.coz.fase==='lista'&&COZ_PRATOS[i])comecaCoz(COZ_PRATOS[i]);return;}
+  if(typeof ABA_DIARIO!=='undefined'&&UI.aba===ABA_DIARIO){diarioAtiva(i);return;}
   if(UI.aba===1){const l=itensBolsa();if(l[i])usaItem(l[i]);}
   else if(UI.aba===2)abreEqLista();
   else if(UI.aba===ABA_HABS)alternaHab(i);
@@ -499,11 +504,15 @@ function ativa(i){
   else if(UI.aba===ABA_MISSOES){const k=listaDiario()[i];if(k&&k!=='_historia')alternaRastreio(k);}
   else if(UI.aba===ABA_SALVAR)acaoSalvar(i);}
 function abreMenu(){if(ab.on||fala||(typeof transicao!=='undefined'&&transicao))return;UI.menu=!UI.menu;UI.home=true;UI.aba=0;UI.sel=0;UI.confirmaNovo=false;som(UI.menu?SOM.ui_vez:SOM.ui_mover,.5);}
-function fecha(){UI.menu=false;UI.loja=null;UI.escolha=null;UI.forja=null;UI.cria=null;som(SOM.ui_mover,.45);}
+function fecha(){UI.menu=false;UI.loja=null;UI.escolha=null;UI.forja=null;UI.cria=null;UI.coz=null;UI.pesca=null;som(SOM.ui_mover,.45);}
 function uiTecla(k){
-  if(UI.saves&&typeof teclaSaves==='function'){teclaSaves(k);return true;}   // Salvar / Carregar / Capitulos (saves.js)
+  if(typeof teclaPescaMapa==='function'&&teclaPescaMapa(k))return true;   // pescando no mapa (pesca.js)
+  if(UI.saves&&typeof teclaSaves==='function'){teclaSaves(k);return true;}
+  if(UI.coz&&typeof teclaCozinha==='function'&&teclaCozinha(k))return true;
+  if(UI.pesca&&typeof teclaPesca==='function'&&teclaPesca(k))return true;   // pesca (pesca.js)   // minijogo de cozinhar (cozinha.js)   // Salvar / Carregar / Capitulos (saves.js)
   if(UI.menu&&!UI.home&&UI.aba===ABA_ECOS&&!UI.loja&&!UI.escolha&&typeof teclaEcos==='function'&&teclaEcos(k))return true;
-  if(UI.menu&&!UI.home&&typeof ABA_GRUPO!=='undefined'&&UI.aba===ABA_GRUPO&&!UI.loja&&!UI.escolha&&teclaGrupo(k))return true;   // a formacao (grupo_tela.js)   // a nova tela dos Ecos (ecos_tela.js)
+  if(UI.menu&&!UI.home&&typeof ABA_GRUPO!=='undefined'&&UI.aba===ABA_GRUPO&&!UI.loja&&!UI.escolha&&teclaGrupo(k))return true;
+  if(UI.menu&&!UI.home&&typeof ABA_DIARIO!=='undefined'&&UI.aba===ABA_DIARIO&&!UI.loja&&!UI.escolha&&teclaDiarioJux(k))return true;   // Diario (diario.js)   // a formacao (grupo_tela.js)   // a nova tela dos Ecos (ecos_tela.js)
   if(typeof transicao!=='undefined'&&transicao)return true;   // luta comecando: ignora teclas (nao abre menu sem querer)
   if(!uiAberto()){if(k==='m'||k==='i'||k==='escape'||k==='tab'){abreMenu();return true;}return false;}
   if(UI.loja&&UI.loja.qtd){if(k==='arrowright'||k==='d')mudaQtd(1);else if(k==='arrowleft'||k==='a')mudaQtd(-1);else if(k==='arrowup'||k==='w')mudaQtd(10);else if(k==='arrowdown'||k==='s')mudaQtd(-10);
@@ -519,7 +528,7 @@ function uiTecla(k){
     else if(k==='enter'||k===' '||k==='e')equipaEscolha();else if(k==='escape'||k==='backspace'||k==='arrowleft'||k==='a'){UI.eqLista=null;som(SOM.ui_mover,.4);}
     else if(k==='m'||k==='i'){UI.eqLista=null;fecha();}return true;}
   if((UI.forja&&UI.forja.anim)||(UI.cria&&UI.cria.anim))return true;   // martelando: espera
-  const l=listaAtual(),n=Math.max(1,l.length),obj=UI.escolha||UI.loja||UI.forja||UI.cria||UI;
+  const l=listaAtual(),n=Math.max(1,l.length),obj=UI.escolha||UI.loja||UI.forja||UI.cria||UI.coz||UI;
   if(UI.menu&&!UI.home&&!UI.escolha&&!UI.loja&&(k==='escape'||k==='backspace')){UI.home=true;UI.sel=Math.max(0,HOME.findIndex(h=>h[1]===UI.aba));som(SOM.ui_mover,.45);return true;}   // dentro de uma secao: volta ao menu principal
   if(k==='escape'||k==='backspace'||(UI.menu&&(k==='m'||k==='i'))){fecha();return true;}
   if(UI.menu&&UI.home&&(k==='arrowright'||k==='arrowleft'||k==='d'||k==='a'||k==='tab'))return true;
@@ -572,6 +581,8 @@ function uiDesenha(){
   if(UI.loja)desenhaLoja();
   if(UI.forja)desenhaTelaForja();
   if(UI.cria&&typeof desenhaTelaCria==='function')desenhaTelaCria();
+  if(UI.coz&&typeof desenhaTelaCozinha==='function')desenhaTelaCozinha();
+  if(typeof desenhaCartaPeixe==='function')desenhaCartaPeixe();   // o peixe que acabou de pegar (pesca.js)
   if(UI.menu)desenhaMenu();
   if(UI.saves&&typeof desenhaSaves==='function')desenhaSaves();
   // avisos (por cima do menu: as confirmacoes aparecem com o menu aberto)
@@ -646,10 +657,11 @@ function desenhaHome(){
   ctx.font='bold 36px Cinzel,Georgia,"Times New Roman",serif';ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText('MENU PRINCIPAL',60,66);
   // (demo) Cinzel: a mesma fonte dos titulos da batalha. A linha embaixo do titulo tinha ficado presa dentro deste comentario
   ctx.strokeStyle='rgba(190,225,245,.5)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(30,84);ctx.lineTo(W-20,84);ctx.stroke();
-  HOME.forEach((h,i)=>{const yy=98+i*47,on=i===UI.sel;
-    ctx.fillStyle=on?'rgba(70,170,220,.55)':'rgba(20,60,96,.55)';ctx.fillRect(60,yy,300,39);ctx.strokeStyle=on?'rgba(210,240,255,.95)':'rgba(190,225,245,.45)';ctx.lineWidth=on?2:1;ctx.strokeRect(60.5,yy+.5,299,38);
-    if(on){ctx.fillStyle='#bff0ff';ctx.beginPath();ctx.moveTo(36,yy+19);ctx.lineTo(50,yy+11);ctx.lineTo(50,yy+27);ctx.fill();}
-    texto(h[0],90,yy+27,21,on?'#fff':'#d8ecf8');ZONAS.push([60,yy,360,yy+39,()=>{UI.sel=i;abreSecao(i);}]);});
+  const PH=Math.min(47,Math.floor((H-110)/HOME.length)),BH=PH-8;   // (2026-12-05) com o Diario sao 10 secoes: a altura de cada uma encolhe para caber
+  HOME.forEach((h,i)=>{const yy=98+i*PH,on=i===UI.sel;
+    ctx.fillStyle=on?'rgba(70,170,220,.55)':'rgba(20,60,96,.55)';ctx.fillRect(60,yy,300,BH);ctx.strokeStyle=on?'rgba(210,240,255,.95)':'rgba(190,225,245,.45)';ctx.lineWidth=on?2:1;ctx.strokeRect(60.5,yy+.5,299,BH-1);
+    if(on){ctx.fillStyle='#bff0ff';ctx.beginPath();ctx.moveTo(36,yy+BH/2);ctx.lineTo(50,yy+BH/2-8);ctx.lineTo(50,yy+BH/2+8);ctx.fill();}
+    texto(h[0],90,yy+BH/2+8,21,on?'#fff':'#d8ecf8');ZONAS.push([60,yy,360,yy+BH,()=>{UI.sel=i;abreSecao(i);}]);});
   const st=statusJux(JOGO.nivel),prox=expProx(JOGO.nivel)-(JOGO.exp||0);
   const gm=grupoMenu(),cw_=gm.length>2?175:230,cg_=gm.length>2?10:20;
   cartaoGrupo(400,100,cw_,H-150,'Jux',JOGO.nivel,'jux',st.hp,st.mp,JOGO.exp||0,Math.max(0,prox),'Cavaleiro Glacial');
@@ -718,6 +730,7 @@ function desenhaMenu(){
   }else if(UI.aba===ABA_ECOS){desenhaEcos(cx,cy,w,h,y);
   }else if(UI.aba===ABA_MISSOES){desenhaDiario(cx,cy,w,h,y);
   }else if(typeof ABA_GRUPO!=='undefined'&&UI.aba===ABA_GRUPO){desenhaGrupo(cx,cy,w,h,y);
+  }else if(typeof ABA_DIARIO!=='undefined'&&UI.aba===ABA_DIARIO){desenhaDiarioJux(cx,cy,w,h,y);
   }else if(UI.aba===ABA_BESTA){desenhaBestiario(cx,cy,w,h,y);
   }else if(UI.aba===ABA_MAPA){desenhaMapa(x,y,w,h);
   }else if(UI.aba===2){   // Equipar

@@ -115,6 +115,8 @@ const ITENS={
   // --- PEÇAS RARAS (PLANO_FORJA.md parte 3): não se compram nem se criam. Ficam em baús escondidos (TESOUROS, vila_menu.js)
   // ou caem, com pouca chance, de elites e chefes (RAROS_INIMIGO). Cada continente tem as suas.
   manto_nevoa:   {nome:'Manto da Névoa',      tipo:'armadura',preco:0,venda:300,rara:true,cor:'#b8c8e0',desc:'Tecido que some na neblina da Garganta. DEF +11, DEF.M +9, Esquiva +3%.',bonus:{def:11,defm:9,esq:3}},
+  cachecol_aurora:{nome:'Cachecol da Aurora',tipo:'acessorio',preco:0,venda:450,rara:true,cor:'#b8ffe8',desc:'Prêmio da Grande Descida no modo LENDA. Brilha como o céu do norte. VEL +6, ATQ.M +8, Esquiva +3%.',bonus:{vel:6,atkm:8,esq:3}},
+  botas_vento:   {nome:'Botas do Vento Gelado',tipo:'botas',preco:0,venda:320,rara:true,cor:'#a8e8ff',desc:'Prêmio da Grande Descida do Pico. Leves como o vento. VEL +5, Esquiva +4%, ATQ +2.',bonus:{vel:5,esq:4,atk:2}},
   botas_vale:    {nome:'Botas do Vale Quieto',tipo:'botas',preco:0,venda:260,rara:true,cor:'#9ad8a0',desc:'Não fazem barulho nem na neve dura. VEL +3, Esquiva +3%, DEF +2.',bonus:{vel:3,esq:3,def:2}},
   anel_aurora:   {nome:'Anel da Aurora',      tipo:'acessorio',preco:0,venda:350,rara:true,cor:'#9fffe0',desc:'Brilha como o céu do norte. ATQ.M +10, MP +20. Uma vez por luta, segura um golpe mortal com 1 de HP.',bonus:{atkm:10,mp:20},esp:{vontade:1}},
   elmo_uivo:     {nome:'Elmo do Uivo',        tipo:'elmo',preco:0,venda:300,rara:true,cor:'#cfe0ff',desc:'Forjado no alto do Pico, onde o vento uiva. DEF +7, HP +35, ATQ +3.',bonus:{def:7,hp:35,atk:3}},
@@ -139,6 +141,21 @@ const ITENS={
   machado_halvard:{nome:'Machado do Halvard',tipo:'material',preco:0,venda:0,cor:'#c8d0dc',desc:'O machado da família do caçador Halvard, de volta. O Bino não larga a marreta, mas olha para ele de vez em quando.'},
   cristal: {nome:'Cristal de Gelo',  tipo:'material',preco:0,venda:25,cor:'#9ff0ff',desc:'Cristal que guarda frio antigo. O Borin compra.'},
 };
+// PEIXES DO LAGO (pesca.js) e as comidas de peixe que a Ingrid faz com eles (cozinha.js): aqui para valerem em toda página (bolsa, luta)
+Object.assign(ITENS, {
+  peixe_gelo:   {nome:'Peixe-Gelo',      tipo:'material',preco:0,venda:15, cor:'#bfe8ff',desc:'Pequeno e transparente como gelo. O mais comum do lago.'},
+  truta_prata:  {nome:'Truta Prateada',  tipo:'material',preco:0,venda:30, cor:'#d8e0ea',desc:'Brilha como uma moeda. Briga um pouco.'},
+  salmao_neve:  {nome:'Salmão das Neves',tipo:'material',preco:0,venda:60, cor:'#ffb0a0',desc:'Carne rosada e escamas brancas. Difícil de tirar do buraco.'},
+  enguia_azul:  {nome:'Enguia Azul',     tipo:'material',preco:0,venda:120,cor:'#6fa8ff',desc:'Escorregadia e rápida. Dá choque de leve (ou é o frio).'},
+  lucio_anciao: {nome:'Lúcio Ancião',    tipo:'material',preco:0,venda:400,rara:true,cor:'#ffd36a',desc:'★ O peixe LENDÁRIO do lago. Dizem que tem a idade da vila.'},
+  sopa_peixe:   {nome:'Sopa de Peixe',   tipo:'comida',preco:45,venda:20,cor:'#e0a060',desc:'+10% de HP máximo e +10% de DEF.M por 3 batalhas.',buff:{hp:.10,defm:.10},lutas:3,precisa:{peixe_gelo:2}},
+  peixe_brasa:  {nome:'Peixe na Brasa',  tipo:'comida',preco:60,venda:30,cor:'#e08a3c',desc:'+12% de ATQ e +8% de ATQ.M por 3 batalhas.',buff:{atk:.12,atkm:.08},lutas:3,precisa:{truta_prata:1}},
+});
+// COZINHAR COM A INGRID (PLANO_ATIVIDADES.md parte 3): cada comida dela tem a versao CAPRICHADA (id + '_cap'), que so sai do
+// minijogo bem feito: o efeito +5% em cada status e dura 5 lutas (a normal: 3). Nao se compra; vende por pouco.
+for (const id of ['cha','pao_mel','ensopado','torta','sopa_peixe','peixe_brasa']) {const b=ITENS[id];if(!b||ITENS[id+'_cap'])continue;const bf={};for(const k in b.buff)bf[k]=+(b.buff[k]+.05).toFixed(2);
+  ITENS[id+'_cap']={nome:b.nome+(id==='torta'||id==='sopa_peixe'?' caprichada':' caprichado'),tipo:'comida',preco:0,venda:Math.round(b.preco*.6),cor:b.cor,cap:true,base:id,buff:bf,lutas:5,
+    desc:Object.entries(bf).map(([k,v])=>'+'+Math.round(v*100)+'% de '+({atk:'ATQ',def:'DEF',defm:'DEF.M',atkm:'ATQ.M',hp:'HP máximo',mp:'MP máximo'}[k]||k)).join(', ')+' por 5 batalhas. Feito com capricho pela Ingrid (e por você).'};}
 // um espaco por tipo (pedido 2026-11-19: 'nao da para por duas botas'); so os ACESSORIOS (aneis, amuletos, colares) tem dois espacos
 const SLOTS_EQ=[['arma','Arma'],['elmo','Elmo'],['armadura','Armadura'],['luvas','Luvas'],['botas','Botas'],['acessorio','Acessório 1'],['acessorio2','Acessório 2']];
 const tipoDoSlot=s=>s.startsWith('acessorio')?'acessorio':s;
@@ -367,7 +384,7 @@ function nomeArma(){const a=JOGO.equip.arma;return a&&ITENS[a]?nomeIt(a):nomeIt(
 let ICO_IMG=null;
 function iconeItem(c,id,x,y,s){
   const IC=window.JUX_ICONES;if(IC&&!ICO_IMG){ICO_IMG=new Image();ICO_IMG.src=IC.atlas;}
-  const k_=IC?IC.ordem.indexOf(id):-1;
+  const k_=IC?IC.ordem.indexOf(ITENS[id]&&ITENS[id].base?ITENS[id].base:id):-1;   // comida caprichada: o icone da normal
   if(k_>=0&&ICO_IMG.complete&&ICO_IMG.naturalWidth){c.drawImage(ICO_IMG,k_*IC.t,0,IC.t,IC.t,x-s*.1,y-s*.1,s*1.2,s*1.2);return;}
   const it=ITENS[id]||{tipo:'tesouro',cor:'#fff'},k=s/16;c.save();c.translate(x,y);c.scale(k,k);c.lineWidth=1.2;c.strokeStyle='#0a1830';
   const cor=it.cor||'#fff';

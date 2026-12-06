@@ -337,3 +337,17 @@ Ronda do festival (2026-12-02, CC0):
 - som_oskar_tambor (Tora do Medo), som_ingrid_sopa, som_oskar_abraco, som_borin_abraco: "80 CC0 RPG SFX" (wood, stones, creature_slime, creature_monster) - CC0 - https://opengameart.org/content/80-cc0-rpg-sfx (a sopa tem um pouco de magical_6)
 - ofego (o morador ofegando na volta, 5C-6): feito por codigo no proprio projeto (ruido filtrado, sem licenca de terceiros)
 - fin_madeira_racha (a tora de sombra rachando na finalização do Oskar, 5C-6): wood_04 + wood_03 + stones_04 do "80 CC0 RPG SFX" - CC0 - https://opengameart.org/content/80-cc0-rpg-sfx, mais graves e misturados. fin_passo = cópia de assets/vila/passo_neve_1 para a luta.
+
+PESCA (2026-12-05, tools/cria_sons_pesca.py)
+- pesca_molinete, pesca_boia, pesca_peixe: "Fisheefects" - You're Perfect Studio / Memoraphile - https://opengameart.org/node/87279 - CC0 (reel.wav, bloop.wav, splash.wav)
+- pesca_belisca, pesca_agua, pesca_escapa: "40 CC0 water / splash / slime SFX" - rubberduck - https://opengameart.org/content/40-cc0-water-splash-slime-sfx - CC0 (bubble_02, loop_water_02, splash_05)
+- pesca_linha: gerado por codigo (tools/cria_sons_pesca.py)
+
+--- Corrida "A Grande Descida do Pico" (assets/sfx/corrida/, 2026-12-05) ---
+torcida_forte, torcida_ritmo: "Free Crowd Cheering Sounds" de Gregor Quendel (OpenGameArt) — CC-BY 4.0
+pouso: "Jump Landing Sound" de MentalSanityOff (OpenGameArt, enviado por qubodup) — CC0
+ronco_loop: "rumble fx" de cinameng (OpenGameArt) — CC0
+sino: "Point bell" de Brandon75689 (OpenGameArt) — CC0
+salto, salto2, manobra: "Wind, hit, time morph" de qubodup (OpenGameArt) — CC0
+vento_rajada, queda, neve_fofa, floco: "25 sounds from Avalanche minigame" de fvcalderan (OpenGameArt) — CC0
+patins_loop, curva_raspa: sintetizados (ruído filtrado), feitos para o jogo

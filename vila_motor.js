@@ -3006,6 +3006,8 @@ function desenhaVista(){if(!VISTA||!VISTA_IMG||!VISTA_IMG.complete)return;const 
     ctx.restore();}
   const bar=H*.1*clamp(VISTA.sai?1-VISTA.s/1.2:VISTA.t/.8,0,1);ctx.fillStyle='#000';ctx.fillRect(0,0,W,bar);ctx.fillRect(0,H-bar,W,bar);}
 function abreFala(id,fim){if(id.startsWith('tes_')){pegaTesouro(id.slice(4));return;}
+  if(id==='pesca'&&!fim&&typeof abrePesca==='function'){abrePesca();return;}   // pesca no lago (pesca.js)
+  if(id==='descida'&&!fim&&typeof abreDescida==='function'){abreDescida();return;}   // a corrida de patins (corrida_ponto.js -> descida.html)
   if(id==='mirante_pico'&&VISTA_IMG&&!VISTA&&!fim){VISTA={t:0,s:0,sai:false};hero.alvo=null;hero.pontoAlvo=null;for(const k in teclas)teclas[k]=false;
     setTimeout(()=>abreFala('mirante_pico',()=>{if(VISTA)VISTA.sai=true;}),2600);return;}
   if(!fim&&typeof regiaoFala==='function'&&regiaoFala(id))return;   // falas e pontos da regiao (cinzas.js)
@@ -4207,7 +4209,8 @@ function desenha(){
   // vinheta leve
   const vg=ctx.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,4,16,.32)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   if(MAPA2){ctx.save();ctx.globalAlpha=.62;}   // mundo novo (2026-11-26 "tem que ser mais sutil"): avisos menores e meio transparentes
-  if(!fala&&!uiAberto()&&caoPerto())texto('Cachorro  ·  F para fazer carinho',W/2,H-20,MAPA2?13:16,'#e8f6ff','center');   // o cachorro passa na frente dos pontos (ele dorme perto da fogueira)
+  if(typeof PM==='object'&&PM.on){if(!fala&&!uiAberto()){const d=dicaPesca();if(d)texto(d,W/2,H-20,MAPA2?13:16,'#ffe27a','center');}}   // pescando (pesca.js)
+  else if(!fala&&!uiAberto()&&caoPerto())texto('Cachorro  ·  F para fazer carinho',W/2,H-20,MAPA2?13:16,'#e8f6ff','center');   // o cachorro passa na frente dos pontos (ele dorme perto da fogueira)
   else if(perto&&!fala&&!uiAberto())texto(nomePonto(perto.id)+(perto.conv?'  ·  ENTER para conversar':'  ·  ENTER para examinar'),W/2,H-20,MAPA2?13:16,'#e8f6ff','center');
   else if(!fala&&!uiAberto()&&pocoPerto())texto('Poço  ·  ENTER para beber água',W/2,H-20,MAPA2?13:16,'#e8f6ff','center');
   else if(!fala&&!uiAberto()&&bancoPerto())texto('Banco  ·  ENTER para sentar',W/2,H-20,MAPA2?13:16,'#e8f6ff','center');

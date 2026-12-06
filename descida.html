@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>END GAME — A Grande Descida do Pico</title>
+<style>
+html,body{margin:0;height:100%;background:#03050c;overflow:hidden;font-family:"Trebuchet MS",sans-serif}
+#wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+canvas{width:min(100vw,177.78vh);height:auto;aspect-ratio:16/9;touch-action:none}
+#carregando{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(#0f2440,#03050c 70%);color:#bff0ff;font:bold 20px "Trebuchet MS",sans-serif;letter-spacing:2px}
+#carregando .floco{font-size:64px;line-height:1;color:#e8fbff;text-shadow:0 0 18px #5fd8ff,0 0 40px #2a8fd0;animation:gira 2.4s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+#carregando.troca{background:#000}#carregando.troca>*{display:none}
+.bt{position:fixed;bottom:10px;z-index:9;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;background:#7fd6f5;color:#0c1a2a;font:bold 14px "Trebuchet MS",sans-serif;opacity:.8}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c" width="960" height="540"></canvas></div>
+<div id="carregando"><div class="floco">&#10052;</div><div>CARREGANDO&hellip;</div></div>
+<button class="bt" id="voltar" style="left:10px">&#9664; Voltar</button>
+<script src="jogo.js?v=cr2"></script>
+<script src="corrida_pista.js?v=cp12"></script>
+<script src="corrida_sprites.js?v=cs13"></script>
+<script src="corrida.js?v=cr30"></script>
+<script src="tela_cheia.js?v=e9d"></script>
+</body>
+</html>

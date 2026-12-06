@@ -14,6 +14,10 @@ const BESTIARIO = [
   {id:'acolito', nome:'Acólito do Eclipse', el:'Trevas', fraco:'Luz', resiste:'Trevas', drops:'Éter (raro: Cristal, Hi-Poção)', cor:'#c9a6ff',
    desc:'Encapuzado do sol negro. Não sente medo. Quando cai, só o manto fica.',
    marcos:[[5,{exp:.15,gil:150,txt:'15% de um nível e 150 gil'}],[15,{exp:.3,item:'fenix',n:1,txt:'30% de um nível e uma Pena de Fênix'}],[40,{exp:.5,item:'elixir',n:1,titulo:'Quebra-Eclipse',txt:'50% de um nível, um Elixir e o título Quebra-Eclipse'}]]},
+  // o grande inimigo do Cap. 2 (o chefe e as lutas contam juntos: benta soma ignarok e ignarok_chefe)
+  {id:'ignarok', nome:'Ignarok', el:'Fogo', fraco:'Gelo e Água', resiste:'Fogo (absorve)', drops:'Poção, Minério, Brasa de Ignarok (raro: Éter, Cristal, Pena de Fênix)', cor:'#ff9a5a',
+   desc:'Um gigante de magma que a Ordem acorda debaixo da terra. Quer o Cristal de Invernália e derrete tudo no caminho.',
+   marcos:[[1,{exp:.2,gil:200,txt:'20% de um nível e 200 gil'}],[5,{exp:.3,item:'brasa',n:3,txt:'30% de um nível e 3 Brasas de Ignarok'}],[15,{exp:.5,item:'elixir',n:1,titulo:'Apaga-Vulcão',txt:'50% de um nível, um Elixir e o título Apaga-Vulcão'}]]},
   // bichos do rio (Cap. 3, FICHA_CAP3_RIO.md)
   {id:'piranha', nome:'Piranha de Geada', el:'Gelo', fraco:'Fogo, Raio, Terra', resiste:'Gelo', drops:'Poção', cor:'#9fe8ff',
    desc:'Dentes de gelo e mau humor. Nunca vem sozinha: o cardume salta do rio de três em três.',
@@ -75,7 +79,7 @@ const BESTIARIO = [
    desc:'O lobo preso nas correntes da Ordem. Ele não queria lutar.',
    marcos:[[1,{exp:.3,gil:500,titulo:'Libertador do Alfa',txt:'30% de um nível, 500 gil e o título Libertador do Alfa'}]]},
 ];
-const benta = id => (JOGO.besta || {})[id] || 0;
+const benta = id => ((JOGO.besta || {})[id] || 0) + (id === 'ignarok' ? ((JOGO.besta || {}).ignarok_chefe || 0) : 0);
 const bestaVisivel = () => BESTIARIO.filter(b => benta(b.id) > 0);
 const titulosBesta = () => Object.values(JOGO.titulos || {});
 // paga os marcos que ja foram alcancados (chamado ao abrir o mapa e o menu)
@@ -93,11 +97,40 @@ function colheBestiario() {
   }
   if (algo) salvaJogo();
 }
+// DESENHO E ONDE VIVE (PLANO_ATIVIDADES.md parte 2, 2026-12-05): a ficha mostra o inimigo ANIMADO com a mesma folha da luta
+// (inimigos_sprites.js, carregado so quando o Bestiario abre: no site as imagens ficam em m/ e baixam uma a uma), onde ele vive e a
+// peca rara que ele pode soltar (RAROS_INIMIGO em jogo.js; o nome so aparece depois que ela cair uma vez).
+const VIVE_BESTA = {
+  lobo: 'Trilha, Garganta, Vale, Caverna e Pico', bolota: 'Trilha, Garganta e Vale', goblin: 'Trilha, Garganta, Vale e Caverna',
+  acolito: 'Trilha, Garganta, Caverna e Pico (depois que a Ordem aparece)', ignarok: 'Invernália: a fenda do altar, na noite do ataque (Capítulo 2)', skoll: 'Caverna: a câmara do Alfa (chefe)', presa: 'Vale dos Lobos: a toca (chefe)',
+  bolotao: 'Trilha: o lago congelado (chefe)', capitao: 'Garganta: o acampamento (chefe)',
+  sombra_oskar: 'Invernália, na noite do ataque', sombra_borin: 'Invernália, na noite do ataque', sombra_ingrid: 'Invernália, na noite do ataque',
+  piranha: 'O rio (Capítulo 3)', agua_viva: 'O rio (Capítulo 3)', lontra: 'O rio (Capítulo 3)', caranguejo: 'O rio (Capítulo 3)', enguia: 'O rio (Capítulo 3)',
+  sapo_fervente: 'O rio (Capítulo 3)', caramujo: 'O rio (Capítulo 3)', morcego: 'O rio (Capítulo 3)', serpente: 'O rio (chefe, Capítulo 3)',
+  salamandra: 'Trilha das Cinzas (Capítulo 3)', fuligem: 'Trilha das Cinzas (Capítulo 3)', forjado: 'Trilha das Cinzas (Capítulo 3)', mae_salamandra: 'Trilha das Cinzas (chefe, Capítulo 3)',
+};
+let BESTA_PEDIU = false; const BESTA_IMG = {};
+function bestaFolha(id) {
+  if (!window.JUX_INIM) {if (!BESTA_PEDIU) {BESTA_PEDIU = true; const s = document.createElement('script'); s.src = 'inimigos_sprites.js?v=f5b'; document.head.appendChild(s);} return null;}
+  const I = window.JUX_INIM[id]; if (!I) return null;
+  if (!BESTA_IMG[id]) {BESTA_IMG[id] = new Image(); BESTA_IMG[id].src = I.atlas;}
+  return BESTA_IMG[id].complete && BESTA_IMG[id].naturalWidth ? [I, BESTA_IMG[id]] : null;
+}
+// o inimigo parado (quadros 0-3), centrado e no maior tamanho que cabe na caixa
+function desenhaBesta(id, x, y, bw, bh) {
+  ctx.save(); ctx.fillStyle = 'rgba(20,34,70,.75)'; ctx.beginPath(); ctx.roundRect(x, y, bw, bh, 8); ctx.fill();
+  const F = bestaFolha(id);
+  if (F) {const [I, im] = F, s = Math.min((bw - 12) / I.w, (bh - 10) / I.h), q = Math.floor(performance.now() / 200) % 4, c = I.cols || 1e9, r = I.r || 1;
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(im, (q % c) * I.w * r, Math.floor(q / c) * I.h * r, I.w * r, I.h * r, x + (bw - I.w * s) / 2, y + bh - 5 - I.h * s, I.w * s, I.h * s);}
+  else texto('…', x + bw / 2, y + bh / 2 + 6, 18, '#5a6688', 'center');
+  ctx.restore(); ctx.save(); ctx.strokeStyle = 'rgba(143,220,255,.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x, y, bw, bh, 8); ctx.stroke(); ctx.restore();
+}
 function desenhaBestiario(cx, cy, w, h, y) {
   colheBestiario();
   const l = BESTIARIO; if (UI.sel >= l.length) UI.sel = 0;
   const ab = l.filter(b => benta(b.id) > 0).length;
-  texto('Bestiário  ' + ab + '/' + l.length + ' descobertos' + (titulosBesta().length ? '  ·  Títulos: ' + titulosBesta().join(', ') : ''), cx, cy - 4, 14, '#9fe8ff');
+  // os titulos podem passar da largura do painel (com todos sao 9): corta com … (cada um tambem aparece nos Marcos da ficha do bicho)
+  {const tt = titulosBesta(); cortaTxt('Bestiário  ' + ab + '/' + l.length + ' descobertos' + (tt.length ? '  ·  Títulos (' + tt.length + '): ' + tt.join(', ') : ''), cx, cy - 4, 14, '#9fe8ff', w - 48);}
   // rolagem (2026-11-20): se o bestiario crescer alem da janela, a lista anda com o cursor
   const N = Math.max(3, Math.floor((y + h - 34 - (cy + 10)) / 40)), top = Math.max(0, Math.min(UI.sel - N + 2, l.length - N));
   if (l.length > N) {texto('▲', cx + 294, cy + 28, 15, top > 0 ? '#7fd6f5' : '#3a4a6a', 'center'); texto('▼', cx + 294, cy + 10 + N * 40 - 14, 15, top + N < l.length ? '#7fd6f5' : '#3a4a6a', 'center');}
@@ -110,13 +143,22 @@ function desenhaBestiario(cx, cy, w, h, y) {
   });
   const b = l[UI.sel], k = benta(b.id), x2 = cx + 310, ww = w - 360; let yy = cy + 16;
   if (!k) {texto('? ? ?', x2, yy + 14, 24, '#5a6688'); texto('Derrote este inimigo para registrá-lo no bestiário.', x2, yy + 50, 14, '#9fb3d9'); return;}
-  texto(b.nome, x2, yy + 14, 24, b.cor); yy += 34;
-  texto('Abates: ' + k, x2, yy, 15, '#ffe27a'); texto('Elemento: ' + b.el, x2 + 150, yy, 15, '#c8d8f0'); yy += 30;
+  // desenho a esquerda, nome / abates / elemento / onde vive ao lado
+  desenhaBesta(b.id, x2, yy - 6, 150, 112); const xt = x2 + 164, wt = ww - 164;
+  textoCabe(b.nome, xt, yy + 14, 22, b.cor, wt); texto('Abates: ' + k, xt, yy + 40, 15, '#ffe27a'); textoCabe('Elemento: ' + b.el, xt, yy + 62, 15, '#c8d8f0', wt);
+  // 'Vive em' em ate 2 linhas de 13 px (2026-12-05: o do Acolito, numa linha so, caia para 9 px e ainda passava do painel)
+  if (VIVE_BESTA[b.id]) {const s = 'Vive em: ' + VIVE_BESTA[b.id]; ctx.font = 'bold 13px "Trebuchet MS"'; let l1 = '', resto = '';
+    for (const p of s.split(' ')) {if (!resto && ctx.measureText(l1 + p).width <= wt) l1 += p + ' '; else resto += p + ' ';}
+    if (!resto) texto(l1, xt, yy + 86, 13, '#9fe8ff'); else {texto(l1, xt, yy + 80, 13, '#9fe8ff'); textoCabe(resto.trim(), xt, yy + 97, 13, '#9fe8ff', wt);}}
+  yy += 124;
   const quebra = (s, tam, cor) => {ctx.font = `bold ${tam}px "Trebuchet MS"`; let lin = ''; for (const p of s.split(' ')) {if (ctx.measureText(lin + p).width > ww) {texto(lin, x2, yy, tam, cor); yy += tam + 6; lin = '';} lin += p + ' ';} if (lin) {texto(lin, x2, yy, tam, cor); yy += tam + 6;}};
   quebra(b.desc, 14, '#e8f6ff'); yy += 8;
   if (k >= 5) {texto('Fraco a: ' + b.fraco, x2, yy, 15, '#7dffa8'); yy += 22; texto('Resiste a: ' + b.resiste, x2, yy, 15, '#ff9a9a'); yy += 28;} else {texto('Fraquezas: mais ' + (5 - k) + ' abate(s) para revelar', x2, yy, 14, '#5a6688'); yy += 28;}
-  if (k >= 12) {texto('Deixa cair: ' + b.drops, x2, yy, 14, '#ffd36a'); yy += 28;} else {texto('Drops: mais ' + (12 - k) + ' abate(s) para revelar', x2, yy, 14, '#5a6688'); yy += 28;}
+  if (k >= 12) {textoCabe('Deixa cair: ' + b.drops, x2, yy, 14, '#ffd36a', ww); yy += 24;} else {texto('Drops: mais ' + (12 - k) + ' abate(s) para revelar', x2, yy, 14, '#5a6688'); yy += 24;}
+  {const R = typeof RAROS_INIMIGO === 'object' && RAROS_INIMIGO[b.id];
+    if (R && ITENS[R[0]]) {const achou = (JOGO.raros || {})[R[0]] || qtd(R[0]); textoCabe('Peça rara: ' + (achou ? '★ ' + ITENS[R[0]].nome : '★ ? ? ? (ainda não caiu)'), x2, yy, 14, achou ? '#ffd36a' : '#8a7a4a', ww); yy += 24;}}
+  yy += 4;
   texto('Marcos', x2, yy, 15, '#9fe8ff'); yy += 22;
   const pagos = (JOGO.bestaMarco || {})[b.id] || 0;
-  b.marcos.forEach(([n, r], i) => {const ok = i < pagos; texto((ok ? '✔ ' : '☐ ') + n + (n === 1 ? ' abate' : ' abates') + ': ' + (ok || i === pagos ? r.txt : '???'), x2, yy, 13, ok ? '#7dffa8' : '#c8d8f0'); yy += 20;});
+  b.marcos.forEach(([n, r], i) => {const ok = i < pagos; textoCabe((ok ? '✔ ' : '☐ ') + n + (n === 1 ? ' abate' : ' abates') + ': ' + (ok || i === pagos ? r.txt : '???'), x2, yy, 13, ok ? '#7dffa8' : '#c8d8f0', ww); yy += 20;});
 }
