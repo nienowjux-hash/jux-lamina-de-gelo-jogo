@@ -2758,7 +2758,7 @@ function desenhaBinoMorador(){const B=BINM;if(!B||SEG.ativo)return;const anda=B.
 // ---------- CONVERSAR NOS BAIRROS (P7 parte 2, 2026-11-28): cada morador com historia ganha um ponto de conversa que ANDA com
 // ele (V.pontos). ENTER perto: abreFala(id) usa as mesmas falas, lojas e missoes da vila antiga. Durante a conversa (e a loja)
 // o morador para e olha para o Jux. O Halvard so aparece depois do resgate (Olhos Roxos feita) e some depois do Cap. 2.
-const CONV2={vovo:30,tico:26,ingrid:30,halvard:30,borin:32,oskar:32,guarda:32,fazendeiro:30};
+const CONV2={vovo:30,tico:26,ingrid:30,halvard:30,borin:38,oskar:32,guarda:32,fazendeiro:30};
 let FALA_COM=null,PONTOS2=null;
 const halvardAqui2=()=>!halvardMorto()&&(!NOVO2||(typeof estadoMissao==='function'&&estadoMissao('olhos_roxos')==='feita'));
 function pontos2Passo(){if(!NOVO2)return;
@@ -3116,7 +3116,10 @@ function npcBloqueia(x,y,x0,y0){for(const n of corposNpc()){const rx=n===bacon?1
   if(d<1&&d<((x0-n.x)/rx)**2+((y0-n.y)/ry)**2)return n;}return null;}
 function pontoPerto(){atqPontosPasso();pontos2Passo();if(ataque2()&&REGIAO==='casas'){const pv=V.pontos.find(q=>q.id==='vovo');if(pv)pv.r=48;}   // 5C-4: a Vovo no alto da escada responde do pe dela
   MEMORIAL.r=emManha()?40:0;if(MEMORIAL2)MEMORIAL2.r=manha2()?34:0;let m=null,md=1e9;for(const p of V.pontos){if(emAtaque()&&!atqPode(p.id))continue;if(ataque2()&&((p.conv&&!(p.id==='vovo'&&REGIAO==='casas'))||/^(ronda|prep)/.test(p.id)))continue;   // 5C: na vila em ataque ninguem para conversar (os moradores sumiram)
-  const d0=Math.hypot(hero.x-p.x,hero.y-p.y),d=d0-(p.pri||0);if(d0<p.r&&d<md){m=p;md=d;}}return m;}   // pri: ganha dos vizinhos (o portao grande ganha do guarda que vigia na frente)
+  // (2026-12-06, 'se eu fico atras do Borin nao consigo falar com ele, devo conseguir de qualquer lado') com morador (conv), a
+  // conversa alcanca mais por TRAS (o corpo e a bigorna/balcao seguram o Jux mais longe do pe dele) e um pouco mais dos lados
+  const dyc=p.conv&&hero.y<p.y?(hero.y-p.y)*.55:hero.y-p.y,dxc=p.conv?(hero.x-p.x)*.85:hero.x-p.x;
+  const d0=Math.hypot(dxc,dyc),d=d0-(p.pri||0);if(d0<p.r&&d<md){m=p;md=d;}}return m;}   // pri: ganha dos vizinhos (o portao grande ganha do guarda que vigia na frente)
 
 
 /* ---------- REGIÕES E ENCONTROS ALEATÓRIOS (SISTEMA_RPG.md §7b) ----------
@@ -3603,8 +3606,13 @@ const ALTV=new Image();if(V.altar_vazio)ALTV.src=V.altar_vazio.img;let espadaSob
 // (demo 2026-12-05) espera as imagens do filme ate 10 s, mas: uma imagem quebrada (complete sem tamanho) nao segura mais a espera,
 // e um ENTER a mais durante a espera nao pede o mesmo filme de novo (o Fenrir chegava a tocar a cena duas vezes)
 let filmeEsperando=null;
-function tocaFilme(cenas,imgs,onFim){if(filmeEsperando===cenas)return;filmeEsperando=cenas;const t0=Date.now();aqueceImgs(imgs);aqueceVozes(cenas);
-  (function vai(){if(imgs.some(i=>!i.complete)&&Date.now()-t0<10000)return setTimeout(vai,100);filmeEsperando=null;tocaFilme0(cenas,imgs,onFim);})();}
+// ENTRADA SUAVE DA CUTSCENE (2026-12-06, 'termina uma frase e a cutscene entra de um jeito seco, tem que suavizar'): a tela escurece
+// devagar (~0,7 s), respira, e a primeira cena aparece saindo do preto (~1,1 s). Um veu preto por cima do jogo (DOM, nao mexe no desenho).
+let VEU_FILME=null;
+function veuFilme(on){if(!VEU_FILME){VEU_FILME=document.createElement('div');VEU_FILME.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:60';document.body.appendChild(VEU_FILME);}
+  VEU_FILME.style.transition=on?'opacity .7s ease-in':'opacity 1.1s ease-out';void VEU_FILME.offsetWidth;VEU_FILME.style.opacity=on?'1':'0';}
+function tocaFilme(cenas,imgs,onFim){if(filmeEsperando===cenas)return;filmeEsperando=cenas;const t0=Date.now();aqueceImgs(imgs);aqueceVozes(cenas);veuFilme(true);
+  (function vai(){if((imgs.some(i=>!i.complete)&&Date.now()-t0<10000)||Date.now()-t0<950)return setTimeout(vai,100);filmeEsperando=null;tocaFilme0(cenas,imgs,onFim);setTimeout(()=>veuFilme(false),150);})();}
 // REVER CUTSCENES (menu -> Sistema, pedido 2026-11-20): as cutscenes do mapa, na ordem da historia. visto(): saves de antes
 // desta lista contam pelo progresso; daqui em diante cada uma fica marcada em JOGO.cines quando toca
 const FILMES=[
@@ -4225,6 +4233,7 @@ function desenha(){
   if(NA_VILA){if(hero.y<520&&!mapaFesta())desenhaLanternas();if(!emAtaque())desenhaFumacas();desenhaBrilhos();}
   desenhaCordoes();   // cordoes da festa no alto, por cima de todos
   if(typeof vidaDesenha==='function')vidaDesenha('ar');
+  if(typeof cacaRotuloAr==='function')cacaRotuloAr();   // nome do Quadro de Cacadas por cima das frentes (caca.js)
   // "!" em cima do heroi perto de algo
   if(perto&&!fala){const bx=hero.x,by=hero.y-58+Math.sin(t*5)*1.5;ctx.fillStyle='#fff';ctx.strokeStyle='#0a2a4a';ctx.lineWidth=1;
     ctx.beginPath();ctx.ellipse(bx,by,5,6,0,0,6.283);ctx.fill();ctx.stroke();ctx.fillStyle='#1a4a8a';ctx.font='bold 9px "Trebuchet MS"';ctx.textAlign='center';ctx.fillText('!',bx,by+3);}

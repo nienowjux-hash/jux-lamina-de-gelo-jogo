@@ -8,6 +8,9 @@
 (function () {
   const FB = window.JUX_FIN_SOM; if (!FB) return;
   const IMG = {}; for (const k in FB) {IMG[k] = new Image(); IMG[k].src = FB[k].atlas;}
+  // (2026-12-06, 'as animacoes da finalizacao estao travadinhas') as folhas viram ImageBitmap ja decodificado assim que carregam: antes
+  // cada folha era aberta na hora do primeiro desenho e a cena engasgava (0,07-0,13 s) quando um quadro novo entrava
+  for (const k in IMG) IMG[k].decode().then(() => createImageBitmap(IMG[k])).then(b => {IMG[k]._bmp = b;}).catch(() => {});
   let flashA = 0, sc = null, FJ = 'jux_oskar', FE = 'oskar', FBn = 'bino_oskar', FL = 'levanta_oskar';
   // LEV: a folha com os DOIS juntos (o Bino levantando o morador); k = quanto ela ja entrou (troca suave com os dois separados)
   const LEV = {on: false, k: 0, f: 0, x: 0, y: 0, s: 1};
@@ -38,12 +41,16 @@
   function quadro(c, folha, f, x, y, s, alpha, sy, flip) {const D = FB[folha], r = D.q[f], im = IMG[folha]; if (!r || !im.complete) return;
     c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.translate(x, y); c.scale(flip ? -s : s, s * (sy || 1));
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-    c.drawImage(im, r[0], r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); c.restore();}
-  function pose(c, F, folha, x, y, alpha, sy, flip) {const agora = performance.now(), chave = folha + ':' + F.f;
+    c.drawImage(im._bmp || im, r[0], r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); c.restore();}
+  // (2026-12-06, 'tem que deixar bem mais fluida') pose parada NUNCA fica congelada: respira (estica e encolhe de leve) e balanca um
+  // pouquinho; logo depois da troca de quadro o corpo ainda 'assenta' (um quique pequeno que some), como se viesse do movimento
+  function vida(F, agora) {const t = agora / 1000, desde = F._tt ? (agora - F._tt) / 1000 : 9, assenta = desde < .35 ? Math.sin(desde / .35 * Math.PI) * .03 * (1 - desde / .35) : 0;
+    return {sy: 1 + .012 * Math.sin(t * 2.6 + (F._fase || 0)) - assenta, dx: .9 * Math.sin(t * 1.3 + (F._fase || 0))};}
+  function pose(c, F, folha, x, y, alpha, sy, flip) {const agora = performance.now(), V_ = vida(F, agora), chave = folha + ':' + F.f;
     if (F._fa !== chave) {F._ant = F.rapido ? null : F._fa; F._tt = agora; F._fa = chave;}
     const k0 = F._ant ? Math.min(1, (agora - F._tt) / FUSAO) : 1, k = k0 * k0 * (3 - 2 * k0), al = alpha == null ? 1 : alpha;
-    if (k < 1) {const [fo, ff] = F._ant.split(':'); quadro(c, fo, +ff, x, y, sc[fo], al * (1 - k), sy, flip); quadro(c, folha, F.f, x, y, sc[folha], al * Math.min(1, .35 + k * 1.4), sy, flip); return;}
-    quadro(c, folha, F.f, x, y, sc[folha], al, sy, flip);}
+    if (k < 1) {const [fo, ff] = F._ant.split(':'); quadro(c, fo, +ff, x + V_.dx, y, sc[fo], al * (1 - k), (sy || 1) * V_.sy, flip); quadro(c, folha, F.f, x + V_.dx, y, sc[folha], al * Math.min(1, .35 + k * 1.4), (sy || 1) * V_.sy, flip); return;}
+    quadro(c, folha, F.f, x + V_.dx, y, sc[folha], al, (sy || 1) * V_.sy, flip);}
   // a folha dos dois juntos, com a mesma troca suave de quadro (FUSAO)
   function quadroLev(c, L, alpha) {const agora = performance.now(), chave = FL + ':' + L.f;
     if (L._fa !== chave) {L._ant = L._fa; L._tt = agora; L._fa = chave;}

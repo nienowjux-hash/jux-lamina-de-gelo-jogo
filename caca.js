@@ -4,9 +4,10 @@
 'use strict';
 // (2026-12-06, 'o quadro de caçadas tá bugado') antes ficava colado no pilar de pedra e no banco e era desenhado por cima de tudo:
 // agora fica no chao livre na frente do banco, com colisao e na ordem de profundidade dos bonecos (cacaDesenhos -> lista npcs)
-const CACA_PONTO = {praca: {x: 238, y: 234, r: 30}};   // x,y = pe do poste do quadro
+const CACA_PONTO = {praca: {x: 262, y: 234, r: 30}};   // x,y = pe do poste do quadro (2026-12-06: 238 -> 262, encostava na lanterna de pedra)
 // so aparece depois que o Bino entra no time (pedido 2026-12-06)
-const cacaLiberada = () => typeof JOGO === 'object' && !!(JOGO.bino && JOGO.bino.ativo);
+const cacaLiberada = () => typeof JOGO === 'object' && !!(JOGO.bino && JOGO.bino.ativo)
+  && !((typeof ataque2 === 'function' && ataque2()) || (typeof emAtaque === 'function' && emAtaque()));   // na vila em ataque o quadro some
 const CACA_BLOQ = P => [P.x - 30, P.y - 8, P.x + 30, P.y + 3];
 const CACAS = [
   {id: 'goblin_rei', nome: 'Grukk, o Saqueador-Rei', onde: 'Trilha da Floresta, no acampamento goblin', nv: 7,
@@ -65,15 +66,19 @@ function cacaDesenhos() {   // o quadro entra na lista dos bonecos, ordenado pel
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(CACA_IMG, P.x - w / 2, P.y + 3 - h, w, h); ctx.restore();
   }]];
 }
-function desenhaCacaMundo() {   // por cima de tudo: so o "!" e o nome
-  const P = CACA_PONTO[REGIAO]; if (!P || !cacaLiberada() || !CACA_IMG || !CACA_IMG.complete) return;
-  const topo = P.y + 3 - CACA_H; ctx.save();
+// (2026-12-06) o nome colado no telhado do quadro (antes flutuava em cima do banco) e o "!" acima dele
+function cacaRotulo(P) {
+  const topo = P.y + 3 - CACA_H; ctx.save(); ctx.textAlign = 'center'; ctx.lineWidth = 3;
   if (CACAS.some(c => cacaEstado(c.id) === 'nova')) {
-    const y = topo - 4 + Math.sin(performance.now() / 220) * 2;
-    ctx.font = 'bold 15px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(40,20,0,.9)'; ctx.strokeText('!', P.x, y); ctx.fillStyle = '#ffd36a'; ctx.fillText('!', P.x, y);
+    const y = topo - 2 + Math.sin(performance.now() / 220) * 2;
+    ctx.font = 'bold 15px "Trebuchet MS"'; ctx.strokeStyle = 'rgba(40,20,0,.9)'; ctx.strokeText('!', P.x, y); ctx.fillStyle = '#ffd36a'; ctx.fillText('!', P.x, y);
   }
   if (typeof hero === 'object' && Math.hypot(hero.x - P.x, hero.y - P.y) < 80) {
-    ctx.font = 'bold 9px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; const yt = topo - 20; ctx.strokeText('Quadro de Caçadas', P.x, yt); ctx.fillStyle = '#ffe9b0'; ctx.fillText('Quadro de Caçadas', P.x, yt);
+    const yt = topo + 12; ctx.font = 'bold 9px "Trebuchet MS"'; ctx.strokeStyle = 'rgba(0,0,0,.85)';
+    ctx.strokeText('Quadro de Caçadas', P.x, yt); ctx.fillStyle = '#ffe9b0'; ctx.fillText('Quadro de Caçadas', P.x, yt);
   }
   ctx.restore();
 }
+function desenhaCacaMundo() {}
+// o nome e o "!" saem DEPOIS das frentes do mapa (vila_motor.js chama cacaRotuloAr): antes o quadro e a arvore cobriam o nome
+function cacaRotuloAr() {const P = CACA_PONTO[REGIAO]; if (P && cacaLiberada() && CACA_IMG && CACA_IMG.complete) cacaRotulo(P);}

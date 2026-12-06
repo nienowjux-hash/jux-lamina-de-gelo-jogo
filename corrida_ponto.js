@@ -17,6 +17,9 @@ const descidaIv = setInterval(() => {
   if (!V.pontos.some(p => p.id === 'descida')) V.pontos.push({id: 'descida', x: P.x, y: P.y, r: P.r});
   V.chegadas = V.chegadas || {}; V.chegadas.descida = [P.x - 20, P.y + 18];
 }, 200);
+// (2026-12-06, 'nessa parte da invasao tem que tirar isto') na VILA EM ATAQUE o portal da corrida some (desenho e conversa)
+const descidaFora = () => (typeof ataque2 === 'function' && ataque2()) || (typeof emAtaque === 'function' && emAtaque());
+setInterval(() => {if (typeof V !== 'object' || !V.pontos) return; const p = V.pontos.find(q => q.id === 'descida'), P = DESCIDA_PONTO[REGIAO]; if (p && P) p.r = descidaFora() ? 0 : P.r;}, 250);
 // (2026-12-06) ao chegar no portal PERGUNTA antes de ir (antes ia direto para a corrida)
 function abreDescida() {
   passa('descida_ola', () => {
@@ -29,7 +32,7 @@ function abreDescida() {
 // a largada desenhada no mapa (ref/corrida/largada_pico.png -> assets/corrida/largada_pico.png): o portal de madeira com o patim pendurado
 const DESCIDA_IMG = Object.assign(new Image(), {src: 'assets/corrida/largada_pico.png?v=1'});
 function desenhaLargadaMundo() {
-  const P = DESCIDA_PONTO[REGIAO]; if (!P || !DESCIDA_IMG.complete || !DESCIDA_IMG.naturalWidth) return;
+  const P = DESCIDA_PONTO[REGIAO]; if (!P || descidaFora() || !DESCIDA_IMG.complete || !DESCIDA_IMG.naturalWidth) return;
   const w = 80, h = w * DESCIDA_IMG.naturalHeight / DESCIDA_IMG.naturalWidth;
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(DESCIDA_IMG, P.x - w / 2, P.y + 14 - h, w, h); ctx.restore();
   // RECORDES DA DESCIDA: quando o Jux chega perto do portal, um quadrinho com os 3 melhores tempos da vila (JOGO.corrida.melhores)

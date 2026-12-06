@@ -11,6 +11,8 @@
   let chq = null;   // escala e ancora da folha do golpe (medidas na hora, no desenho da luta)
   const IMG = {}; for (const k in FB) {IMG[k] = new Image(); IMG[k].src = FB[k].atlas;
     if (FB[k].meio) {IMG[k + '_meio'] = new Image(); IMG[k + '_meio'].src = FB[k].meio.atlas;}}
+  // (2026-12-06) folhas ja decodificadas (ImageBitmap) para a finalizacao nao engasgar; as que entram depois ganham o mesmo no primeiro desenho
+  setTimeout(() => {for (const k in IMG) if (IMG[k] && IMG[k].decode && !IMG[k]._bmp) IMG[k].decode().then(() => createImageBitmap(IMG[k])).then(b => {IMG[k]._bmp = b;}).catch(() => {});}, 0);
   // 2026-12-01 ('tem que fazer uma animacao do Bino batendo nas pernas dele, derrubando ele'): folha com os DOIS juntos
   // (ref/finalizacao_ignarok/choque.png -> tools/cut_final_ignarok_choque.py): cada quadro inteiro (golem + Bino), ancorado no calcanhar
   // de tras do golem; e o golem sozinho do 1o e do ultimo quadro (para entrar e sair da folha)
@@ -58,7 +60,7 @@
   function quadro(c, folha, f, x, y, s, alpha, sy) {const D = FB[folha], r = D.q[f], im = IMG[folha]; if (!r || !im.complete) return;
     c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.translate(x, y); c.scale(ESPELHA[folha] ? -s : s, s * (sy || 1));
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-    c.drawImage(im, r[0], r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); c.restore();}
+    c.drawImage(im._bmp || im, r[0], r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); c.restore();}
   function pose(c, F, folha, x, y, alpha, sy) {const agora = performance.now(), chave = folha + ':' + F.f;
     if (F._fa !== chave) {F._ant = F.rapido ? null : F._fa; F._tt = agora; F._fa = chave;}
     const k = F._ant ? Math.min(1, (agora - F._tt) / (F.fusao || FUSAO[folha] || 120)) : 1;
@@ -67,7 +69,7 @@
       if (fo === folha && +ff === F.f - 1 && M && im && im.complete && M.q[+ff] && M.q[+ff].length) {
         passo((tp, i, a) => {if (tp === 'q') quadro(c, folha, i, x, y, sc[folha], al0 * a, sy);
           else {const r = M.q[+ff][i]; c.save(); c.globalAlpha = al0 * a; c.translate(x, y); c.scale(ESPELHA[folha] ? -sc[folha] : sc[folha], sc[folha] * (sy || 1));
-            c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(im, r[0], r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); c.restore();}},
+            c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(im._bmp || im, r[0], r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); c.restore();}},
           +ff, F.f, k, M.n);
         return;}
       quadro(c, fo, +ff, x, y, sc[fo], al0 * (1 - k) * .85, sy);}
@@ -91,7 +93,7 @@
       const luta = (q, al) => {if (!DI) return; c.save(); c.globalAlpha = al; DI[0](c, x + tremido, y, DI[1], {t: agora / 1000, glow: 0, flash: 0, lg: 0, q}); c.restore();};
       const golpe = (nome, f, al) => {const D = CQ[nome], r = D.q[f], im = IMG['chq_' + nome]; if (!r || !im.complete || !chq) return;
         c.save(); c.globalAlpha = al; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.translate(e.x + chq.heel + tremido, y); c.scale(chq.s, chq.s);
-        c.drawImage(im, r[0], r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); c.restore();};
+        c.drawImage(im._bmp || im, r[0], r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); c.restore();};
       if (F.chq != null) {const ant = F._chqAnt; if (ant != null && ant !== F.chq) {F._chqT = agora; F._chqDe = ant;} F._chqAnt = F.chq;
         // sem quadros do meio para esta troca (a pose muda inteira): mistura CURTA, para nao aparecer dois Binos ao mesmo tempo
         const Mq = CQ.cheio.meio && F._chqDe != null && CQ.cheio.meio.q[F._chqDe], semMeio = !(Mq && Mq.length && F._chqDe === F.chq - 1);
@@ -102,7 +104,7 @@
         if (kk < 1 && F._chqDe === F.chq - 1 && M && im && im.complete && M.q[F._chqDe] && M.q[F._chqDe].length) {const de = F._chqDe;
           passo((tp, i, al) => {if (tp === 'q') golpe('cheio', i, a * al);
             else {const r = M.q[de][i]; c.save(); c.globalAlpha = a * al; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-              c.translate(e.x + chq.heel + tremido, y); c.scale(chq.s, chq.s); c.drawImage(im, r[0], r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); c.restore();}},
+              c.translate(e.x + chq.heel + tremido, y); c.scale(chq.s, chq.s); c.drawImage(im._bmp || im, r[0], r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); c.restore();}},
             de, F.chq, kk, M.n);
           return;}
         if (kk < 1) golpe('cheio', F._chqDe, a * (1 - kk) * .85);

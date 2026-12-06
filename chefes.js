@@ -136,7 +136,7 @@ function desenhaOlhosToca(c) {
   const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, 26); g.addColorStop(0, `rgba(140,200,255,${.25 * a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(ox - 26, oy - 26, 52, 52);
   if (!pisca) {ctx.fillStyle = `rgba(235,240,250,${a})`; ctx.fillRect(ox - 7, oy - 1, 4, 2); ctx.fillStyle = `rgba(150,220,255,${a})`; ctx.fillRect(ox + 3, oy - 1, 4, 2);}
   ctx.restore();
-  if (Math.hypot(hero.x - c.x, hero.y - c.y) < 90) {ctx.save(); ctx.font = 'bold 11px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,20,.9)'; ctx.strokeText(c.nome, c.x, c.y - 66); ctx.fillStyle = '#cfe6ff'; ctx.fillText(c.nome, c.x, c.y - 66); ctx.restore();}
+  if (Math.hypot(hero.x - c.x, hero.y - c.y) < 90) {ctx.save(); ctx.font = 'bold 11px "Trebuchet MS"'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,20,.9)'; const yn = oy - 40; ctx.strokeText(c.nome, ox, yn); ctx.fillStyle = '#cfe6ff'; ctx.fillText(c.nome, ox, yn); ctx.restore();}   // (2026-12-06) o nome em cima da toca: antes ficava bem na frente dos olhos
 }
 // premio entregue quando se volta ao mapa depois da vitoria
 function colheChefe() {

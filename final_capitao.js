@@ -13,6 +13,9 @@
 (function () {
   const FB = window.JUX_FIN_CAP; if (!FB) return;
   const IMG = {}; for (const k in FB) {IMG[k] = new Image(); IMG[k].src = FB[k].atlas;}
+  // (2026-12-06, 'as animacoes da finalizacao estao travadinhas') as folhas viram ImageBitmap ja decodificado assim que carregam: antes
+  // cada folha era aberta na hora do primeiro desenho e a cena engasgava (0,07-0,13 s) quando um quadro novo entrava
+  for (const k in IMG) IMG[k].decode().then(() => createImageBitmap(IMG[k])).then(b => {IMG[k]._bmp = b;}).catch(() => {});
   let flashA = 0, sc = null, sentado = null;
   const espera = ms => (typeof wait === 'function' ? wait(ms) : new Promise(r => setTimeout(r, ms)));
   const S = (n, v) => {try {if (typeof som === 'function') som(n, v == null ? .8 : v);} catch (e) {}};
@@ -43,7 +46,7 @@
   function quadro(c, folha, f, x, y, s, alpha, sy, filtro) {const D = FB[folha], r = D.q[f], im = IMG[folha]; if (!r || !im.complete) return;
     c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.translate(x, y); c.scale(ESPELHA[folha] ? -s : s, s * (sy || 1)); if (filtro) c.filter = filtro;
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-    c.drawImage(im, r[0], r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); c.restore();}
+    c.drawImage(im._bmp || im, r[0], r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); c.restore();}
   // troca de quadro suave: o antigo some por tras em FUSAO ms e o novo fica inteiro por cima
   function pose(c, F, folha, x, y, alpha, sy, filtro) {const agora = performance.now(), chave = folha + ':' + F.f;
     if (F._fa !== chave) {F._ant = F.rapido ? null : F._fa; F._tt = agora; F._fa = chave;}   // rapido: ciclo de corrida, sem fusao
