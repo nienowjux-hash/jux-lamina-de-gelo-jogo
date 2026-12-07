@@ -276,9 +276,18 @@ const AUDIOS_VIVOS=new Set();
   Object.defineProperty(HTMLMediaElement.prototype,'volume',{configurable:true,
     get(){return this._volPedido!==undefined?this._volPedido:d.get.call(this);},
     set(v){this._volPedido=v;AUDIOS_VIVOS.add(this);d.set.call(this,Math.max(0,Math.min(1,v*(VOL[tipoAudio(this)]??1)*ganhoArq(this))));}});
-  setInterval(()=>{for(const a of AUDIOS_VIVOS)if(a.paused||a.ended)AUDIOS_VIVOS.delete(a);},8000);})();
+  setInterval(()=>{for(const a of AUDIOS_VIVOS)if(a.ended||(a.paused&&!a.loop&&tipoAudio(a)!=='mus'))AUDIOS_VIVOS.delete(a);},8000);})();   // musica pausada (Menu aberto) fica: o volume muda nela tambem
+// (2026-12-07, 'o aumento e diminuicao de som nao estao funcionando'): a musica do mapa agora nasce na MOLDURA (moldura_som.js),
+// outra janela, cujo <audio> nao passa pelo ajuste acima -> o volume da musica ficava sempre cheio. volDaqui(a) poe o mesmo
+// ajuste direto nesse audio (refeito por cada pagina que pega a musica, para usar o VOL desta pagina).
+function volDaqui(a){try{const W=a.ownerDocument&&a.ownerDocument.defaultView;if(!W||W===window)return a;
+  const d=Object.getOwnPropertyDescriptor(W.HTMLMediaElement.prototype,'volume');if(!d||!d.set)return a;
+  const v0=a._volPedido!==undefined?a._volPedido:d.get.call(a);
+  Object.defineProperty(a,'volume',{configurable:true,get(){return this._volPedido!==undefined?this._volPedido:d.get.call(this);},
+    set(v){this._volPedido=v;AUDIOS_VIVOS.add(this);d.set.call(this,Math.max(0,Math.min(1,v*(VOL[tipoAudio(this)]??1)*ganhoArq(this))));}});
+  a.volume=v0;}catch(e){}return a;}
 function mudaVol(tipo,v){VOL[tipo]=Math.max(0,Math.min(1,Math.round(v*10)/10));try{localStorage.setItem('jux_vol',JSON.stringify(VOL));}catch(e){}
-  for(const a of AUDIOS_VIVOS)if(!a.paused)a.volume=a._volPedido;   // reaplica no que esta tocando agora
+  for(const a of AUDIOS_VIVOS)if(a._volPedido!==undefined)a.volume=a._volPedido;   // reaplica (tocando ou pausado: a musica fica pausada com o Menu aberto)
   for(const ac of (window.__acs||[]))if(ac._saida)ac._saida.gain.value=VOL.sfx;}
 function acSaida(ac){if(!ac._saida){ac._saida=ac.createGain();ac._saida.gain.value=VOL.sfx;ac._saida.connect(ac.destination);(window.__acs=window.__acs||[]).push(ac);}return ac._saida;}
 // ERROS NA TELA (pedido 2026-11-19: 'da uma crachada'): qualquer erro aparece num cantinho por 20 s, para o usuario mandar print

@@ -295,7 +295,7 @@ if(REGIAO==='pico1'||REGIAO==='pico2'){MUSICAS.length=0;musI=0;}
 const SOM_M=(()=>{try{return window.top!==window&&window.top.JUX_SOM?window.top.JUX_SOM:null;}catch(e){return null;}})();
 window.__pagId=window.__pagId||Math.random().toString(36).slice(2);
 const meuMus=()=>!SOM_M||!MUS||MUS.__dono===window.__pagId;   // a musica ainda e desta pagina (outra pagina pode ter pegado na moldura)
-const musArq=n=>{if(!SOM_M)return arq(n);const [b,v]=n.split('?');const a=SOM_M.pega('mus',new URL(b+ogg+(v?'?'+v:''),location.href).href,window.__pagId);return a;};
+const musArq=n=>{if(!SOM_M)return arq(n);const [b,v]=n.split('?');const a=SOM_M.pega('mus',new URL(b+ogg+(v?'?'+v:''),location.href).href,window.__pagId);return typeof volDaqui==='function'?volDaqui(a):a;};
 let MUS=null;function pegaMus(){if(MUS&&meuMus())MUS.pause();MUS=musI<MUSICAS.length?musArq('assets/vila/'+MUSICAS[musI][1]):null;if(!MUS&&SOM_M)SOM_M.cala('mus');if(MUS){MUS.loop=true;MUS.volume=.42;if(MUS.__seguiu)return;
   // 2026-11-29 ('deixar a mesma musica em todo o local'): mudando de trecho com a mesma musica, ela continua de onde estava
   try{const q=JSON.parse(sessionStorage.getItem('jux_mus_pos')||'null');if(q&&q.n===MUSICAS[musI][1]&&Date.now()-q.t<8000){const ir=()=>{try{MUS.currentTime=q.p+(Date.now()-q.t)/1000;}catch(e){}};if(MUS.readyState>0)ir();else MUS.addEventListener('loadedmetadata',ir,{once:true});}}catch(e){}}}pegaMus();
@@ -2163,26 +2163,35 @@ function desenhaPassaro(p,B){const P=PAS,s=P.s;let q;
 const VEND=(V.vendedores||[]).map(d=>{const i=new Image();const v={...d,i,est:'parada',t:0,dur:rnd(2,5),acenou:-99,sil:null};
   i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#0b0f1c';g.fillRect(0,0,c.width,c.height);v.sil=c;};
   i.src=d.atlas;return v;});
+// (2026-12-07, "na praca ficou extremamente lento" num notebook Ryzen 3450U): ctx.filter='blur()' a cada quadro derrubava a
+// praca para 5 quadros/s quando o PC desenha sem placa de video. Agora a silhueta desfocada e feita UMA vez (por tamanho de
+// desfoque, em pixels da folha) e guardada; no quadro so se desenha a copia pronta. escTela = escala atual da tela (zoom*HD).
+const _BORRA=new WeakMap();
+function filtrada(c,f){const w=c&&(c.naturalWidth||c.width),h=c&&(c.naturalHeight||c.height);if(!w||!h)return c;let m=_BORRA.get(c);if(!m){m={};_BORRA.set(c,m);}
+  if(!m[f]){const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.filter=f;g.drawImage(c,0,0);m[f]=o;}return m[f];}
+function borrada(c,px){return filtrada(c,'blur('+Math.max(.25,Math.round(px*4)/4)+'px)');}
+function escTela(){const m=ctx.getTransform();return Math.hypot(m.a,m.b)||1;}
 function sombraVendedor(v,q){if(!v||!v.sil||foraTela(v.x,v.y,90))return;   // (2026-12-05) fora da tela: nada de desfoque a toa
-  if(v.deitado){ctx.save();ctx.filter='blur(1.4px)';ctx.globalAlpha=.45;ctx.translate(v.x,v.y-2);ctx.transform(1,0,0,.18,0,0);   // deitado: so a sombrinha colada embaixo do corpo
-    if(v.esq)ctx.scale(-1,1);ctx.drawImage(v.sil,q*v.w,0,v.w,v.h,-v.ax*v.s,-v.ay*v.s,v.w*v.s,v.h*v.s);ctx.restore();return;}
+  const sb=borrada(v.sil,1.5/(escTela()*v.s));
+  if(v.deitado){ctx.save();ctx.globalAlpha=.45;ctx.translate(v.x,v.y-2);ctx.transform(1,0,0,.18,0,0);   // deitado: so a sombrinha colada embaixo do corpo
+    if(v.esq)ctx.scale(-1,1);ctx.drawImage(sb,q*v.w,0,v.w,v.h,-v.ax*v.s,-v.ay*v.s,v.w*v.s,v.h*v.s);ctx.restore();return;}
   const F=FOGOS_V&&FOGOS_V[0]?FOGOS_V[0].lugares[0]:null,src=[q*v.w,0,v.w,v.h,-v.ax*v.s,-v.ay*v.s,v.w*v.s,v.h*v.s];
   const dx=F?v.x-F[0]:-1,dy=F?v.y-F[1]:0,dd=Math.hypot(dx,dy)||1;
   if(v===CAO||v.cao){   // CACHORRO (2026-11-26: "a sombra dele ta bugando"): ele anda pela praca toda e a sombra trocava de jeito de
     // repente ao passar perto/longe do fogo. Agora e UMA sombra so: a sombrinha embaixo do corpo sempre e a sombra jogada
     // pelo fogo que vai sumindo devagar conforme ele se afasta (sem pulo)
     const f=F?clamp(1-dd/230,0,1):0,ux=dx/dd,uy=dy/dd,tr=1+.10*Math.sin(t*9.3)+.06*Math.sin(t*15.1),L=.55*tr;
-    ctx.save();ctx.filter='blur(1.4px)';ctx.translate(v.x,v.y);
-    ctx.globalAlpha=.6;ctx.save();ctx.transform(1,0,0,.14,0,0);if(v.esq)ctx.scale(-1,1);ctx.drawImage(v.sil,...src);ctx.restore();
-    if(f>.02){ctx.globalAlpha=.5*f;ctx.transform(1-.3*Math.abs(ux),0,-L*ux,.2-L*uy*.6,0,0);if(v.esq)ctx.scale(-1,1);ctx.drawImage(v.sil,...src);}
+    ctx.save();ctx.translate(v.x,v.y);
+    ctx.globalAlpha=.6;ctx.save();ctx.transform(1,0,0,.14,0,0);if(v.esq)ctx.scale(-1,1);ctx.drawImage(sb,...src);ctx.restore();
+    if(f>.02){ctx.globalAlpha=.5*f;ctx.transform(1-.3*Math.abs(ux),0,-L*ux,.2-L*uy*.6,0,0);if(v.esq)ctx.scale(-1,1);ctx.drawImage(sb,...src);}
     ctx.restore();return;}
   if(F&&dd<170){   // PERTO DA FOGUEIRA (2026-11-26: "a sombra de quem ta na fogueira ta estranha"): a luz e o fogo, baixo e perto,
     // entao a sombra sai dos pes para o lado CONTRARIO do fogo, curta, macia e tremendo junto com as chamas; mais uma
     // sombrinha escura bem embaixo do corpo (onde a luz nao chega), que prende a pessoa no banco
     const ux=dx/dd,uy=dy/dd,tr=1+.10*Math.sin(t*9.3+v.x)+.06*Math.sin(t*15.1),L=.6*tr;
-    ctx.save();ctx.filter='blur(1.6px)';ctx.translate(v.x,v.y);
-    ctx.globalAlpha=.65;ctx.save();ctx.transform(1,0,0,.16,0,0);if(v.esq)ctx.scale(-1,1);ctx.drawImage(v.sil,...src);ctx.restore();   // embaixo do corpo
-    ctx.globalAlpha=.55*(1.1-.1*tr);ctx.transform(1-.3*Math.abs(ux),0,-L*ux,.2-L*uy*.6,0,0);if(v.esq)ctx.scale(-1,1);ctx.drawImage(v.sil,...src);   // jogada pelo fogo
+    ctx.save();ctx.translate(v.x,v.y);
+    ctx.globalAlpha=.65;ctx.save();ctx.transform(1,0,0,.16,0,0);if(v.esq)ctx.scale(-1,1);ctx.drawImage(sb,...src);ctx.restore();   // embaixo do corpo
+    ctx.globalAlpha=.55*(1.1-.1*tr);ctx.transform(1-.3*Math.abs(ux),0,-L*ux,.2-L*uy*.6,0,0);if(v.esq)ctx.scale(-1,1);ctx.drawImage(sb,...src);   // jogada pelo fogo
     ctx.restore();return;}
   // longe da fogueira (vendedores): deitada no chao, para o lado contrario do fogo
   ctx.save();ctx.globalAlpha=.75;ctx.translate(v.x,v.y);ctx.transform(1,0,dx<0?.4:-.4,-.28,0,0);if(v.esq)ctx.scale(-1,1);ctx.drawImage(v.sil,...src);ctx.restore();}
@@ -2735,8 +2744,8 @@ function desenhaRaposa(){const R=RAP;if(!R||!R.i.complete)return;const S=rapEsta
   else if(R.est==='feliz'){lin=4;q=5;}
   else {lin=3;q=Math.floor(tt*(R.est==='foge'?16:12))%6;}
   const vira=lin===0?false:lin===3?!R.esq:R.esq,fw=R.fw,fh=R.fh,s=1/1.8;
-  if(lin!==0&&R.sil&&!foraTela(R.x,R.y,90)){ctx.save();ctx.filter='blur(1.2px)';ctx.globalAlpha=.42;ctx.translate(R.x,R.y);ctx.transform(1,0,0,.2,0,0);if(vira)ctx.scale(-1,1);
-    ctx.drawImage(R.sil,q*fw,lin*fh,fw,fh,-R.ax*s,-R.ay*s,fw*s,fh*s);ctx.restore();}
+  if(lin!==0&&R.sil&&!foraTela(R.x,R.y,90)){const sb=borrada(R.sil,1.2/(escTela()*s));ctx.save();ctx.globalAlpha=.42;ctx.translate(R.x,R.y);ctx.transform(1,0,0,.2,0,0);if(vira)ctx.scale(-1,1);
+    ctx.drawImage(sb,q*fw,lin*fh,fw,fh,-R.ax*s,-R.ay*s,fw*s,fh*s);ctx.restore();}
   ctx.save();ctx.translate(R.x,R.y);if(vira)ctx.scale(-1,1);ctx.drawImage(R.i,q*fw,lin*fh,fw,fh,-R.ax*s,-R.ay*s,fw*s,fh*s);ctx.restore();}
 // ---------- BINO MORADOR DA PRACA (2026-11-28, "o Bino pode ficar na vila, mas nao quero que ele fique me seguindo"):
 // anda devagar em volta da fogueira (pontos do passeio do cachorro perto do fogo), para um tempo com a folha parado e,
@@ -2759,8 +2768,8 @@ function desenhaBinoMorador(){const B=BINM;if(!B||SEG.ativo)return;const anda=B.
   if(anda){D=BAND;img=BANDI;sil=B.silA;const L=BAND.quadros[B.olha==='esquerda'?'direita':B.olha];q=L[Math.floor(B.dist/BINO_PASSO)%L.length];esp=B.olha==='esquerda';}
   else{D=PAR2.bino;img=D.i;sil=B.silP;const ps=D.quadros[B.olha]||D.quadros.baixo;q=ps[Math.floor(t*2.4)%ps.length];}
   if(!img.complete)return;
-  if(sil&&!foraTela(B.x,B.y,90)){const s=D.escala;ctx.save();ctx.filter='blur(1.4px)';ctx.globalAlpha=.42;ctx.translate(B.x,B.y);ctx.transform(1,0,0,.22,0,0);ctx.scale(esp?-s:s,s);
-    ctx.drawImage(sil,q*D.w,0,D.w,D.h,-D.ancora[0],-D.ancora[1],D.w,D.h);ctx.restore();}
+  if(sil&&!foraTela(B.x,B.y,90)){const s=D.escala,sb=borrada(sil,1.4/(escTela()*s));ctx.save();ctx.globalAlpha=.42;ctx.translate(B.x,B.y);ctx.transform(1,0,0,.22,0,0);ctx.scale(esp?-s:s,s);
+    ctx.drawImage(sb,q*D.w,0,D.w,D.h,-D.ancora[0],-D.ancora[1],D.w,D.h);ctx.restore();}
   desenhaNpc(D,img,B.x,B.y,q,esp,14,54);}
 // ---------- CONVERSAR NOS BAIRROS (P7 parte 2, 2026-11-28): cada morador com historia ganha um ponto de conversa que ANDA com
 // ele (V.pontos). ENTER perto: abreFala(id) usa as mesmas falas, lojas e missoes da vila antiga. Durante a conversa (e a loja)
@@ -3566,7 +3575,7 @@ function desenhaEspiritoFenrir(){if(!espF)return;const E=espF,agora=performance.
       cx=E.t<t1?E.x:E.x+(hx-E.x)*(E.t-t1)/(t2-t1),cy=(E.t<t1?E.y-6*Math.sin(E.t*3):E.y+(hy-E.y)*(E.t-t1)/(t2-t1)),S=70*k;
     ctx.save();ctx.globalCompositeOperation='lighter';
     const g=ctx.createRadialGradient(cx,cy,2,cx,cy,S*1.1);g.addColorStop(0,`rgba(160,230,255,${.55*a})`);g.addColorStop(1,'rgba(40,120,255,0)');ctx.fillStyle=g;ctx.fillRect(cx-S*1.2,cy-S*1.2,S*2.4,S*2.4);
-    if(img){ctx.globalAlpha=.85*a;ctx.filter='brightness(1.6) saturate(1.4)';ctx.drawImage(img,cx-S/2,cy-S/2,S,S);ctx.filter='none';}
+    if(img){ctx.globalAlpha=.85*a;ctx.drawImage(filtrada(img,'brightness(1.6) saturate(1.4)'),cx-S/2,cy-S/2,S,S);}
     ctx.restore();
     // particulas que saem da cabeca e entram no Jux em espiral
     if(E.t>t1*.6&&Math.random()<.9)for(let i=0;i<3;i++)E.p.push({x:cx+rnd(-S/3,S/3),y:cy+rnd(-S/3,S/3),v:0,a0:rnd(0,6.28),r0:rnd(30,60)});}
@@ -4054,8 +4063,8 @@ function desenhaHeroi(c,alpha,semRastro){if(hero.carinho||hero.colhe)return;   /
   const incl=codigo?lado*.13:desl?lado*Math.min(.3,hero.desliza/520)+Math.sin(t*3)*.015:0,estica=codigo&&!lado?1+Math.abs(Math.sin(fase))*.05:1;
   // rastro: copias apagadas nas posicoes anteriores
   if(corre&&!semRastro)for(let r=0;r<hero.rastro.length;r++){const p=hero.rastro[r];
-    c.save();c.globalAlpha=alpha*.16*(r+1)/hero.rastro.length;c.filter='brightness(1.6) hue-rotate(160deg) saturate(2)';
-    c.translate(p.x,p.y);c.rotate(incl);c.scale(s,s);c.drawImage(S.i,qX(S,p.q),qY(S,p.q),S.w,S.h,-S.ancora[0],-S.ancora[1],S.w,S.h);c.restore();}
+    c.save();c.globalAlpha=alpha*.16*(r+1)/hero.rastro.length;
+    c.translate(p.x,p.y);c.rotate(incl);c.scale(s,s);c.drawImage(filtrada(S.i,'brightness(1.6) hue-rotate(160deg) saturate(2)'),qX(S,p.q),qY(S,p.q),S.w,S.h,-S.ancora[0],-S.ancora[1],S.w,S.h);c.restore();}
   const esp=hero.senta&&hero._espelho;
   // sentar/levantar suave: desliza do lugar onde estava ate o assento (antes ele 'teleportava' para o banco)
   let sdx=0,sdy=0;if(false){const S0=hero.senta,p=S0.fase==='desce'?Math.min(1,S0.t/.5):1-Math.min(1,S0.t/.4),e=p*p*(3-2*p);sdx=(S0.x0-hero.x)*(1-e);sdy=(S0.y0-hero.y)*(1-e);}
