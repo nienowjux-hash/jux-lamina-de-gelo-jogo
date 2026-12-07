@@ -2506,7 +2506,7 @@ const AUTO_NOME={equilibrado:'Equilibrado',ofensivo:'Ofensivo',seguro:'Seguro'};
 const AUTO_CFG={ofensivo:{cura:.25,reservaMP:0,neutro:.3,buff:'furia'},equilibrado:{cura:.38,reservaMP:.2,neutro:.6,buff:'regen'},seguro:{cura:.55,reservaMP:.35,neutro:2,buff:'muralha'}};
 const POT_MAGIA={blade:80,storm:95,danca:120,lanca:140,nevasca:110,estalactites:150,kelvin:260};   // força aproximada das magias do Jux (para comparar)
 const AREA={nevasca:1,estalactites:1};
-try{G.auto=localStorage.getItem('jux_auto')||null;if(!AUTO_ESTILOS.includes(G.auto))G.auto=null;G.vel=(!!window.LAB_FIXO||location.hash==='#teste'||new URLSearchParams(location.search).has('teste'))?1:(localStorage.getItem('jux_vel')==='2'?2:1);}catch(e){}   // o laboratorio sempre abre em 1x (o 2x do jogo nao vaza para la)
+try{G.auto=null;G.vel=(!!window.LAB_FIXO||location.hash==='#teste'||new URLSearchParams(location.search).has('teste'))?1:(localStorage.getItem('jux_vel')==='2'?2:1);}catch(e){}   // o laboratorio sempre abre em 1x (o 2x do jogo nao vaza para la). (2026-12-07, pedido) toda luta comeca com o AUTO DESLIGADO: quem liga e o jogador (Q / botao)
 function trocaAuto(){const i=AUTO_ESTILOS.indexOf(G.auto);G.auto=AUTO_ESTILOS[(i+1)%AUTO_ESTILOS.length];try{localStorage.setItem('jux_auto',G.auto||'');}catch(e){}
   som('ui_ok',.5);banner(G.auto?'AUTO: '+AUTO_NOME[G.auto]:'AUTO desligado');}
 function trocaVel(){G.vel=G.vel===2?1:2;try{localStorage.setItem('jux_vel',G.vel===2?'2':'1');}catch(e){}som('ui_ok',.5);banner('Velocidade '+G.vel+'×');}
