@@ -147,7 +147,7 @@ function desenhaBestiario(cx, cy, w, h, y) {
   l.forEach((b, i) => {
     if (i < top || i >= top + N) return;
     const yy = cy + 10 + (i - top) * 40, k = benta(b.id), on = i === UI.sel;
-    linhaSel(cx, yy, 280, 36, on); texto(k ? b.nome : '? ? ?', cx + 22, yy + 24, 15, k ? '#fff' : '#5a6688');
+    linhaSel(cx, yy, 280, 36, on); textoCabe(k ? b.nome : '? ? ?', cx + 22, yy + 24, 15, k ? '#fff' : '#5a6688', k ? 212 : 250);   // (2026-12-07) nome comprido (Irmão Vesper, o Acólito Renegado) encolhe um pouco para não ficar embaixo do ×N
     if (k) texto('×' + k, cx + 270, yy + 24, 13, '#ffe27a', 'right');
     ZONAS.push([cx, yy, cx + 280, yy + 36, () => {UI.sel = i;}]);
   });

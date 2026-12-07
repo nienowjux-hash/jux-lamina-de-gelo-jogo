@@ -45,8 +45,8 @@ if(location.hash==='#skoll_forte')try{window.__semSalvar=true;window.__fenForte=
 if(location.hash==='#fenrir')try{localStorage.setItem('jux_encontro',JSON.stringify({regiao:'pico2',tipos:['fenrir_prova'],nv:12,volta:'pico2.html',prova:'fenrir',fundo:'pico'}));}catch(e){}   // teste (2026-11-30): a luta do Fenrir e a finalizacao
 if(location.hash==='#acolito')try{localStorage.setItem('jux_encontro',JSON.stringify({regiao:'trilha3',tipos:['acolito'],nv:8,volta:'trilha3.html',prova:'acolito'}));}catch(e){}</script>
 <script src="carrega.js?v=f3c"></script>
-<script src="itens_icones.js?v=ic11"></script>
-<script src="jogo.js?v=mr1"></script>
+<script src="itens_icones.js?v=ic12"></script>
+<script src="jogo.js?v=pf1"></script>
 <script src="formacao.js?v=cr1"></script>
 <script src="tutorial.js?v=cr1"></script>
 <script src="combate.js?v=mr1"></script>
@@ -73,7 +73,7 @@ if(location.hash==='#acolito')try{localStorage.setItem('jux_encontro',JSON.strin
 <script src="sprites_felipe.js?v=sf3"></script>
 <script src="sprites_batalha.js?v=dp3"></script>
 <script src="ecos_sprites.js?v=fr8"></script>
-<script src="inimigos_sprites.js?v=mr1"></script>
+<script src="inimigos_sprites.js?v=mr2"></script>
 <script src="final_bolotao_sprites.js?v=f6cb"></script>
 <script src="final_bolotao.js?v=bm1"></script>
 <script src="final_grukk_sprites.js?v=4"></script>
@@ -122,11 +122,11 @@ if(location.hash==='#acolito')try{localStorage.setItem('jux_encontro',JSON.strin
 <script src="acolito_intro.js?v=2"></script>
 <script src="acolito_fx.js?v=4"></script>
 <script src="ambiente_luta.js?v=7"></script>
-<script src="fx_inimigos_sprites.js?v=mr1"></script>
+<script src="fx_inimigos_sprites.js?v=mr2"></script>
 <script src="fx_bino_sprites.js?v=vb1"></script>
 <script src="fx_felipe_sprites.js?v=ff2"></script>
 <script src="ecos_tartarok.js?v=g1"></script>
-<script src="efeitos_inimigos.js?v=mr1"></script>
+<script src="efeitos_inimigos.js?v=mem1"></script>
 <script src="sprites_cine_bino.js?v=1795117438"></script>
 <script src="sprites_cine_felipe.js?v=1795470600"></script>
 <script src="sprites_cine_jux.js?v=1795541158"></script>
@@ -503,7 +503,7 @@ function drawGoblin(c,x,y,s,o){const t=o.t,b=Math.round(Math.abs(Math.sin(t*4))*
 // escala de cada tipo (o desenho do Ignarok usa 7)
 // Inimigos desenhados (ref/inimigos/*.png -> inimigos_sprites.js, tools/cut_inimigos.py). 8 quadros: 0-3 parado (ciclo), 4 prepara o golpe,
 // 5 o golpe, 6 levando dano, 7 caido/desfazendo. Olham para a direita (o heroi fica na direita), entao nao espelha.
-const INIM=window.JUX_INIM||{},INIM_IMG={};for(const k in INIM){const im=new Image();im.src=INIM[k].atlas;INIM_IMG[k]=im;}
+const INIM=window.JUX_INIM||{},INIM_IMG={};for(const k in INIM)Object.defineProperty(INIM_IMG,k,{configurable:true,enumerable:true,get(){const im=new Image();im.src=INIM[k].atlas;Object.defineProperty(INIM_IMG,k,{value:im,enumerable:true,configurable:true});return im;}});   // (2026-12-07, memoria) a folha de cada inimigo so abre quando ele aparece
 function drawInimSprite(nome,fps,flut){const fn=(c,x,y,sc,o)=>{const I=INIM[nome],im=INIM_IMG[nome];if(!I||!im||!im.complete)return;
   let q=Math.floor((o.t||0)*(fps||5))%4;   // parado
   if(o.morre)q=7;else if(o.hurt)q=6;else if(o.q!=null&&o.q<I.n)q=o.q;else if(o.glow>.9||(o.lg||0)>70)q=5;else if(o.glow>.15||(o.lg||0)>12)q=4;   // o.q: quadro escolhido (Mae-Salamandra rugindo = 8)
@@ -529,8 +529,11 @@ function vigiaHD(now){if(HD===1||!document.hasFocus()||document.hidden){VHD.ult=
   VHD.n++;if(dt>26)VHD.lentos++;if(!VHD.t0)VHD.t0=now;
   if(now-VHD.t0>3000){if(VHD.n>30&&VHD.lentos/VHD.n>.5)poeHD(1);VHD.t0=now;VHD.n=0;VHD.lentos=0;}}
 // abre (decodifica) todas as imagens grandes logo no comeco: sem isso cada golpe novo dava uma travadinha na primeira vez
+// (2026-12-07, memoria: ~1,25 GB por luta) so os inimigos DESTA luta (e os que entram depois: invocados) tem a folha aberta antes
+function tiposDaLuta(){const t=new Set();try{for(const e of (typeof ENEMIES!=='undefined'?ENEMIES:[]))t.add(e.tipo);const s=G&&G.encontro;if(s&&s.tipos)for(const x of s.tipos)t.add(x);}catch(_){}return [...t];}
+function inimDaLuta(){const n=new Set();for(const t of tiposDaLuta()){const d=typeof DESENHO_INIM!=='undefined'&&DESENHO_INIM[t];if(d&&d[0]&&d[0].nome)n.add(d[0].nome);if(INIM[t])n.add(t);}return [...n].filter(k=>INIM[k]);}
 function preAbreImagens(){const L=[ATLAS_B,typeof ATLAS_BINO!=='undefined'?ATLAS_BINO:null,typeof ATLAS_FELIPE!=='undefined'?ATLAS_FELIPE:null,ATLAS_EC,typeof ATLAS_TAR!=='undefined'?ATLAS_TAR:null,
-  ...Object.values(INIM_IMG),...(typeof FXI_IMG!=='undefined'?Object.values(FXI_IMG):[]),...new Set(Object.values(FXSRC).map(S=>S.img))];
+  ...inimDaLuta().map(n=>INIM_IMG[n]),...(typeof FXI_IMG!=='undefined'&&typeof fxiNecessarias==='function'?fxiNecessarias(tiposDaLuta()).map(n=>FXI_IMG[n]):[]),...new Set(Object.values(FXSRC).map(S=>S.img))];
   const k=document.createElement('canvas').getContext('2d');
   for(const im of L){if(!im)continue;const ok=()=>{try{k.drawImage(im,0,0,1,1);}catch(_){}fixaImagem(im);};(im.decode?im.decode().then(ok,()=>{}):Promise.resolve().then(ok));}}
 // 2026-11-23: as folhas grandes (Jux, Bino, Felipe, Tartarok...) somam ~380 MB abertas; o navegador jogava fora e reabria
@@ -540,7 +543,10 @@ function fixaImagem(im){if(!window.createImageBitmap||IMG_FIXA.has(im)||!(im ins
   IMG_FIXA.set(im,null);createImageBitmap(im).then(b=>IMG_FIXA.set(im,b),()=>{});}
 (function(){const P=CanvasRenderingContext2D.prototype,orig=P.drawImage;
   P.drawImage=function(im,...a){const b=im&&IMG_FIXA.get(im);return orig.call(this,b||im,...a);};})();
-window.addEventListener('load',()=>setTimeout(preAbreImagens,300));
+// (2026-12-07, memoria) a pre-abertura custa ~450 MB (a luta vai de ~810 para ~1.270 MB): em PC com ate 4 GB ela nao roda
+// (o golpe pode dar uma travadinha na 1a vez, mas o jogo nao fica sem memoria). jux_leve=1/0 no localStorage forca
+const PC_LEVE=(()=>{try{const f=localStorage.getItem('jux_leve');if(f!=null)return f==='1';}catch(_){}return (navigator.deviceMemory||8)<=4;})();
+window.addEventListener('load',()=>{if(!PC_LEVE)setTimeout(preAbreImagens,300);});
 function comFiltro(c,filtro,desenha){if(!filtro){desenha(c);return;}
   const k=CAMADA_C;k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,CAMADA_F.width,CAMADA_F.height);k.setTransform(c.getTransform());k.imageSmoothingEnabled=c.imageSmoothingEnabled;k.globalAlpha=1;k.filter='none';
   desenha(k);c.save();c.setTransform(1,0,0,1,0,0);c.filter=filtro;c.drawImage(CAMADA_F,0,0);c.restore();}
@@ -2184,7 +2190,8 @@ function etiquetas(c,t){
 const CIN=window.JUX_CINE,CIMG={};
 // as cenas das cutscenes baixam DEPOIS da tela de carregamento (carrega.js depois); cinematica() espera as dela chegarem
 const depoisDe=window.depois||(f=>f());
-for(const [n,c] of Object.entries({...CIN.cenas,...CIN.recortes})){const i=new Image();depoisDe(()=>{i.src=c.src;});CIMG[n]=i;}
+// (2026-12-07, memoria: ~1,1 GB so com todas as cenas abertas) cada cena so abre quando a cinematica dela comeca (cinematica abre as dela e espera)
+for(const [n,c] of Object.entries({...CIN.cenas,...CIN.recortes})){const i=new Image();i._src=c.src;CIMG[n]=i;}
 // tomada: cena, d (s), z/f = zoom e foco (0..1) no inicio e no fim, tremor [de,ate,forca], clarao (branco no inicio),
 // cinza [de,ate] (0 colorido, 1 sem cor), jux = recorte na frente {img, de:[x,y,escala], ate:[x,y,escala]} em fracao da tela
 const CINES={
@@ -2322,6 +2329,7 @@ const SONS={
 function fala(n){const a=VOZES[n];if(!a)return;try{a.currentTime=0;a.volume=1;a.play().catch(()=>{});
   const m=typeof musCineTocando!=='undefined'?musCineTocando:null;if(m&&!m.paused){const v=m.volume;volPara(m,v*.35,150);a.onended=()=>{if(!m.paused&&cine)volPara(m,v,600);};}}catch(e){}}
 function cinematica(id){const C=CINES[id],ims=C?C.tomadas.flatMap(t=>[CIMG[t.cena],t.jux&&CIMG[t.jux.img]]).filter(Boolean):[],t0=Date.now();
+  for(const i of ims)if(!i.getAttribute('src')&&i._src)i.src=i._src;   // abre as cenas desta cinematica agora
   return new Promise(res=>{(function vai(){if(ims.some(i=>!i.complete||!i.naturalWidth)&&Date.now()-t0<8000)return setTimeout(vai,100);
     // 2026-11-23: as cenas ja abertas (ImageBitmap) antes de comecar; sem isso cada troca de tomada parava ~0,4 s abrindo a imagem
     const nomes=[...new Set((C?C.tomadas:[]).map(t=>t.cena).filter(n=>CIMG[n]&&CIMG[n].naturalWidth))],bmp={};
@@ -3004,13 +3012,13 @@ requestAnimationFrame(frame);
     {const mu=s.musica||((s.prova==='chefe_mae_salamandra'||s.tipos[0]==='mae_salamandra')?'chefe_mae_salamandra':null);if(mu){const b=(mu.includes('/')?mu:'assets/musica/'+mu).replace(/\.(ogg|mp3)$/,'');MUSICA.src=b+(MUSICA.canPlayType('audio/ogg; codecs="vorbis"')?'.ogg':'.mp3');}}
     setTimeout(()=>{if(G.scene==='title')startOrRestart();},200);}}catch(e){}})();
 </script>
-<script src="bino_cines.js?v=1795120505"></script>
-<script src="felipe_cines.js?v=1795659365"></script>
+<script src="bino_cines.js?v=mem1"></script>
+<script src="felipe_cines.js?v=mem1"></script>
 <script src="chao_reage.js?v=1"></script>
 <script src="chao_luta.js?v=3"></script>
 <script src="racha_dupla.js?v=1"></script>
-<script src="dupla.js?v=dp12"></script>
-<script src="jux_cines.js?v=1795565457"></script>
+<script src="dupla.js?v=mem1"></script>
+<script src="jux_cines.js?v=mem1"></script>
 <script src="jux_sons.js?v=js3"></script>
 <script src="eco_tartarok.js?v=1795457045"></script>
 <script src="pausa_batalha.js?v=1795255301"></script>

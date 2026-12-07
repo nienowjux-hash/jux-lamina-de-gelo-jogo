@@ -31,16 +31,34 @@ const cacaIv = setInterval(() => {
   if (cacaLiberada() && tem < 0) V.pontos.push({id: 'caca', x: P.x, y: P.y, r: P.r});
   if (!cacaLiberada() && tem >= 0) V.pontos.splice(tem, 1);
 }, 300);
+// (2026-12-07) PRÊMIO FINAL DO QUADRO: quem caçar os três alfas da demo ganha o título Caçador-Mor, a Insígnia do Caçador-Mor e 500 gil
+// (lista fixa: cartazes novos dos próximos capítulos não 'desfazem' o prêmio)
+const CACA_TRIO = ['goblin_rei', 'vesper', 'morcego_rei'];
+const cacaTrioFeito = () => CACA_TRIO.every(id => cacaEstado(id) === 'feita');
+function premioFinalCaca() {JOGO.cacas.premioFinal = true; if (typeof daItem === 'function') daItem('insignia_caca', 1); JOGO.gil = (JOGO.gil || 0) + 500;
+  JOGO.titulos = JOGO.titulos || {}; JOGO.titulos.quadro_caca = 'Caçador-Mor'; try {salvaJogo();} catch (e) {}
+  if (typeof som === 'function' && typeof SOM === 'object') som(SOM.ui_vez, .8);}
 function abreCaca() {
+  JOGO.cacas = JOGO.cacas || {};
+  if (cacaTrioFeito() && !JOGO.cacas.premioFinal) {   // a primeira vez no quadro depois do terceiro alfa
+    fala = {linhas: [['✦', 'Os três cartazes estão riscados com um X bem grande. Embaixo deles, alguém pregou um envelope com o seu nome.'],
+      ['Jux', 'É pra mim?'],
+      ['✦', 'Dentro: 500 gil e uma insígnia de prata com três presas cruzadas. Um bilhete: “Ao Caçador-Mor de Invernália. A vila dorme tranquila.”'],
+      ['Bino', '…Combina com você.'],
+      ['Jux', 'Combina com nós dois. Você que fazia o barulho.'],
+      ['✦', 'Você ganhou o título CAÇADOR-MOR, a Insígnia do Caçador-Mor (ATQ +5, SOR +10, Crítico +2%) e 500 gil!']], i: 0, letras: 0,
+      fim: () => {premioFinalCaca(); setTimeout(menuCaca, 0);}};
+    return;}
   const linhas = [['✦', 'Um quadro de madeira com cartazes pregados. Em cima, gravado à faca: PROCURA-SE. Recompensa para quem trouxer a paz de volta.']];
   if (!(JOGO.cacas || {}).visto) linhas.push(['Bino', '…Monstro grande. Prêmio grande.'], ['Jux', 'Tradução do Bino: vamos.']);
   JOGO.cacas = JOGO.cacas || {}; JOGO.cacas.visto = true;
   fala = {linhas, i: 0, letras: 0, fim: () => setTimeout(menuCaca, 0)};
 }
-function menuCaca() {
+function menuCaca() {   // (2026-12-07, verificador de layout) lista com o nome curto e subtitulo curto: o painel das escolhas tem 380 px; o nome inteiro sai no cartaz
   const rot = {nova: '', aceita: '  (aceita)', feita: '  ✔ CAÇADO'};
-  const ops = CACAS.map(c => '☠ ' + c.nome + ' · Nv ' + c.nv + rot[cacaEstado(c.id)]).concat(['Fechar']);
-  UI.escolha = {id: 'caca', titulo: ['QUADRO DE CAÇADAS', 'Mais cartazes chegam com o tempo.'], ops, sel: 0, acao: i => {
+  const ops = CACAS.map(c => '☠ ' + c.nome.split(',')[0] + ' · Nv ' + c.nv + rot[cacaEstado(c.id)]).concat(['Fechar']);
+  const sub = (JOGO.cacas || {}).premioFinal ? '★ Caçador-Mor · Novos cartazes em breve.' : 'Cace os três alfas e ganhe um prêmio. (' + CACA_TRIO.filter(id => cacaEstado(id) === 'feita').length + '/3)';
+  UI.escolha = {id: 'caca', titulo: ['QUADRO DE CAÇADAS', sub], ops, sel: 0, acao: i => {
     UI.escolha = null; const c = CACAS[i]; if (!c) return;
     const st = cacaEstado(c.id);
     if (st === 'feita') {fala = {linhas: [['✦', c.nome + ': CAÇADO. Alguém riscou o cartaz com um X bem grande.']], i: 0, letras: 0, fim: () => setTimeout(menuCaca, 0)}; return;}

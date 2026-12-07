@@ -175,6 +175,8 @@ function colheChefe() {
   const exp = Math.round(expProx(JOGO.nivel) * c.rec.exp), subiu = typeof ganhaExpMapa === 'function' ? ganhaExpMapa(exp) : false;
   JOGO.gil += c.rec.gil; if (c.rec.item) daItem(c.rec.item, c.rec.n || 1);
   const linhas = c.pos.slice(); linhas.push(['✦', 'Recompensa: ' + c.rec.txt + ' (+' + exp + ' EXP)']);
+  // (2026-12-07) o terceiro alfa caçado: avisa do prêmio final do quadro da praça (caca.js, premioFinalCaca)
+  if (c.caca && ['goblin_rei', 'vesper', 'morcego_rei'].every(k => chefeFeito(k)) && !((JOGO.cacas || {}).premioFinal)) linhas.push(['✦', 'Todos os alfas do quadro foram caçados! Volte ao Quadro de Caçadas da praça: tem algo esperando por você lá.']);
   fala = {linhas, i: 0, letras: 0, fim: () => {if (subiu) aviso('Subiu para o nível ' + JOGO.nivel + '!', '#7dffa8'); salvaJogo();}};
   salvaJogo();
 }

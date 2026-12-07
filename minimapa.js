@@ -245,12 +245,16 @@ function desenhaMapa(x, y, w, h) {
   }
   ctx.fillStyle = 'rgba(127,214,245,.35)'; ctx.fillRect(lx, ly, lw - 6, 1); ly += 16;
   for (const [s, c, d] of [['●', '#6fe3ff', 'Você'], ['!', '#ffe27a', 'Missão nova'], ['✔', '#7dffa8', 'Entregar missão'], ['$', '#ffe27a', 'Loja'], ['■', '#ffcf5a', 'Baú fechado'], ['■', '#5a6688', 'Baú aberto'], ['✦', '#fff6c8', 'Brilho no chão']]) {
-    texto(s, lx + 8, ly, 14, c, 'center'); texto(d, lx + 24, ly, 13, '#e8f6ff'); ly += 19;
+    texto(s, lx + 8, ly, 14, c, 'center'); texto(d, lx + 24, ly, 13, '#e8f6ff'); ly += 17;
   }
   const TR = TESOUROS.filter(s => (s.regiao || 'vila') === REGIAO); ly += 6;
   if (!NA_VILA) {texto('Repelente: ' + (JOGO.repelente ? JOGO.repelente + ' passos' : 'não'), lx, ly, 13, '#c8b0ff'); ly += 20;}
   texto('Baús ' + TR.filter(s => s.tipo === 'bau' && pegou(s.id)).length + '/' + TR.filter(s => s.tipo === 'bau').length + '   Brilhos ' + TR.filter(s => s.tipo !== 'bau' && pegou(s.id)).length + '/' + TR.filter(s => s.tipo !== 'bau').length, lx, ly, 13, '#c8d8f0'); ly += 20;
-  if (typeof descRegiao === 'function' && descRegiao(REGIAO).length) {texto('Descobertas ' + descFeitas(REGIAO) + '/' + descRegiao(REGIAO).length, lx, ly, 13, '#9fe8ff'); ly += 20;}
-  if (typeof chefesRegiao === 'function' && chefesRegiao(REGIAO).length) {texto('Mini-chefes ' + chefesRegiao(REGIAO).filter(c => chefeFeito(c.id)).length + '/' + chefesRegiao(REGIAO).length, lx, ly, 13, '#ff9a8a'); ly += 20;}
-  texto('Missões ' + ORDEM_MISSOES.filter(k2 => estadoMissao(k2) === 'feita').length + '/' + ORDEM_MISSOES.length, lx, ly, 13, '#c8d8f0');
+  // (2026-12-07, verificador de layout) contadores 2 por linha: com o objetivo em 2 linhas e um mini-chefe (cinzas) a coluna passava do painel
+  const cont = [];
+  if (typeof descRegiao === 'function' && descRegiao(REGIAO).length) cont.push(['Descobertas ' + descFeitas(REGIAO) + '/' + descRegiao(REGIAO).length, '#9fe8ff']);
+  if (typeof chefesRegiao === 'function' && chefesRegiao(REGIAO).length) cont.push(['Mini-chefes ' + chefesRegiao(REGIAO).filter(c => chefeFeito(c.id)).length + '/' + chefesRegiao(REGIAO).length, '#ff9a8a']);
+  cont.push(['Missões ' + ORDEM_MISSOES.filter(k2 => estadoMissao(k2) === 'feita').length + '/' + ORDEM_MISSOES.length, '#c8d8f0']);
+  for (let i = 0; i < cont.length; i += 2) {texto(cont[i][0], lx, ly, 13, cont[i][1]);
+    if (cont[i + 1]) {ctx.font = 'bold 13px "Trebuchet MS"'; texto(cont[i + 1][0], lx + Math.max(118, ctx.measureText(cont[i][0]).width + 16), ly, 13, cont[i + 1][1]);} ly += 20;}
 }

@@ -10,7 +10,7 @@
   // CUTSCENE EM HD (PROMPTS_DUPLA.md, 2026-12-06): 7 cenas de 1672x941, uma imagem por cena (a 1a versao era uma folha 2x4 esticada e borrada)
   for (let k = 1; k <= 7; k++) {
     const n = 'dupla_jb_' + k, src = 'assets/cine_dupla/cena_' + k + '.jpg?v=2';
-    CIN.cenas[n] = {src, w: 1672, h: 941}; const i = new Image(); i.src = src; CIMG[n] = i;
+    CIN.cenas[n] = {src, w: 1672, h: 941}; const i = new Image(); i._src = src; CIMG[n] = i;   // abre so na hora da cinematica
   }
   // vozes (o usuario grava: assets/voz/dupla_jb_1..5); enquanto nao existem, so a legenda aparece
   const VOZ_DUPLA = ['dupla_jb_1', 'dupla_jb_2', 'dupla_jb_3', 'dupla_jb_4', 'dupla_jb_5'];

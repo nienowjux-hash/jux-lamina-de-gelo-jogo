@@ -5,7 +5,7 @@
 (function () {
   const F = window.JUX_CINE_FELIPE;
   if (!F || typeof CIN === 'undefined') return;
-  for (const [n, c] of Object.entries(F.cenas)) { CIN.cenas[n] = c; const i = new Image(); (window.depois || (f => f()))(() => { i.src = c.src; }); CIMG[n] = i; }
+  for (const [n, c] of Object.entries(F.cenas)) { CIN.cenas[n] = c; const i = new Image(); i._src = c.src; CIMG[n] = i; }   // (2026-12-07, memoria) a cena so abre quando a cinematica dela comeca (cinematica() no index.html)
   // sons das tomadas (assets/sfx/novos/felipe_*; o som() ignora o que ainda nao existe)
   Object.assign(SONS, {
     f_vento: () => { SONS.vento(); som('felipe_vento_time', .5); }, f_furacao: () => som('felipe_furacao', 1), f_desvia: () => { som('felipe_desvia', .9); setTimeout(() => som('felipe_desvia', .7), 260); },

@@ -9,7 +9,17 @@ const bocaInim = e => ({x: e.x + 70 + (e.lunge || 0), y: e.y - 70});
 
 // efeito DESENHADO (ref/inimigos_fx/*.png -> fx_inimigos_sprites.js, tools/cut_fx_inimigos.py): 8 quadros tocados em ms, centrados em (x,y)
 const FXI = window.JUX_FXI || {}, FXI_IMG = {};
-for (const k in FXI) { const im = new Image(); im.src = FXI[k].atlas; FXI_IMG[k] = im; }
+// (2026-12-07, memoria: a luta ocupava ~1,25 GB porque abria TODOS os efeitos de todos os inimigos) a imagem de cada efeito so e
+// criada na primeira vez que alguem pede FXI_IMG[nome]; o preAbreImagens (index.html) abre antes so as dos herois e dos inimigos da luta
+for (const k in FXI) Object.defineProperty(FXI_IMG, k, {configurable: true, enumerable: true, get() {
+  const im = new Image(); im.src = FXI[k].atlas; Object.defineProperty(FXI_IMG, k, {value: im, enumerable: true, configurable: true}); return im;}});
+// os efeitos que pertencem aos golpes de cada inimigo (lidos dos proprios golpes em EFX_INIM: fxiPlay('nome', ...))
+function fxiDoGolpe(g) {const E = typeof EFX_INIM !== 'undefined' && EFX_INIM[g]; if (!E) return [];
+  const t = Object.values(E).map(f => typeof f === 'function' ? f.toString() : '').join(' '); return [...t.matchAll(/fxiPlay\(\s*'([\w]+)'/g)].map(m => m[1]);}
+function fxiNecessarias(tipos) {const T = typeof TIPOS_INIMIGO !== 'undefined' ? TIPOS_INIMIGO : {};
+  const deInimigo = new Set(), daLuta = new Set();
+  for (const k in T) for (const g of (T[k].golpes || [])) for (const n of fxiDoGolpe(g.nome)) {deInimigo.add(n); if (tipos.includes(k)) daLuta.add(n);}
+  return Object.keys(FXI).filter(n => !deInimigo.has(n) || daLuta.has(n));}   // os dos herois (e os usados fora dos golpes) ficam sempre
 // 5C-5 (2026-12-03, 'o barulho e os poderes dos acolitos ficaram muito feios'): no modo realista (FXC) estes golpes eram trocados
 // pelo efeito generico por codigo. Os do ataque (acolito e Sombras) usam SEMPRE a folha desenhada
 const FXI_SEMPRE = new Set(['esfera_trevas', 'drenar_cristal', 'toque_vazio', 'lamento', 'abraco_sombra', 'tora_medo', 'martelada_sombra', 'sopa_amarga', 'lagrima_roxa', 'grukk_machado', 'grukk_coroa', 'grukk_saque', 'vesper_corrente', 'vesper_pagina', 'vesper_sombra', 'morcego_grito', 'morcego_enxame', 'morcego_mordida']);

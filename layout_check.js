@@ -11,17 +11,17 @@
   if (!/[?&]layout\b/.test(location.search)) return;
   window.__importou = true;   // nada e gravado no save
   const P = CanvasRenderingContext2D.prototype, orig = { fillText: P.fillText, strokeText: P.strokeText, roundRect: P.roundRect, fillRect: P.fillRect };
-  let grava = false, TX = [], RC = [];
+  let grava = false, TX = [], RC = [], ORD = 0;   // ORD: ordem do desenho (um texto so 'vaza' de um quadro desenhado ANTES dele; o '!' do mapa por baixo do painel nao conta)
   const mapa = (c, x, y) => { const m = c.getTransform(), k = window.HD_TELA || 1; return [(m.a * x + m.c * y + m.e) / k, (m.b * x + m.d * y + m.f) / k]; };
   const esc = c => { const m = c.getTransform(); return Math.hypot(m.a, m.b) || 1; };
   function guardaTexto(c, s, x, y) { if (!grava || !s || !String(s).trim()) return; const w = c.measureText(String(s)).width, sz = (parseFloat((c.font.match(/(\d+(\.\d+)?)px/) || [])[1]) || 12);
     const al = c.textAlign, x0 = al === 'center' ? x - w / 2 : (al === 'right' || al === 'end') ? x - w : x, k = esc(c), [ax, ay] = mapa(c, x0, y - sz * .78), [bx, by] = mapa(c, x0 + w, y + sz * .22), [px, py] = mapa(c, x, y - sz * .3);
-    if (c.globalAlpha < .05) return; TX.push({ s: String(s), x0: Math.min(ax, bx), y0: Math.min(ay, by), x1: Math.max(ax, bx), y1: Math.max(ay, by), px, py, sz: sz * k / (window.HD_TELA || 1) }); }
+    if (c.globalAlpha < .05) return; TX.push({ s: String(s), x0: Math.min(ax, bx), y0: Math.min(ay, by), x1: Math.max(ax, bx), y1: Math.max(ay, by), px, py, sz: sz * k / (window.HD_TELA || 1), ord: ++ORD }); }
   P.fillText = function (s, x, y, mw) { guardaTexto(this, s, x, y); return orig.fillText.apply(this, arguments); };
   let IM = [];   // imagens desenhadas (o inimigo da ficha do Bestiario: confere se cabe na caixa)
   const origDI = P.drawImage; P.drawImage = function () { if (grava && arguments.length === 9) { const [ax, ay] = mapa(this, arguments[5], arguments[6]), [bx, by] = mapa(this, arguments[5] + arguments[7], arguments[6] + arguments[8]); IM.push({ x0: Math.min(ax, bx), y0: Math.min(ay, by), x1: Math.max(ax, bx), y1: Math.max(ay, by) }); } return origDI.apply(this, arguments); };
   P.strokeText = function (s, x, y, mw) { return orig.strokeText.apply(this, arguments); };   // o contorno e do mesmo texto: conta so o fillText
-  P.roundRect = function (x, y, w, h) { if (grava && w > 24 && h > 14) { const [ax, ay] = mapa(this, x, y), [bx, by] = mapa(this, x + w, y + h); RC.push({ x0: Math.min(ax, bx), y0: Math.min(ay, by), x1: Math.max(ax, bx), y1: Math.max(ay, by) }); } return orig.roundRect.apply(this, arguments); };
+  P.roundRect = function (x, y, w, h) { if (grava && w > 24 && h > 14) { const [ax, ay] = mapa(this, x, y), [bx, by] = mapa(this, x + w, y + h); RC.push({ x0: Math.min(ax, bx), y0: Math.min(ay, by), x1: Math.max(ax, bx), y1: Math.max(ay, by), ord: ++ORD }); } return orig.roundRect.apply(this, arguments); };
   const espera = ms => new Promise(r => setTimeout(r, ms)), quadros = n => new Promise(r => { let k = 0; (function f() { if (++k > n) r(); else requestAnimationFrame(f); })(); });
   async function capta(nome) {
     TX = []; RC = []; IM = []; const des = () => { if (window.__rio && __rio.desenha) __rio.desenha(); else if (typeof desenha === 'function') desenha(); };   // trilha2 (vila_motor): sem __rio, desenha() e global   // desenha direto (sem janela nao ha requestAnimationFrame)
@@ -31,7 +31,7 @@
     for (const t of TX) {
       if (t.x0 < -1 || t.x1 > W0 + 1 || t.y0 < -1 || t.y1 > H0 + 1) { prob.push({ tipo: 'FORA DA TELA', texto: t.s, x: Math.round(t.x0), y: Math.round(t.y0) }); continue; }
       // o quadro onde o texto comeca (o menor que contem o ponto de ancora)
-      const dono = RC.filter(r => t.px >= r.x0 && t.px <= r.x1 && t.py >= r.y0 && t.py <= r.y1 && (r.x1 - r.x0) < W0 * .98).sort((a, b) => (a.x1 - a.x0) * (a.y1 - a.y0) - (b.x1 - b.x0) * (b.y1 - b.y0))[0];
+      const dono = RC.filter(r => r.ord < t.ord && t.px >= r.x0 && t.px <= r.x1 && t.py >= r.y0 && t.py <= r.y1 && (r.x1 - r.x0) < W0 * .98).sort((a, b) => (a.x1 - a.x0) * (a.y1 - a.y0) - (b.x1 - b.x0) * (b.y1 - b.y0))[0];
       if (dono) { const sx = Math.max(0, dono.x0 - t.x0, t.x1 - dono.x1), sy = Math.max(0, dono.y0 - t.y0, t.y1 - dono.y1);
         if (sx > 3 || sy > 4) prob.push({ tipo: 'VAZA DO QUADRO', texto: t.s, passa_px: Math.round(Math.max(sx, sy)), quadro: [dono.x0, dono.y0, dono.x1, dono.y1].map(Math.round) }); }
       // a tela de inicio do menu ocupa a tela toda (sem painel)
@@ -56,7 +56,8 @@
       // (2026-12-06) nas cinzas a conversa de chegada abre sozinha alguns segundos depois e ficava atras do menu (acusava 80 'vazamentos' falsos)
       if (UI.menu && (window.REGIAO === 'cinzas' || window.REGIAO === 'brasaria') && typeof fala !== 'undefined' && fala) { fala = null; await espera(60); }
       R.push(await capta(n)); };   // __layoutPasso: em que tela parou (para achar travas)
-    geral: { if (window.REGIAO === 'trilha2') break geral;   // a trilha2 so confere a pesca (o menu e as lojas ja sao conferidos no rio/cinzas/brasaria)
+    geral: { if (window.REGIAO === 'trilha2' || window.REGIAO === 'praca') break geral;   // a praca so confere o Quadro de Caçadas (caca.js so carrega nela)
+      // a trilha2 so confere a pesca (o menu e as lojas ja sao conferidos no rio/cinzas/brasaria)
     k('m'); await espera(300); UI.home = true; UI.sel = 0; await cap('menu: inicio');
     for (let a = 0; a < ABAS.length; a++) { UI.home = false; UI.aba = a; UI.sel = 0; UI.ecoTela = 'lista'; UI.quem = 'jux'; await espera(120); await cap('aba ' + ABAS[a]);
       if (typeof ABA_ECOS !== 'undefined' && a === ABA_ECOS) for (const id of ['lamina', 'guardiao']) for (const q of ['jux', 'bino', 'felipe']) { UI.quem = q; UI.ecoVer = id; UI.ecoTela = 'eco'; UI.sel = 3; await espera(100); await cap('Ecos: ' + id + ' visto pelo ' + q); }
@@ -228,6 +229,22 @@
         Object.assign(z, { fase: 'fim', prato: 'torta', res: [2, 1, 0], t, cap: cap0, pts, anim: null, ult: 0 }); await espera(80); await capC('Cozinhar: fim ' + nome); }
       UI.coz = null; JOGO.inv = inv0; JOGO.gil = gil0; window.desenhaTelaCozinha = desC0; }
     } // fim do bloco geral
+    // QUADRO DE CAÇADAS (caca.js, 2026-12-07): a escolha com o subtitulo mais comprido ('Cace os três alfas... (n/3)') e os cartazes
+    // nos 3 estados (CAÇADO, aceita, novo); depois com o prêmio pego ('★ Caçador-Mor ...'); e cada fala do prêmio na caixa de fala
+    { const cap0 = cap;
+    if (window.REGIAO === 'praca' && typeof menuCaca === 'function' && typeof CACAS !== 'undefined' && typeof abreCaca === 'function') {
+      const f0 = typeof fala !== 'undefined' ? fala : undefined; if (f0 !== undefined) fala = null; UI.menu = false; UI.escolha = null;
+      // o '!' dourado do quadro no mapa sai do alto da tela com a camera longe: nao e texto da tela (nao se ve), entao nao conta
+      const cap = async n => { await cap0(n); const r = R[R.length - 1]; r.problemas = r.problemas.filter(p => !(p.tipo === 'FORA DA TELA' && p.texto === '!')); };
+      const ch0 = JOGO.chefes, cc0 = JOGO.cacas, gil0 = JOGO.gil, tit0 = JOGO.titulos;
+      JOGO.chefes = Object.assign({}, ch0, { goblin_rei: true, vesper: false, morcego_rei: false }); JOGO.cacas = { visto: true, vesper: 'aceita' };
+      menuCaca(); await espera(120); await cap('Caçadas: escolha (1/3, CAÇADO / aceita / novo)');
+      JOGO.chefes = Object.assign({}, ch0, { goblin_rei: true, vesper: true, morcego_rei: false }); menuCaca(); await espera(120); await cap('Caçadas: escolha (2/3)');
+      JOGO.chefes = Object.assign({}, ch0, { goblin_rei: true, vesper: true, morcego_rei: true }); JOGO.cacas = { visto: true, premioFinal: true };
+      menuCaca(); await espera(120); await cap('Caçadas: escolha (Caçador-Mor)'); UI.escolha = null;
+      JOGO.cacas = { visto: true }; abreCaca(); const lin = fala ? fala.linhas : []; fala = null;
+      for (let i = 0; i < lin.length; i++) { fala = { linhas: [lin[i]], i: 0, letras: 9999 }; await espera(250); await cap('Caçadas: fala do prêmio ' + (i + 1) + ' (' + lin[i][0] + ')'); }
+      fala = null; UI.escolha = null; JOGO.chefes = ch0; JOGO.cacas = cc0; JOGO.gil = gil0; JOGO.titulos = tit0; if (f0 !== undefined) fala = f0; } }
     // PESCA NO MAPA (refeita 2026-12-05, pesca.js; so existe na trilha2.html?layout). A tela antiga (desenhaTelaPesca/UI.pesca) nao existe mais.
     // 1) o cartao HTML do tutorial 'pesca' (tutorial.js): mede o cartao e cada linha no DOM (nao sai da tela, nenhuma linha estoura, letra >= 11 px).
     // 2) o cartao do peixe pescado (desenhaCartaPeixe): cada especie em 3 casos (primeiro, recorde novo, recorde mantido). Confere: letra < 11 px,

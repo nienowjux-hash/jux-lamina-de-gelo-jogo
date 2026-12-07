@@ -122,7 +122,7 @@ function feInit() {
   if (typeof PROVAS === 'object') PROVAS.felipe_estreia = { tipos: ['forjado', 'forjado'], nv: 19, extra: { fundo: 'cinzas' } };
   COR.Felipe = '#a8f0a0'; RET_DE.Felipe = 'felipe';
   for (const id of FE_VOZ_IDS) VOZES[id] = arq('assets/voz/' + id);
-  SOM_CINE.fe_whoosh = arq('assets/sfx/whoosh');
+  SOM_CINE.fe_whoosh = arq('assets/sfx/novos/whoosh');   // (2026-12-07) o arquivo fica em sfx/novos
   SOM_CINE.fe_assobio = arq('assets/sfx/novos/felipe_solta');   // a flecha de verdade (CREDITOS.txt), no lugar do assobio sintetizado
   SOM_CINE.fe_impacto = arq('assets/sfx/novos/felipe_impacto');
   FE_IMG = imgsFilme([1, 2, 3, 4, 5, 6, 7].map(n => 'assets/cine_felipe/cena_' + n + '.jpg'));

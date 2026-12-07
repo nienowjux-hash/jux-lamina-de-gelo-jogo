@@ -6,7 +6,7 @@
 (function () {
   const J = window.JUX_CINE_JUX;
   if (!J || typeof CIN === 'undefined') return;
-  for (const [n, c] of Object.entries(J.cenas)) { CIN.cenas[n] = c; const i = new Image(); (window.depois || (f => f()))(() => { i.src = c.src; }); CIMG[n] = i; }
+  for (const [n, c] of Object.entries(J.cenas)) { CIN.cenas[n] = c; const i = new Image(); i._src = c.src; CIMG[n] = i; }   // (2026-12-07, memoria) a cena so abre quando a cinematica dela comeca (cinematica() no index.html)
   const tem = id => [1, 2, 3, 4, 5].every(k => J.cenas['j' + id + '_' + k]);
   const REDUZ_ZOOM = .5;
   const G = '140,230,255', B = '235,250,255';
