@@ -184,6 +184,7 @@ const COLETAS=[
   {id:'m_erv3',missao:'vovo_ervas',item:'erva',x:600,y:675,m2:{reg:'chiqueiro',x:433,y:528}},
   {id:'m_cri1',missao:'borin_cristais',item:'cristal',x:1080,y:700,m2:{reg:'forja',x:611,y:236}},
   {id:'m_cri2',missao:'borin_cristais',item:'cristal',x:745,y:692,m2:{reg:'altar',x:265,y:142}},
+  {id:'m_cri3',missao:'borin_cristais',item:'cristal',x:905,y:690,m2:{reg:'casas',x:515,y:465}},   // (2026-12-07) a missao pede 3 e so havia 2 no mapa: o marcador voltava para o Borin e parecia um cristal sumido
 ];
 function estMissoes(){if(!JOGO.missoes)JOGO.missoes={};return JOGO.missoes;}
 const estadoMissao=id=>(estMissoes()[id]||{}).st||null;

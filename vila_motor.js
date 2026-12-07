@@ -290,7 +290,13 @@ if(NOVO2)MUSICAS.push(['Vila Nevada','musica_vila_nevada']);
 if(['trilha1','trilha2','trilha3','garganta1','garganta2','vale1','vale2','pico1','pico2'].includes(REGIAO)){MUSICAS.push(['Sombra na Neve','musica_trilha_sombra'],['Mistério','musica_trilha_misterio']);if(musI<MUSICAS.length)musI=0;}   // 2026-11-28 ('nao gostei da musica'): 3 de suspense para escolher no botao   // mundo novo: 2 musicas calmas para escolher no botao (2026-11-26)
 // PICO (2026-11-30, 'esse trecho da pra deixar sem musica, pra se ouvir o barulho do vento'): na subida e no circulo nao toca musica
 if(REGIAO==='pico1'||REGIAO==='pico2'){MUSICAS.length=0;musI=0;}
-let MUS=null;function pegaMus(){if(MUS)MUS.pause();MUS=musI<MUSICAS.length?arq('assets/vila/'+MUSICAS[musI][1]):null;if(MUS){MUS.loop=true;MUS.volume=.42;
+// (2026-12-07, 'a musica trava na troca de area') dentro da moldura (moldura_som.js: index.html do site / moldura.html do instalador)
+// a musica do mapa e da MOLDURA: na troca de area ela nao para (vaiPara solta, a pagina nova pega a mesma de volta)
+const SOM_M=(()=>{try{return window.top!==window&&window.top.JUX_SOM?window.top.JUX_SOM:null;}catch(e){return null;}})();
+window.__pagId=window.__pagId||Math.random().toString(36).slice(2);
+const meuMus=()=>!SOM_M||!MUS||MUS.__dono===window.__pagId;   // a musica ainda e desta pagina (outra pagina pode ter pegado na moldura)
+const musArq=n=>{if(!SOM_M)return arq(n);const [b,v]=n.split('?');const a=SOM_M.pega('mus',new URL(b+ogg+(v?'?'+v:''),location.href).href,window.__pagId);return a;};
+let MUS=null;function pegaMus(){if(MUS&&meuMus())MUS.pause();MUS=musI<MUSICAS.length?musArq('assets/vila/'+MUSICAS[musI][1]):null;if(!MUS&&SOM_M)SOM_M.cala('mus');if(MUS){MUS.loop=true;MUS.volume=.42;if(MUS.__seguiu)return;
   // 2026-11-29 ('deixar a mesma musica em todo o local'): mudando de trecho com a mesma musica, ela continua de onde estava
   try{const q=JSON.parse(sessionStorage.getItem('jux_mus_pos')||'null');if(q&&q.n===MUSICAS[musI][1]&&Date.now()-q.t<8000){const ir=()=>{try{MUS.currentTime=q.p+(Date.now()-q.t)/1000;}catch(e){}};if(MUS.readyState>0)ir();else MUS.addEventListener('loadedmetadata',ir,{once:true});}}catch(e){}}}pegaMus();
 addEventListener('pagehide',()=>{try{if(MUS&&!MUS.paused)sessionStorage.setItem('jux_mus_pos',JSON.stringify({n:MUSICAS[musI][1],p:MUS.currentTime,t:Date.now()}));}catch(e){}});
@@ -307,7 +313,7 @@ function avisoOutraAba(){if(document.getElementById('outra_aba')||document.hidde
   d.innerHTML='<div>O jogo foi aberto em outra aba.<br>Esta aba parou para não apagar o seu progresso.<br><br><button style="font:bold 16px Trebuchet MS;padding:8px 18px;border-radius:6px;border:2px solid #3f86b8;background:#071527;color:#e8fbff;cursor:pointer">Continuar aqui</button></div>';
   d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d);}
 function calaTudo(){if(!window.__morta)setTimeout(()=>{if(window.__morta&&!document.hidden)avisoOutraAba();},1800);   // (demo) duas abas: a antiga avisa e nao salva mais (jogo.js salvaJogo)
-  window.__morta=true;try{if(MUS)MUS.pause();VENTO.pause();}catch(e){}try{for(const v of Object.values(VOZES))v.pause();}catch(e){}try{if(musAtual)musAtual.pause();for(const v of Object.values(MUS_CINE))v.pause();}catch(e){}try{if(AC&&AC.state==='running')AC.suspend();}catch(e){}}
+  window.__morta=true;try{if(MUS&&meuMus())MUS.pause();VENTO.pause();}catch(e){}try{for(const v of Object.values(VOZES))v.pause();}catch(e){}try{if(musAtual)musAtual.pause();for(const v of Object.values(MUS_CINE))v.pause();}catch(e){}try{if(AC&&AC.state==='running')AC.suspend();}catch(e){}}
 try{const bc=new BroadcastChannel('jux_pagina');bc.onmessage=e=>{if(e.data&&e.data!==ID_PAG)calaTudo();};bc.postMessage(ID_PAG);}catch(e){}
 try{localStorage.setItem('jux_pag_viva',ID_PAG);addEventListener('storage',e=>{if(e.key==='jux_pag_viva'&&e.newValue&&e.newValue!==ID_PAG)calaTudo();});}catch(e){}
 // reforco: o site que hospeda o jogo pode nao avisar as outras paginas (sem 'storage'/BroadcastChannel). Entao cada pagina confere sozinha,
@@ -3251,7 +3257,7 @@ function desenhaTransicao(){desenhaNoiteFade();if(!transicao)return;transicao=Ma
   if(p<.35){ctx.fillStyle=`rgba(255,255,255,${(.35-p)*2})`;ctx.fillRect(0,0,W,H);}
   ctx.restore();}
 const SAIDAS={vila:{fwd:[722,738,'Trilha']},trilha:{back:[722,70,'Vila'],fwd:[1408,515,'Garganta']},garganta:{back:[95,610,'Trilha'],fwd:[1212,300,'Vale']},vale:{back:[735,1050,'Garganta'],fwd:[740,215,'Pico']},pico:{back:[650,1062,'Vale']},caverna:{back:[712,1060,'Garganta']}};
-function paraAudio(){try{if(MUS&&!MUS.paused)sessionStorage.setItem('jux_mus_pos',JSON.stringify({n:MUSICAS[musI][1],p:MUS.currentTime,t:Date.now()}));}catch(e){}try{if(MUS)MUS.pause();VENTO.pause();for(const v of Object.values(VOZES))v.pause();if(musAtual)musAtual.pause();}catch(e){}}
+function paraAudio(){try{if(MUS&&!MUS.paused)sessionStorage.setItem('jux_mus_pos',JSON.stringify({n:MUSICAS[musI][1],p:MUS.currentTime,t:Date.now()}));}catch(e){}try{if(MUS&&meuMus()){if(window.__trocaArea&&SOM_M&&!MUS.paused)SOM_M.solta('mus');else MUS.pause();}VENTO.pause();for(const v of Object.values(VOZES))v.pause();if(musAtual)musAtual.pause();}catch(e){}}   // troca de area na moldura: a musica fica tocando para a proxima area
 addEventListener('pagehide',paraAudio);
 // aba escondida = sem som: se uma pagina velha do jogo ficou aberta em outra aba/janela (vila enquanto voce joga a trilha), ela nao toca por cima da atual.
 // Funciona mesmo quando o navegador isola as paginas (sem localStorage/BroadcastChannel compartilhado). Ao voltar para a aba, retoma so o que estava tocando.
@@ -3324,7 +3330,8 @@ function chegadaDaSaida(sd){const cx=V.w/2,cy=V.h/2;let dx=cx-sd.x,dy=cy-sd.y;co
 // a SAIDA so funciona depois que o Jux ficou fora de todas as saidas uma vez (quem chega em cima de uma nao volta sozinho)
 let saidaArmada=false;
 function confereSaidaArmada(){if(saidaArmada||!V.saidas)return;if(!V.saidas.some(sd=>Math.hypot(sd.x-hero.x,sd.y-hero.y)<sd.r+3))saidaArmada=true;}
-function vaiPara(pagina){if(MAPA2&&/^trilha\.html/.test(pagina))JOGO.trilha=null;salvaVila();if(MAPA2){saindo2=performance.now();setTimeout(()=>{paraAudio();location.href=jp(pagina);},460);return;}paraAudio();setTimeout(()=>{location.href=jp(pagina);},250);}
+function vaiPara(pagina){if(MAPA2&&/^trilha\.html/.test(pagina))JOGO.trilha=null;salvaVila();window.__trocaArea=true;   // (2026-12-07) na moldura a musica nao para e a nevoa cobre a troca (moldura_som.js)
+  if(MAPA2){saindo2=performance.now();setTimeout(()=>{paraAudio();if(SOM_M)SOM_M.cobre();location.href=jp(pagina);},460);return;}paraAudio();if(SOM_M)SOM_M.cobre();setTimeout(()=>{location.href=jp(pagina);},250);}
 // TRANSICAO COM NEVOA DE NEVE (2026-12-06): ao sair do bairro, uma nevoa azulada com a neve (folhas ref/luz/neve_camadas.png) passa rapido
 // e cobre a tela; a tela de carregamento da proxima area e a mesma nevoa (carrega.js), e o mapa novo aparece de dentro dela
 function desenhaSaindo2(){if(!saindo2)return;const k=Math.min(1,(performance.now()-saindo2)/400),tt=performance.now()/1000,Wc=ctx.canvas.width,Hc=ctx.canvas.height;

@@ -97,7 +97,7 @@ function destinoMissao(k) {   // onde ir agora para avançar a missão k -> {reg
     let b = cs[0], bd = 1e9; for (const c of cs) {const d = Math.hypot(c.x - hero.x, c.y - hero.y); if (d < bd) {bd = d; b = c;}}
     return {reg: 'vila', x: b.x, y: b.y, txt: M.nome + ': ' + progressoMissao(k) + '/' + alvoMissao(k)};
   }
-  return Object.assign(npc(), {txt: M.nome});
+  return Object.assign(npc(), {txt: M.nome + (M.pede && M.pede.item ? ': ' + progressoMissao(k) + '/' + alvoMissao(k) : '')});
 }
 // 2026-11-20 (pedido: 'o jogador as vezes e noob, sempre deixar marcada a direcao da principal'): depois de Olhos Roxos,
 // a estrela segue para as pegadas do Fenrir na Garganta e, aceita a prova, para o circulo de pedras no Pico do Uivo

@@ -56,7 +56,7 @@ let save=null;try{save=JSON.parse(localStorage.getItem('jux_save')||'null');}cat
 const bc=document.getElementById('b_cont'),bn=document.getElementById('b_novo'),bcm=document.getElementById('b_como'),bcr=document.getElementById('b_cred'),info=document.getElementById('info');
 if(!save){bc.disabled=true;}else{info.textContent='Jogo salvo: '+(lugares[save.local]||'Invernália')+' · nível '+(save.nivel||1);}
 // SAIR DO JOGO (2026-12-06): so na versao instalada do PC (app://), que abre em tela cheia sem o X da janela
-const bsa=document.getElementById('b_sair');if(location.protocol==='app:'){bsa.style.display='';bsa.onclick=()=>window.close();}
+const bsa=document.getElementById('b_sair');if(location.protocol==='app:'){bsa.style.display='';bsa.onclick=()=>(window.top||window).close();}
 const botoes=[bc,bn,bcm,bcr,bsa].filter(b=>!b.disabled&&b.style.display!=='none');let sel=0;
 function marca(i){sel=(i+botoes.length)%botoes.length;botoes.forEach((b,k)=>b.classList.toggle('sel',k===sel));}
 marca(0);botoes.forEach((b,k)=>b.addEventListener('mouseenter',()=>marca(k)));

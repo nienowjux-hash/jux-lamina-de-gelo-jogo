@@ -3,6 +3,7 @@
 <title>Jux e a Lâmina de Gelo</title>
 <style>html,body{margin:0;height:100%;background:#03050c;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block;background:#03050c}</style>
 </head><body><iframe id="jogo" title="Jux e a Lâmina de Gelo" allow="fullscreen; autoplay" allowfullscreen></iframe>
+<script src="moldura_som.js?v=1"></script>
 <script>
 // MOLDURA (2026-11-20): o jogo roda aqui dentro; a tela cheia e desta pagina, entao nao sai quando o mapa ou a luta trocam
 window.JUX_MOLDURA=true;window.JUX_DEMO=true;
@@ -11,7 +12,7 @@ var ir=new URLSearchParams(location.search).get('ir');
 if(!ir||!/^[a-z0-9_]+[.]html([?#].*)?$/.test(ir)){var r='endgame';   // sem save: a tela de titulo (antes abria a vila ANTIGA)
   try{var s=JSON.parse(localStorage.getItem('jux_save')||'null');if(s&&REG.indexOf(s.local)>=0)r=(s.local==='vila'&&s.mundo2)?'praca':(window.JUX_DEMO&&/^(rio|cinzas|brasaria)$/.test(s.local))?'portao':s.local;}catch(e){}
   ir=r+'.html';}
-var f=document.getElementById('jogo');f.src=ir;
+var f=document.getElementById('jogo');if(window.JUX_SOM)JUX_SOM.ligaFrame(f);f.src=ir;   // (2026-12-07) musica do mapa e nevoa da troca na moldura
 try{history.replaceState(null,'',location.pathname);}catch(e){}
 f.addEventListener('load',function(){try{document.title=f.contentDocument.title||document.title;}catch(e){}try{f.contentWindow.focus();}catch(e){}});
 addEventListener('focus',function(){try{f.contentWindow.focus();}catch(e){}});

@@ -306,7 +306,7 @@ function importaDados(texto){{try{const d=JSON.parse(texto);
   }catch(e){aviso('Não consegui ler esse arquivo.','#ff9a9a');}}}
 const VOL_OPS=['mus','sfx','voz'];
 function acaoSalvar(i,dir){
-  if(SALVAR_OPS[i]==='Sair do jogo'){if(dir)return;try{salvaVila();}catch(e){}som(SOM.ui_vez,.5);setTimeout(()=>window.close(),150);return;}
+  if(SALVAR_OPS[i]==='Sair do jogo'){if(dir)return;try{salvaVila();}catch(e){}som(SOM.ui_vez,.5);setTimeout(()=>(window.top||window).close(),150);return;}
   if(i===3){const k=VEL_TEXTO.findIndex(v=>v[0]===OPC.texto),n=(Math.max(0,k)+(dir===-1?VEL_TEXTO.length-1:1))%VEL_TEXTO.length;OPC.texto=VEL_TEXTO[n][0];salvaOpc();som(SOM.ui_mover,.6);return;}
   if(i===4){OPC.tremor=!OPC.tremor;salvaOpc();som(SOM.ui_mover,.6);return;}
   if(i===5){OPC.camera=OPC.camera===false;salvaOpc();som(SOM.ui_mover,.6);aviso(OPC.camera===false?'Câmera da luta parada':'Câmera da luta se aproxima nos golpes',OPC.camera===false?'#ffb0b0':'#7dffa8');return;}   // (2026-12-05) camera que chega perto no golpe
