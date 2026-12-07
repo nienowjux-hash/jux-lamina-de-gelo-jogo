@@ -276,6 +276,11 @@ const AUDIOS_VIVOS=new Set();
   Object.defineProperty(HTMLMediaElement.prototype,'volume',{configurable:true,
     get(){return this._volPedido!==undefined?this._volPedido:d.get.call(this);},
     set(v){this._volPedido=v;AUDIOS_VIVOS.add(this);d.set.call(this,Math.max(0,Math.min(1,v*(VOL[tipoAudio(this)]??1)*ganhoArq(this))));}});
+  // (2026-12-07, 'volume de musica, efeitos e vozes ainda nao funciona certo') som que nunca teve o volume mexido (new Audio().play()
+  // direto) tocava sempre CHEIO, e o tipo (musica/efeito/voz) era decidido na hora do .volume, as vezes antes do arquivo (src). Agora
+  // TODO play() reaplica o volume do tipo com o arquivo ja definido e o VOL atual.
+  const P=HTMLMediaElement.prototype,play0=P.play;
+  P.play=function(){try{this.volume=this._volPedido!==undefined?this._volPedido:1;}catch(e){}return play0.apply(this,arguments);};
   setInterval(()=>{for(const a of AUDIOS_VIVOS)if(a.ended||(a.paused&&!a.loop&&tipoAudio(a)!=='mus'))AUDIOS_VIVOS.delete(a);},8000);})();   // musica pausada (Menu aberto) fica: o volume muda nela tambem
 // (2026-12-07, 'o aumento e diminuicao de som nao estao funcionando'): a musica do mapa agora nasce na MOLDURA (moldura_som.js),
 // outra janela, cujo <audio> nao passa pelo ajuste acima -> o volume da musica ficava sempre cheio. volDaqui(a) poe o mesmo
@@ -285,6 +290,7 @@ function volDaqui(a){try{const W=a.ownerDocument&&a.ownerDocument.defaultView;if
   const v0=a._volPedido!==undefined?a._volPedido:d.get.call(a);
   Object.defineProperty(a,'volume',{configurable:true,get(){return this._volPedido!==undefined?this._volPedido:d.get.call(this);},
     set(v){this._volPedido=v;AUDIOS_VIVOS.add(this);d.set.call(this,Math.max(0,Math.min(1,v*(VOL[tipoAudio(this)]??1)*ganhoArq(this))));}});
+  if(!a.__playDaqui){a.__playDaqui=true;const pl=W.HTMLMediaElement.prototype.play;a.play=function(){try{this.volume=this._volPedido!==undefined?this._volPedido:1;}catch(e){}return pl.apply(this,arguments);};}
   a.volume=v0;}catch(e){}return a;}
 function mudaVol(tipo,v){VOL[tipo]=Math.max(0,Math.min(1,Math.round(v*10)/10));try{localStorage.setItem('jux_vol',JSON.stringify(VOL));}catch(e){}
   for(const a of AUDIOS_VIVOS)if(a._volPedido!==undefined)a.volume=a._volPedido;   // reaplica (tocando ou pausado: a musica fica pausada com o Menu aberto)

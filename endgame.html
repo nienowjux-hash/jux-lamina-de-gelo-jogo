@@ -60,7 +60,8 @@ const bsa=document.getElementById('b_sair');if(location.protocol==='app:'){bsa.s
 const botoes=[bc,bn,bcm,bcr,bsa].filter(b=>!b.disabled&&b.style.display!=='none');let sel=0;
 function marca(i){sel=(i+botoes.length)%botoes.length;botoes.forEach((b,k)=>b.classList.toggle('sel',k===sel));}
 marca(0);botoes.forEach((b,k)=>b.addEventListener('mouseenter',()=>marca(k)));
-const mus=document.getElementById('mus');mus.volume=.45;let tocou=false;
+const mus=document.getElementById('mus');const VOLM=(()=>{try{const v=JSON.parse(localStorage.getItem('jux_vol')||'{}').mus;return v==null?1:+v;}catch(e){return 1;}})();mus.volume=.45*VOLM;   // (2026-12-07) respeita o volume de musica do menu Sistema
+let tocou=false;
 function liga(){if(tocou)return;tocou=true;mus.play().catch(()=>{tocou=false;});}
 addEventListener('pointerdown',liga);addEventListener('keydown',liga);
 function vai(url){document.body.style.transition='opacity .45s';document.body.style.opacity='0';
