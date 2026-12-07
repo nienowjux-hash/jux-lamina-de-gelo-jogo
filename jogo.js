@@ -338,7 +338,7 @@ function salvaJogo(){if(window.LAB_FIXO||window.__importou||window.__semSalvar||
     catch(e2){if(!window.__avisouCheio){window.__avisouCheio=true;try{(typeof aviso==='function'?aviso:alert)('Não foi possível salvar: o armazenamento do navegador está cheio.','#ff9a9a');}catch(_){}}}}
   try{if(typeof marcaPontos==='function')marcaPontos();}catch(e){}}   // as fotos dos pontos da historia (saves.js)
 function temSave(){try{return !!localStorage.getItem(SAVE_J);}catch(e){return false;}}
-function novoJogo(){try{localStorage.removeItem(SAVE_J);localStorage.removeItem('jux_progresso');localStorage.removeItem('jux_abertura_vista');}catch(e){}}
+function novoJogo(){try{localStorage.removeItem(SAVE_J);localStorage.removeItem('jux_progresso');localStorage.removeItem('jux_abertura_vista');['','_facil','_lenda'].forEach(d=>localStorage.removeItem('jux_corrida_fantasma'+d));}catch(e){}}
 const qtd=id=>JOGO.inv[id]||0;
 // saves antigos: luvas e botas eram acessorios. Sai do espaco de acessorio e vai para o espaco dele (ocupado: volta para a bolsa)
 function arrumaEquip(){const lista=[JOGO.equip,...Object.values(JOGO.equipDe||{})];

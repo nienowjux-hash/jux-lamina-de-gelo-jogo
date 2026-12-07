@@ -624,11 +624,14 @@ function crUltrapassa() {
 // FANTASMA DO RECORDE: grava o Jux a cada 0,1 s; o melhor tempo fica em localStorage e corre junto, transparente
 const crFantK = () => 'jux_corrida_fantasma' + (CR.dif === 'normal' ? '' : '_' + CR.dif);
 let CR_FANT = null;
+// o fantasma so vale se for do recorde DESTE save (jogo novo ou outro save = sem fantasma; senao aparecia recorde sem nunca ter corrido)
+function crRecSave() {const R = (typeof JOGO !== 'undefined' && JOGO && JOGO.corrida) || {}; return (R.recs || {})[CR.dif] || (CR.dif === 'normal' ? R.rec : null);}
 function crCarregaFantasma() {try {CR_FANT = JSON.parse(localStorage.getItem(crFantK()) || 'null');} catch (e) {CR_FANT = null;}}
+function crFantValido() {const rec = crRecSave(); return !!(CR_FANT && CR_FANT.p && rec && Math.abs((CR_FANT.t || 0) - rec) < .01);}
 crCarregaFantasma();
 function crGrava() {const J = crJux(); if (CR.tc >= CR.grava.length * .1) CR.grava.push([Math.round(J.x), Math.round(J.y - (J.z || 0) - (J.rampa ? J.rampa.z : 0)), J.ultF > 0 ? J.ultF : 0, J.ultFolha || 'jux']);}
 function crFantasmaPos() {
-  if (!CR_FANT || !CR_FANT.p || CR.fase === 'intro' || CR.fase === 'podio' || CR.fase === 'conta') return null;
+  if (!crFantValido() || CR.fase === 'intro' || CR.fase === 'podio' || CR.fase === 'conta') return null;
   const P = CR_FANT.p, i = Math.min(P.length - 2, Math.floor(CR.tc / .1)); if (i < 0) return null;
   const t = Math.min(1, CR.tc / .1 - i), a = P[i], b = P[i + 1] || a;
   return {x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, f: a[2], fo: CR_S[a[3]] ? a[3] : 'jux'};
