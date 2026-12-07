@@ -4213,7 +4213,7 @@ function desenha(){
   const npcs=[...(TICO2_D&&ticoNoAltar2()?[[TICO2.y,desenhaTico2]]:[]),...(SEG.ativo?[[SEG.y,desenhaSeguidor]]:[]),...(AQ2||M2?[]:VEND).map(v=>[v.y,()=>desenhaVendedor(v)]),...(CAO&&!AQ2?[[CAO.y,desenhaCao]]:[]),...(GATO&&!AQ2?[[GATO.y,desenhaGato]]:[]),...(AQ2?[]:ANDV).map(o=>[o.y,()=>desenhaAndarilho(o)]),...(BACON_L&&!AQ2?[[BACON_L.y,desenhaBaconLama]]:[]),...(AQ2?[]:GALS).map(g=>[g.y,()=>desenhaGalinha(g)]),...(BINM&&!AQ2?[[BINM.y,desenhaBinoMorador]]:[]),...(RAP?[[RAP.est==='dentro'||RAP.est==='espia'||RAP.est==='some'?RAP.boca.y-12:RAP.y,desenhaRaposa]]:[]),...(PAS&&!AQ2&&PAS.i.complete?PAS.b.flatMap(B=>B.p.map(p=>[p.y+(p.h>0?60:0),()=>desenhaPassaro(p,B)])):[]),...(AQ2?atq2Desenhos():[]),...(REP_V&&(AQ2||M2)?REP_V.r.map(c=>[c.y,()=>repolhoDesenha(c)]):[]),...(FATQ&&AQ2?FATQ.lugares.map((l,k)=>[l[3]?l[1]:1e9-3,()=>desenhaFogoAtq(k)]):[]),...(FUMQ&&AQ2?[[1e9-2,desenhaFumacaAtq]]:[]),...(FCH&&(!AQ2||FCH===FCZ)&&FCH.i.complete?FCH.m.filter(m=>m.a>=0).map(m=>[m.y,()=>desenhaMonte(m)]):[]),...(AQ2||M2?[]:FOGOS_V).map((f,i)=>[f.ordem||f.lugares[0][1],()=>desenhaFogoV(i)]),...PANOS_V.map(P=>[P.base,()=>desenhaPanoV(P)]),...(FUMV&&!AQ2&&!M2?[[FOGOS_V.length?FOGOS_V[0].lugares[0][1]-.5:FUMV.y,desenhaFumacaV]]:[]),...(CHAMV&&!AQ2?[[1e9,desenhaChaminesV]]:[]),[1e9-1,desenhaFaiscasB],[1e9-2,desenhaBolasV],...(MT&&MT.tufos&&MATO&&MATO.tufos?MT.tufos.map(u=>[u[1],()=>desenhaTufo(u)]):[]),...(ESPV?[[ESPV.y,desenhaEspadaAltar]]:[]),...(BAND_V&&!AQ2&&!M2?BAND_V.lugares.map((l,i)=>[l[1],()=>desenhaBandeiraV(i)]):[]),...(LANT_V&&!AQ2&&!M2?LANT_V.lugares.map((l,i)=>[341.6,()=>desenhaLanternaV(i)]):[]),...(AQ2?[]:!NA_VILA?[[REGIAO==='caverna2'?HAL_C2[1]:235,desenhaHalvardCaverna],...prep2Desenhos(),...prep3Desenhos(),...prep4Desenhos(),...rondaDesenhos(),...(typeof vidaNpcs==='function'?vidaNpcs():[]),...(typeof cacaDesenhos==='function'?cacaDesenhos():[])]:emAtaque()?[...ataqueDesenhos(),...atqMoradoresDesenhos()]:[[bacon.y,desenhaBacon],[tico.y,desenhaTico],[vovo.y,desenhaVovo],[borin.y,desenhaBorin],...ANDARILHOS.map(n=>[n.y,()=>desenhaAndarilho(n)]),...FIGURANTES.map(f=>[f.y,()=>desenhaFesta(f)]),...prepDesenhos(),...(BAN&&!mapaFesta()?BAN.lugares.map((l,i)=>[l[2]-6,()=>desenhaBandeira(i)]):[]),...(FOG&&!emManha()?FOG.lugares.map((l,i)=>[l[1],()=>desenhaFogo(i)]):[]),...(POS&&!mapaFesta()?POS.lugares.map((l,i)=>[l[1]+l[2]*1.6,()=>desenhaPoste(i)]):[])])].sort((a,b)=>a[0]-b[0]);   // quem esta atras do Jux vem antes
   for(const [y,f] of npcs)if(y<=hero.y)f();
   desenhaHeroi(ctx,1);desenhaBancoFrente();
-  const hb=[hero.x-20,hero.y-54,hero.x+20,hero.y];let escondido=false;
+  const hb=[hero.x-20,hero.y-54,hero.x+20,hero.y];let escondido=false,leve=PANOS_V.some(P=>hero.y<P.base&&hero.y>P.y&&hero.x+10>P.x&&hero.x-10<P.x+P.w);   // atras do pano do estandarte: silhueta fraca
   // frentes por cima do heroi: vao para uma camada separada e ganham um "buraco" transparente e suave em volta dele
   // (arvore, casa ou torre ficam meio transparentes so ali: da para ver o Jux inteiro sem perder o objeto)
   const tr=ctx.getTransform();octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,oc.width,oc.height);octx.setTransform(tr);
@@ -4222,10 +4222,12 @@ function desenha(){
   for(const f of FR){if(f.so_ataque&&!pintados2())continue;if(hyD>=baseF(f,hero.x)||(noAr&&f.baixa))continue;   // pulando a cerca baixa: ele passa POR CIMA dela
     
     if(hb[2]<f.x||hb[0]>f.x+f.w||hb[3]<f.y||hb[1]>f.y+f.h){desFrente(ctx,f);continue;}
+    if(f.fino){desFrente(ctx,f);if(cobre(f))leve=true;continue;}   // (2026-12-07) mastro fino: fica por cima do Jux e a silhueta azul vem FRACA (o poste aparece atraves dela)
     if(f.baixa||!cobre(f)){desFrente(ctx,f);continue;}
     desFrente(octx,f);escondido=true;}
   if(escondido&&hero.pulo>0&&CER){escondido=false;furo=0;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(oc,0,0);ctx.restore();}   // no ar: sem fantasma
-  if(escondido){
+  if(!escondido&&leve)furo=furo>.45?Math.max(.45,furo-.12):Math.min(.45,furo+.12);   // so mastro/pano na frente: silhueta fraca
+  else if(escondido){
     furo=Math.min(1,furo+.12);
     ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(oc,0,0);ctx.restore();   // o objeto inteiro, sem buraco (2026-11-25)
   }else furo=Math.max(0,furo-.12);
