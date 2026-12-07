@@ -46,7 +46,7 @@ const MINICHEFES = [
    rec:{exp:.5, gil:90, item:'presa_anciao', n:1, txt:'Presa do Ancião (acessório: ATQ +8, Crítico +4%), o Baú do Capitão, 90 gil e muita EXP'}},
   // MISSOES DE CACA (PLANO_TATICO.md parte 3, 2026-12-06): so aparece depois de aceitar o cartaz no quadro Procura-se da praca (caca.js).
   // Grukk fica na frente do acampamento goblin da trilha (trilha1), com dois saqueadores; ele e o primeiro (recebe a vida e a forca de chefe).
-  {id:'goblin_rei', regiao:'trilha1', nome:'Grukk, o Saqueador-Rei', tipo:'goblin_rei', tipos:['goblin_rei', 'goblin', 'goblin'], nv:7, hp:4.5, forca:1.3, exp:6, x:338, y:338,
+  {id:'goblin_rei', regiao:'trilha1', nome:'Grukk, o Saqueador-Rei', tipo:'goblin_rei', tipos:['goblin_rei', 'goblin', 'goblin'], nv:7, hp:4.5, forca:1.3, exp:6, x:378, y:346,   // (2026-12-07) em 338,338 ficava colado na palicada, com a sombra em cima das estacas e do cano ('continua ali bugado'): agora no chao livre, na beira da trilha
    cor:'#e0c060', musica:'chefe_grukk', caca:true, desenha:c => desenhaAlfaMapa(c),
    req:() => typeof JOGO === 'object' && (JOGO.cacas || {}).goblin_rei === 'aceita',
    pre:[['Grukk','PARADOS! Quem pisa na trilha do REI paga pedágio de pão!', 0],
