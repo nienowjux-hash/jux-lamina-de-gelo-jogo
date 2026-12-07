@@ -14,6 +14,8 @@ const CACAS = [
    premio: 'Coroa de Ossos do Grukk (elmo raro) e 260 gil', txt: 'Roubou onze carroças de pão da trilha. Usa um lobo branco de capa.'},
   {id: 'vesper', nome: 'Irmão Vesper, o Acólito Renegado', onde: 'Garganta Gelada, na frente da torre em ruínas', nv: 8,
    premio: 'Tomo Acorrentado de Vesper (acessório raro) e 300 gil', txt: 'Fugiu da Ordem do Eclipse com um livro proibido acorrentado. Quem passa perto dele perde a sombra por três dias.'},
+  {id: 'morcego_rei', nome: 'Guincho-Branco, o Morcego-Rei', onde: 'Caverna do Lobo, na beira do lago de gelo', nv: 9,
+   premio: 'Capa de Asa do Guincho-Branco (acessório raro) e 320 gil', txt: 'Do tamanho de um urso, cego e branco. Caça pelo som: derrubou três caçadores só com o grito. Vá em silêncio.'},
 ];
 const cacaEstado = id => (typeof chefeFeito === 'function' && chefeFeito(id)) ? 'feita' : ((JOGO.cacas || {})[id] === 'aceita' ? 'aceita' : 'nova');
 let cacaLivreFeito = false;

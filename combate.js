@@ -162,6 +162,12 @@ const TIPOS_INIMIGO={
     atk:n=>25+1.8*(n-1),atkm:n=>14+1.2*(n-1),def:n=>12+1.2*(n-1),defm:n=>10+1*(n-1),
     golpes:[{nome:'Machado do Rei',t:'f',poder:56,peso:5,est:['fraqueza',2,.3]},{nome:'Golpe de Coroa',t:'f',poder:38,peso:3,est:['atordoado',1,.2]},{nome:'Mão Real',rouba:2,peso:2}],
     drops:[['hipocao',.6],['pao_mel',.5],['eter',.3]]},
+  // CACA da Caverna (FICHA_CACA_MORCEGO.md, 2026-12-07): Guincho-Branco, o Morcego-Rei. Velho, cego, caca pelo som. Muito rapido.
+  // Resiste ao gelo (vive nele); fraco ao vento (as flechas do Felipe) e a luz. Golpes proprios na parte 2 (efeitos e sons).
+  morcego_rei:{nome:'Guincho-Branco, o Morcego-Rei',el:'gelo',reacao:{gelo:.6,vento:1.6,luz:1.4},fisico:1,magico:1,quebra:240,hp:.48,exp:.55,gil:.75,vel:1.45,
+    atk:n=>26+1.8*(n-1),atkm:n=>24+1.7*(n-1),def:n=>11+1.1*(n-1),defm:n=>13+1.2*(n-1),
+    golpes:[{nome:'Grito Sônico',t:'m',el:'vento',poder:42,peso:4,est:['atordoado',1,.25]},{nome:'Enxame',t:'f',poder:30,peso:3,est:['cego',2,.3]},{nome:'Mordida Sanguessuga',t:'f',poder:38,peso:3,est:['veneno',3,.3]}],
+    drops:[['hipocao',.6],['eter',.4],['cristal',.4]]},
   // CACA da Garganta (FICHA_CACA_VESPER.md, 2026-12-07): Irmao Vesper, acolito que fugiu da Ordem com um tomo proibido acorrentado.
   // Bate com o tomo na corrente (fisico), joga paginas negras (magia) e rouba a sombra (dreno). Fraco a luz e ao gelo.
   vesper:{nome:'Irmão Vesper, o Acólito Renegado',el:'trevas',reacao:{luz:1.6,gelo:1.3,trevas:.5},fisico:1,magico:.85,quebra:240,hp:.5,exp:.55,gil:.75,vel:1.2,

@@ -360,3 +360,6 @@ patins_loop, curva_raspa: sintetizados (ruído filtrado), feitos para o jogo
   montados no projeto com chain_03/chain_01/book_04/spell_01/spell_02 do "80 CC0 RPG SFX" (rubberduck, CC0, https://opengameart.org/content/80-cc0-rpg-sfx),
   "10 Book Page Flips" (StarNinjas, CC0, https://opengameart.org/content/10-book-page-flips), "Ghost Breath" (qubodup, CC0, https://opengameart.org/content/ghost-breath)
   e "Evil Laugh" (AntumDeluge, CC0, https://opengameart.org/content/evil-laugh), com tom mais grave e eco.
+- morcego_rei_guincho, morcego_grito (Grito Sônico), morcego_enxame (Enxame), morcego_mordida (Mordida Sanguessuga) — o Guincho-Branco, caça da Caverna (2026-12-07):
+  montados no projeto com "Bat Screeches" (AntumDeluge, CC0, https://opengameart.org/content/bat-screeches), "Dragon Flap" (VishwaJai, CC0,
+  https://opengameart.org/content/dragon-flap-0) e spell_02/creature_monster_02/creature_slime_01/03 do "80 CC0 RPG SFX" (rubberduck, CC0), mais graves e com eco.

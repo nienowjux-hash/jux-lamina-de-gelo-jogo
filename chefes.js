@@ -60,6 +60,20 @@ const MINICHEFES = [
      ['Jux','Pode ficar com ela. Sem rei, o bando só sabe correr.'],
      ['Bino','…E o pão volta pra vila.']],
    rec:{exp:.4, gil:260, item:'coroa_grukk', n:1, txt:'Coroa de Ossos do Grukk (elmo raro: ATQ +4, DEF +4, SOR +8), 260 gil e muita EXP'}},
+  // CACA da Caverna (FICHA_CACA_MORCEGO.md, 2026-12-07): o 3o cartaz. Na beira de gelo do lago subterraneo (caverna1, a direita), canto escondido.
+  {id:'morcego_rei', regiao:'caverna1', nome:'Guincho-Branco, o Morcego-Rei', tipo:'morcego_rei', tipos:['morcego_rei'], nv:9, hp:5, forca:1.4, exp:7.5, x:616, y:190,
+   cor:'#cfe6ff', musica:'chefe_morcego', fundo:'caverna', caca:true, desenha:c => desenhaAlfaMapa(c),
+   req:() => typeof JOGO === 'object' && (JOGO.cacas || {}).morcego_rei === 'aceita',
+   pre:[['✦','Lá no alto, uma coisa branca e enorme está pendurada de cabeça para baixo. Ela respira devagar.'],
+     ['Bino','…'],
+     ['Jux','(Sem barulho. Sem barulho…)'],
+     ['✦','Uma pedrinha rola do pé do Bino.'],
+     ['Guincho-Branco','KRRRIIIIIIII!', 0],
+     ['Jux','…Ótimo, Bino.']],
+   pos:[['✦','Da caverna sobe um silêncio que ninguém ouvia há anos. Só a asa branca ficou, presa no gelo.'],
+     ['Jux','Vamos antes que acorde outro.'],
+     ['Bino','…Tem outro?']],
+   rec:{exp:.42, gil:320, item:'asa_guincho', n:1, txt:'Capa de Asa do Guincho-Branco (acessório raro: VEL +6, ESQ +6, DEF +3), 320 gil e muita EXP'}},
   // CACA da Garganta (FICHA_CACA_VESPER.md, 2026-12-07): o 2o cartaz do quadro. Na frente da torre em ruinas do trecho 2, sozinho.
   {id:'vesper', regiao:'garganta2', nome:'Irmão Vesper, o Acólito Renegado', tipo:'vesper', tipos:['vesper'], nv:8, hp:5, forca:1.35, exp:7, x:405, y:255,
    cor:'#c9a6ff', musica:'chefe_vesper', fundo:'garganta_circulo', caca:true, desenha:c => desenhaAlfaMapa(c),
@@ -75,7 +89,7 @@ const MINICHEFES = [
    pos:[['✦','O tomo caiu fechado na neve. As sombras roubadas voltaram correndo para a Garganta.'],
      ['Jux','A Ordem queria esse livro de volta. Vai ficar querendo.'],
      ['Bino','…Livro pesado. Bom pra bater.']],
-   rec:{exp:.42, gil:300, item:'tomo_vesper', n:1, txt:'Tomo Acorrentado de Vesper (acessório raro: MAG +6, ESP +6, VEL +3), 300 gil e muita EXP'}},
+   rec:{exp:.42, gil:300, item:'tomo_vesper', n:1, txt:'Tomo Acorrentado de Vesper (acessório raro: ATQ.M +6, DEF.M +6, VEL +3), 300 gil e muita EXP'}},
   // TRILHA DAS CINZAS (Cap. 3, Parte A2, FICHA_CAP3_CINZAS.md): a caverna de lava em cima a esquerda, fora do caminho. Sem pistas:
   // chegar na boca da caverna ja pergunta se entra. Luta com fundo 'ninho' e musica propria (vao no jux_encontro: fundo, musica).
   {id:'mae_salamandra', regiao:'cinzas', nome:'Mãe-Salamandra', tipo:'mae_salamandra', nv:20, hp:5, forca:1.35, exp:7, x:244, y:232, cor:'#ff8a4a',

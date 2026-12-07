@@ -318,7 +318,7 @@ const FXC = (() => {
   function rajada(x0, y0, x1, y1, n) {for (let k = 0; k < (n || 4); k++) setTimeout(() => {const dy = R(-40, 40); corte((x0 + x1) / 2, (y0 + y1) / 2 + dy, Math.abs(x1 - x0) / 2, -2.9 + R(-.1, .1), -.25 + R(-.1, .1), 380);}, k * 50);}
 
   const ELEM = {lobo: 'neve', bolota: 'neve', bolotao: 'neve', skoll: 'neve', fenrir_prova: 'neve', presa: 'neve', goblin: 'terra', capitao: 'terra', goblin_rei: 'terra', lontra: 'agua',
-    acolito: 'sombra', vesper: 'sombra', sombra_borin: 'sombra', sombra_ingrid: 'sombra', sombra_oskar: 'sombra', morcego: 'sombra', salamandra: 'fogo', mae_salamandra: 'fogo',
+    acolito: 'sombra', vesper: 'sombra', morcego_rei: 'neve', sombra_borin: 'sombra', sombra_ingrid: 'sombra', sombra_oskar: 'sombra', morcego: 'sombra', salamandra: 'fogo', mae_salamandra: 'fogo',
     ignarok: 'fogo', ignarok_chefe: 'fogo', ignarok_f2: 'fogo', fuligem: 'fuligem', forjado: 'metal', agua_viva: 'agua', enguia: 'fogo', serpente: 'agua', serpente_f2: 'agua',
     caranguejo: 'agua', caramujo: 'vapor', piranha: 'agua', sapo_fervente: 'vapor'};
   // impacto de um material num ponto (corpo atingido em y, pes em chao)

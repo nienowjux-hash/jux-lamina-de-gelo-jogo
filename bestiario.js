@@ -66,6 +66,9 @@ const BESTIARIO = [
    desc:'O ferreiro, consumido pela Ordem. O martelo de sombra faz a terra tremer. Vencido, desmaia e volta a ser gente.',marcos:[]},
   {id:'sombra_ingrid', nome:'Sombra da Ingrid', el:'Trevas', fraco:'Luz', resiste:'Trevas', drops:'Nenhum', cor:'#d6a6ff',
    desc:'A cozinheira, consumida pela Ordem. A Sopa Amarga envenena e a Lágrima roxa cura os acólitos. Vencida, desmaia e volta a ser gente.',marcos:[]},
+  {id:'morcego_rei', nome:'Guincho-Branco, o Morcego-Rei', el:'Gelo', fraco:'Vento e Luz', resiste:'Gelo', drops:'Hi-Poção, Éter, Cristal', cor:'#cfe6ff',
+   desc:'Um morcego do tamanho de um urso, cego e branco de velho. Dorme pendurado no teto da Caverna do Lobo e caça pelo som. Até os lobos marcados evitam o canto dele.',
+   marcos:[[1,{exp:.2,gil:230,txt:'20% de um nível e 230 gil'}]]},
   {id:'vesper', nome:'Irmão Vesper, o Acólito Renegado', el:'Trevas', fraco:'Luz e Gelo', resiste:'Trevas', drops:'Éter, Hi-Poção, Cristal', cor:'#c9a6ff',
    desc:'Fugiu da Ordem do Eclipse com um tomo proibido preso numa corrente. Rouba a sombra de quem passa pela Garganta. A própria Ordem quer ele de volta.',
    marcos:[[1,{exp:.2,gil:220,txt:'20% de um nível e 220 gil'}]]},
@@ -85,7 +88,7 @@ const BESTIARIO = [
    desc:'O lobo preso nas correntes da Ordem. Ele não queria lutar.',
    marcos:[[1,{exp:.3,gil:500,titulo:'Libertador do Alfa',txt:'30% de um nível, 500 gil e o título Libertador do Alfa'}]]},
 ];
-const BESTA_CHEFES = new Set(['skoll', 'presa', 'bolotao', 'capitao', 'goblin_rei', 'vesper', 'serpente', 'mae_salamandra', 'fenrir_prova', 'sombra_oskar', 'sombra_borin', 'sombra_ingrid']);   // lutas unicas
+const BESTA_CHEFES = new Set(['skoll', 'presa', 'bolotao', 'capitao', 'goblin_rei', 'vesper', 'morcego_rei', 'serpente', 'mae_salamandra', 'fenrir_prova', 'sombra_oskar', 'sombra_borin', 'sombra_ingrid']);   // lutas unicas
 const benta = id => ((JOGO.besta || {})[id] || 0) + (id === 'ignarok' ? ((JOGO.besta || {}).ignarok_chefe || 0) : 0);
 const bestaVisivel = () => BESTIARIO.filter(b => benta(b.id) > 0);
 const titulosBesta = () => Object.values(JOGO.titulos || {});
@@ -110,7 +113,7 @@ function colheBestiario() {
 const VIVE_BESTA = {
   lobo: 'Trilha, Garganta, Vale, Caverna e Pico', bolota: 'Trilha, Garganta e Vale', goblin: 'Trilha, Garganta, Vale e Caverna',
   acolito: 'Trilha, Garganta, Caverna e Pico (depois que a Ordem aparece)', ignarok: 'Invernália: a fenda do altar, na noite do ataque (Capítulo 2)', skoll: 'Caverna: a câmara do Alfa (chefe)', presa: 'Vale dos Lobos: a toca (chefe)',
-  bolotao: 'Trilha: o lago congelado (chefe)', capitao: 'Garganta: o acampamento (chefe)', goblin_rei: 'Trilha: procurado no quadro da praça (caça)', vesper: 'Garganta: procurado no quadro da praça (caça)',
+  bolotao: 'Trilha: o lago congelado (chefe)', capitao: 'Garganta: o acampamento (chefe)', goblin_rei: 'Trilha: procurado no quadro da praça (caça)', vesper: 'Garganta: procurado no quadro da praça (caça)', morcego_rei: 'Caverna do Lobo: procurado no quadro da praça (caça)',
   sombra_oskar: 'Invernália, na noite do ataque', sombra_borin: 'Invernália, na noite do ataque', sombra_ingrid: 'Invernália, na noite do ataque',
   piranha: 'O rio (Capítulo 3)', agua_viva: 'O rio (Capítulo 3)', lontra: 'O rio (Capítulo 3)', caranguejo: 'O rio (Capítulo 3)', enguia: 'O rio (Capítulo 3)',
   sapo_fervente: 'O rio (Capítulo 3)', caramujo: 'O rio (Capítulo 3)', morcego: 'O rio (Capítulo 3)', serpente: 'O rio (chefe, Capítulo 3)',

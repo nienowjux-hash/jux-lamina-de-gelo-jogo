@@ -12,7 +12,7 @@ const FXI = window.JUX_FXI || {}, FXI_IMG = {};
 for (const k in FXI) { const im = new Image(); im.src = FXI[k].atlas; FXI_IMG[k] = im; }
 // 5C-5 (2026-12-03, 'o barulho e os poderes dos acolitos ficaram muito feios'): no modo realista (FXC) estes golpes eram trocados
 // pelo efeito generico por codigo. Os do ataque (acolito e Sombras) usam SEMPRE a folha desenhada
-const FXI_SEMPRE = new Set(['esfera_trevas', 'drenar_cristal', 'toque_vazio', 'lamento', 'abraco_sombra', 'tora_medo', 'martelada_sombra', 'sopa_amarga', 'lagrima_roxa', 'grukk_machado', 'grukk_coroa', 'grukk_saque', 'vesper_corrente', 'vesper_pagina', 'vesper_sombra']);
+const FXI_SEMPRE = new Set(['esfera_trevas', 'drenar_cristal', 'toque_vazio', 'lamento', 'abraco_sombra', 'tora_medo', 'martelada_sombra', 'sopa_amarga', 'lagrima_roxa', 'grukk_machado', 'grukk_coroa', 'grukk_saque', 'vesper_corrente', 'vesper_pagina', 'vesper_sombra', 'morcego_grito', 'morcego_enxame', 'morcego_mordida']);
 function fxiPlay(nome, x, y, ms, o) {
   if (FXI_SEMPRE.has(nome) && FXI[nome]) return fxiDesenhada(nome, x, y, ms, o);
   return fxiPlay0(nome, x, y, ms, o);
@@ -104,6 +104,20 @@ const EFX_INIM = {
     prep(e) {som('vesper_risada', .55);},
     hit(e, g) {const a = alvoHeroi(); som('vesper_sombra', .9);
       if (!fxiPlay('vesper_sombra', a.x - 70, a.y + 10, 1100, {escala: 1.15})) fxFaiscas(a.x, a.y, 10, {cor: '150,170,255', vel: 420});}},
+  // ---------------- Guincho-Branco, o Morcego-Rei (caça da Caverna, FICHA_CACA_MORCEGO.md, 2026-12-07): folhas e sons morcego_* só dele ----------------
+  'Grito Sônico': {
+    prep(e) {som('morcego_rei_guincho', .6);},
+    hit(e, g) {const a = alvoHeroi(); som('morcego_grito', 1);
+      if (fxiPlay('morcego_grito', a.x - 60, a.y, 1000, {escala: 1.2})) {setTimeout(() => {shake = Math.max(shake, 12); fxFaiscas(a.x, a.y, 10, {cor: '190,225,255', vel: 520});}, 380); return;}
+      shake = Math.max(shake, 10);}},
+  'Enxame': {
+    hit(e, g) {const a = alvoHeroi(); som('morcego_enxame', .95); setTimeout(() => som('morcego_enxame', .6), 420);
+      if (!fxiPlay('morcego_enxame', a.x - 20, a.y - 10, 1200, {escala: 1.2})) fxFaiscas(a.x, a.y, 10, {cor: '170,170,210', vel: 460});}},
+  'Mordida Sanguessuga': {
+    prep(e) {som('morcego_rei_guincho', .45);},
+    hit(e, g) {const a = alvoHeroi(); som('morcego_mordida', 1);
+      if (fxiPlay('morcego_mordida', a.x - 40, a.y - 10, 900, {escala: 1.1})) {shake = Math.max(shake, 8); return;}
+      fxFaiscas(a.x, a.y, 10, {cor: '200,30,50', vel: 480});}},
   // ---------------- Lobo da Geada (marcado pelo Eclipse) ----------------
   'Mordida': {
     hit() { const a = alvoHeroi(); som('lobo_mordida', .7);
