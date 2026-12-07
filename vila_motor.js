@@ -1390,7 +1390,8 @@ function r2Desenhos(){if(REGIAO!=='floresta')return [];const L=[];
 const R3_ING=[574,163],R3_JUX=[556,172];
 const r3={fase:'',t:0};
 const ingridNoite=()=>NOVO2&&REGIAO==='casas'&&noite2();
-const R3_SEQ=[[0,.7],[1,.8],[2,1.0],[3,.5],[4,.45],[5,.45],[4,.45],[5,.45],[6,1.0],[7,.9],[8,.9],[9,1.1],[10,1.0],[11,1.1]];
+// (2026-12-06) o quadro 6 (prova, com DUAS colheres) saiu: ela ergue a colher (3) no lugar
+const R3_SEQ=[[0,.7],[1,.8],[2,1.0],[3,.5],[4,.45],[5,.45],[4,.45],[5,.45],[3,1.0],[7,.9],[8,.9],[9,1.1],[10,1.0],[11,1.1]];
 function r3Abre(id){if(id!=='ingrid'||!ingridNoite()||!rondaAtiva()||r3.fase)return false;
   if(!rondaFeita('frutas'))return false;   // ainda sem frutinhas: a fala de festa (pede as frutinhas da floresta)
   hero.alvo=null;hero.pontoAlvo=null;
@@ -3486,7 +3487,7 @@ const CENAS_PRECO=[
 ];
 for(const [k,f] of [['pr1a','1_aurora'],['pr2t','2_tico'],['pr2h','2_halvard'],['pr3i','3_ignarok'],['pr3j','3_jux'],['pr5t','5_tico'],['pr5ha','5_halvard_a'],['pr5hb','5_halvard_b'],['pr5j','5_jux'],['pr5hc','5_halvard_c'],['pr5b','5_bino'],
   ['pr6a','6_aurora'],['pr6ja','6_jux_a'],['pr6jb','6_jux_b'],['pr6jc','6_jux_c']])VOZES[k]=arqV('assets/cine_preco/voz_preco_'+f);
-const IMG_PRECO=imgsFilme(CENAS_PRECO.map(c=>'assets/cine_preco2/'+c.img+'.jpg'));   // (2026-12-04) as 6 cenas refeitas no altar novo (ref/preco_cine2)
+const IMG_PRECO=imgsFilme(CENAS_PRECO.map(c=>'assets/cine_preco2/'+c.img+'.jpg?v=sb1'));   // (2026-12-04) as 6 cenas refeitas no altar novo (ref/preco_cine2)
 if(REGIAO==='vila'&&location.hash.split('?')[0]==='#cine_preco')setTimeout(()=>tocaFilme(CENAS_PRECO,IMG_PRECO,()=>{}),1500);   // lab: so o filme
 // depois do filme: o Halvard morreu (some do jogo para sempre) e a historia segue para a Parte E
 function precoFim(){JOGO.cap2.halvardMorreu=true;JOGO.cap2.preco=true;salvaJogo();

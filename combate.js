@@ -162,6 +162,12 @@ const TIPOS_INIMIGO={
     atk:n=>25+1.8*(n-1),atkm:n=>14+1.2*(n-1),def:n=>12+1.2*(n-1),defm:n=>10+1*(n-1),
     golpes:[{nome:'Machado do Rei',t:'f',poder:56,peso:5,est:['fraqueza',2,.3]},{nome:'Golpe de Coroa',t:'f',poder:38,peso:3,est:['atordoado',1,.2]},{nome:'Mão Real',rouba:2,peso:2}],
     drops:[['hipocao',.6],['pao_mel',.5],['eter',.3]]},
+  // CACA da Garganta (FICHA_CACA_VESPER.md, 2026-12-07): Irmao Vesper, acolito que fugiu da Ordem com um tomo proibido acorrentado.
+  // Bate com o tomo na corrente (fisico), joga paginas negras (magia) e rouba a sombra (dreno). Fraco a luz e ao gelo.
+  vesper:{nome:'Irmão Vesper, o Acólito Renegado',el:'trevas',reacao:{luz:1.6,gelo:1.3,trevas:.5},fisico:1,magico:.85,quebra:240,hp:.5,exp:.55,gil:.75,vel:1.2,
+    atk:n=>24+1.7*(n-1),atkm:n=>30+2*(n-1),def:n=>11+1.1*(n-1),defm:n=>16+1.3*(n-1),
+    golpes:[{nome:'Corrente do Tomo',t:'f',poder:50,peso:5,est:['lento',2,.3]},{nome:'Página Negra',t:'m',el:'trevas',poder:40,peso:3,est:['silencio',2,.3]},{nome:'Roubo de Sombra',t:'m',el:'trevas',poder:30,peso:2,est:['cego',2,.35],semJux:true}],
+    drops:[['eter',.7],['hipocao',.5],['cristal',.4]]},
   // MINI-CHEFE do Vale dos Lobos (CHEFE_PRESA_ANCIA.md): lobo anciao livre. Sopro, Uivo, Investida e a fase 2 ficam em presaEspecial() (index.html)
   presa:{nome:'Presa-Antiga, o Lobo Ancião',el:'gelo',reacao:{gelo:.5},fisico:1,magico:1,quebra:280,hp:.46,exp:.5,gil:.5,vel:1.15,
     atk:n=>28+2*(n-1),atkm:n=>20+1.4*(n-1),def:n=>15+1.4*(n-1),defm:n=>12+1.1*(n-1),

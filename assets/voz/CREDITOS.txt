@@ -17,3 +17,5 @@ Voz nova do Borin nas cenas (2026-12-04): assets/cine_partida/voz_partida_p1_bor
 fin_ing_*, sombra_ingrid_abre/meio (assets/voz, finalização e luta da Sombra da Ingrid) — gravações do usuário (2026-12-04, voz nova da Ingrid), silêncio cortado e volume igualado (tools/voz_fin_sombras.py).
 voz_ataque_4_ingrid (assets/cine_ataque) — (2026-12-04) gravação do usuário com a voz nova da Ingrid; a antiga ficou em voz_ataque_4_ingrid_v1.
 voz_preco_3_ignarok (assets/cine_preco, o '…QUEIMA.' do Ignarok em O preço) — AivisSpeech: 阿井田 茂 (Aida Shigeru), estilo Heavy (AivisHub; licença ACML 1.0), '…燃えろ。', gerado por tools/voz_preco_ignarok.py (amostra C): mais grave, rosnado uma oitava abaixo e eco
+fin_gru_1_grukk, fin_gru_2_grukk, fin_gru_g1_grukk, fin_gru_g2_grukk (assets/voz, finalização brutal do Grukk, 2026-12-06) — gerados pelo usuário; silêncio cortado e volume igualado. Voz só do Grukk.
+fin_gru_3_jux, fin_gru_4_bino (assets/voz, finalização do Grukk) — gravações do usuário (2026-12-06), silêncio cortado e volume igualado.

@@ -88,7 +88,8 @@ function desenhaTelaCozinha() {
       quebra('Normal: ' + ITENS[sel].desc, '#e8f6ff'); ly += 8; quebra('★ Caprichado: ' + ITENS[sel + '_cap'].desc, '#ffd36a');}
     texto('ENTER: cozinhar · ▲▼: escolher · ESC: sair', x + w - 24, y + h - 11, 13, 'rgba(255,255,255,.6)', 'right');
   } else {
-    const fimQ = z.fase === 'fim' ? (z.t < .9 ? 6 : z.t < 1.7 ? (z.cap ? 7 : 3) : 9) : z.anim ? z.anim.q : (Math.floor(z.t * 2.5) % 2 ? 4 : 5);
+    // (2026-12-06, 'ta errado essa ultima imagem da Ingrid') o quadro 6 (prova) tem DUAS colheres (uma na boca, outra na mao): saiu da sequencia
+    const fimQ = z.fase === 'fim' ? (z.t < .9 ? 3 : z.t < 1.7 ? (z.cap ? 7 : 5) : 9) : z.anim ? z.anim.q : (Math.floor(z.t * 2.5) % 2 ? 4 : 5);
     desenhaCenaCoz(cx, cy, cw, chh, fimQ);
     const lx = cx + cw + 16, lw = x + w - 18 - lx, it = ITENS[z.prato];
     textoCabe('Cozinhando: ' + it.nome, lx, y + 74, 18, '#fff', lw - 10);   // nomes longos (Ensopado, Torta) nao passam da borda

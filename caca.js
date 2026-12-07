@@ -4,7 +4,7 @@
 'use strict';
 // (2026-12-06, 'o quadro de caçadas tá bugado') antes ficava colado no pilar de pedra e no banco e era desenhado por cima de tudo:
 // agora fica no chao livre na frente do banco, com colisao e na ordem de profundidade dos bonecos (cacaDesenhos -> lista npcs)
-const CACA_PONTO = {praca: {x: 262, y: 234, r: 30}};   // x,y = pe do poste do quadro (2026-12-06: 238 -> 262, encostava na lanterna de pedra)
+const CACA_PONTO = {praca: {x: 160, y: 218, r: 30}};   // x,y = pe do poste do quadro (2026-12-06: no chao aberto entre a barraca, a lanterna e o banco; em 262 os galhos da arvore sem folhas passavam por cima)
 // so aparece depois que o Bino entra no time (pedido 2026-12-06)
 const cacaLiberada = () => typeof JOGO === 'object' && !!(JOGO.bino && JOGO.bino.ativo)
   && !((typeof ataque2 === 'function' && ataque2()) || (typeof emAtaque === 'function' && emAtaque()));   // na vila em ataque o quadro some
@@ -12,6 +12,8 @@ const CACA_BLOQ = P => [P.x - 30, P.y - 8, P.x + 30, P.y + 3];
 const CACAS = [
   {id: 'goblin_rei', nome: 'Grukk, o Saqueador-Rei', onde: 'Trilha da Floresta, no acampamento goblin', nv: 7,
    premio: 'Coroa de Ossos do Grukk (elmo raro) e 260 gil', txt: 'Roubou onze carroças de pão da trilha. Usa um lobo branco de capa.'},
+  {id: 'vesper', nome: 'Irmão Vesper, o Acólito Renegado', onde: 'Garganta Gelada, na frente da torre em ruínas', nv: 8,
+   premio: 'Tomo Acorrentado de Vesper (acessório raro) e 300 gil', txt: 'Fugiu da Ordem do Eclipse com um livro proibido acorrentado. Quem passa perto dele perde a sombra por três dias.'},
 ];
 const cacaEstado = id => (typeof chefeFeito === 'function' && chefeFeito(id)) ? 'feita' : ((JOGO.cacas || {})[id] === 'aceita' ? 'aceita' : 'nova');
 let cacaLivreFeito = false;

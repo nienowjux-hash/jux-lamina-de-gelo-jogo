@@ -12,7 +12,7 @@ const FXI = window.JUX_FXI || {}, FXI_IMG = {};
 for (const k in FXI) { const im = new Image(); im.src = FXI[k].atlas; FXI_IMG[k] = im; }
 // 5C-5 (2026-12-03, 'o barulho e os poderes dos acolitos ficaram muito feios'): no modo realista (FXC) estes golpes eram trocados
 // pelo efeito generico por codigo. Os do ataque (acolito e Sombras) usam SEMPRE a folha desenhada
-const FXI_SEMPRE = new Set(['esfera_trevas', 'drenar_cristal', 'toque_vazio', 'lamento', 'abraco_sombra', 'tora_medo', 'martelada_sombra', 'sopa_amarga', 'lagrima_roxa', 'grukk_machado', 'grukk_coroa', 'grukk_saque']);
+const FXI_SEMPRE = new Set(['esfera_trevas', 'drenar_cristal', 'toque_vazio', 'lamento', 'abraco_sombra', 'tora_medo', 'martelada_sombra', 'sopa_amarga', 'lagrima_roxa', 'grukk_machado', 'grukk_coroa', 'grukk_saque', 'vesper_corrente', 'vesper_pagina', 'vesper_sombra']);
 function fxiPlay(nome, x, y, ms, o) {
   if (FXI_SEMPRE.has(nome) && FXI[nome]) return fxiDesenhada(nome, x, y, ms, o);
   return fxiPlay0(nome, x, y, ms, o);
@@ -24,7 +24,7 @@ function fxiPlay0(nome, x, y, ms, o) {
 }
 function fxiDesenhada(nome, x, y, ms, o) {
   const I = FXI[nome], im = FXI_IMG[nome]; if (!I || !im) return false; o = o || {}; const esc = o.escala || 1;
-  fxAdd(FX.mundo, ms, (c, k) => { if (!im.complete) return; const de = o.de || 0, q = Math.min(I.n - 1, de + Math.floor(k * (I.n - de)));   // de = primeiro quadro (toca so o fim da folha)
+  fxAdd(FX.mundo, ms, (c, k) => { if (!im.complete) return; const de = o.de || 0, ate = o.ate != null ? o.ate : I.n - 1, q = Math.min(ate, de + Math.floor(k * (ate + 1 - de)));   // ate = ultimo quadro (Vesper: so a mao, sem a sombra)   // de = primeiro quadro (toca so o fim da folha)
     const kv = o.fim ? Math.min(1, k / o.fim) : k;   // fim = parte do tempo gasta viajando; depois fica parado
     c.save(); c.translate(o.x1 != null ? x + (o.x1 - x) * kv : x, o.y1 != null ? y + (o.y1 - y) * kv : y); if (o.rot) c.rotate(o.rot); c.scale((o.flip ? -1 : 1) * esc, esc);
     c.globalAlpha = o.alpha == null ? 1 : o.alpha; c.imageSmoothingEnabled = false;
@@ -91,6 +91,19 @@ const EFX_INIM = {
   'Mão Real': {
     hit(e, g) {const a = alvoHeroi(); som('grukk_saque', .85); setTimeout(() => som('grukk_risada', .7), 650);
       if (!fxiPlay('grukk_saque', a.x - 60, a.y - 10, 1000, {escala: 1.15})) fxFaiscas(a.x, a.y, 10, {cor: '255,215,120', vel: 500});}},
+  // ---------------- Irmão Vesper, o Acólito Renegado (caça da Garganta, FICHA_CACA_VESPER.md, 2026-12-07): folhas e sons vesper_* só dele ----------------
+  'Corrente do Tomo': {
+    prep(e) {som('vesper_risada', .7);},
+    hit(e, g) {const a = alvoHeroi(); som('vesper_corrente', .95);
+      if (fxiPlay('vesper_corrente', a.x - 90, a.y, 900, {escala: 1.15})) {setTimeout(() => {fxFaiscas(a.x, a.y, 12, {cor: '190,120,255', vel: 560}); shake = Math.max(shake, 10);}, 330); return;}
+      fxFaiscas(a.x, a.y, 12, {cor: '190,120,255', vel: 520}); shake = Math.max(shake, 9);}},
+  'Página Negra': {
+    hit(e, g) {const a = alvoHeroi(); som('vesper_pagina', .9);
+      if (!fxiPlay('vesper_pagina', a.x - 40, a.y - 20, 1000, {escala: 1.15})) fxFaiscas(a.x, a.y, 10, {cor: '190,120,255', vel: 480});}},
+  'Roubo de Sombra': {
+    prep(e) {som('vesper_risada', .55);},
+    hit(e, g) {const a = alvoHeroi(); som('vesper_sombra', .9);
+      if (!fxiPlay('vesper_sombra', a.x - 70, a.y + 10, 1100, {escala: 1.15})) fxFaiscas(a.x, a.y, 10, {cor: '150,170,255', vel: 420});}},
   // ---------------- Lobo da Geada (marcado pelo Eclipse) ----------------
   'Mordida': {
     hit() { const a = alvoHeroi(); som('lobo_mordida', .7);

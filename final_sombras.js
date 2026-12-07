@@ -34,7 +34,10 @@
     if (!he) he = 230;
     const hb = (typeof BINO_D !== 'undefined' && BINO_D) ? mede(k => drawHero(k, 450, 820, 2, {flip: true, anim: 'parado', at: 0, bino: true})) : 0;
     const s = {[FJ]: (hj || 190) / FB[FJ].ref, _hb: hb || 210, _he: he};
-    if (FE) s[FE] = he / FB[FE].ref; if (FBn) s[FBn] = (hb || 210) / FB[FBn].ref; return s;}
+    if (FE) s[FE] = he / FB[FE].ref; if (FBn) s[FBn] = (hb || 210) / FB[FBn].ref;
+    // QUADROS DO MEIO (2026-12-06, 'deixar bem mais fluida'): folhas <nome>_entre na MESMA escala (medido: o lenhador em pe 265 x 270 px)
+    if (FE && FB[FE + '_entre']) s[FE + '_entre'] = s[FE] * .985; if (FB[FJ + '_entre']) s[FJ + '_entre'] = s[FJ];
+    return s;}
   const meia = (folha, f) => {const r = FB[folha].q[f]; return Math.max(r[4], r[2] - r[4]) * sc[folha];};
   const frente = (folha, f) => {const r = FB[folha].q[f]; return (r[2] - r[4]) * sc[folha];};   // do meio ate a ponta da frente (o lado que olha)
 
@@ -46,19 +49,22 @@
   // pouquinho; logo depois da troca de quadro o corpo ainda 'assenta' (um quique pequeno que some), como se viesse do movimento
   function vida(F, agora) {const t = agora / 1000, desde = F._tt ? (agora - F._tt) / 1000 : 9, assenta = desde < .35 ? Math.sin(desde / .35 * Math.PI) * .03 * (1 - desde / .35) : 0;
     return {sy: 1 + .012 * Math.sin(t * 2.6 + (F._fase || 0)) - assenta, dx: .9 * Math.sin(t * 1.3 + (F._fase || 0))};}
-  function pose(c, F, folha, x, y, alpha, sy, flip) {const agora = performance.now(), V_ = vida(F, agora), chave = folha + ':' + F.f;
+  // f >= 100: o quadro (f - 100) da folha de QUADROS DO MEIO (<folha>_entre), quando ela existe
+  const fol = (folha, f) => f >= 100 && FB[folha + '_entre'] ? [folha + '_entre', f - 100] : [folha, f];
+  function pose(c, F, folha0, x, y, alpha, sy, flip) {const [folha, fq] = fol(folha0, F.f); const agora = performance.now(), V_ = vida(F, agora), chave = folha + ':' + fq;
     if (F._fa !== chave) {F._ant = F.rapido ? null : F._fa; F._tt = agora; F._fa = chave;}
     const k0 = F._ant ? Math.min(1, (agora - F._tt) / FUSAO) : 1, k = k0 * k0 * (3 - 2 * k0), al = alpha == null ? 1 : alpha;
-    if (k < 1) {const [fo, ff] = F._ant.split(':'); quadro(c, fo, +ff, x + V_.dx, y, sc[fo], al * (1 - k), (sy || 1) * V_.sy, flip); quadro(c, folha, F.f, x + V_.dx, y, sc[folha], al * Math.min(1, .35 + k * 1.4), (sy || 1) * V_.sy, flip); return;}
-    quadro(c, folha, F.f, x + V_.dx, y, sc[folha], al, (sy || 1) * V_.sy, flip);}
+    if (k < 1) {const [fo, ff] = F._ant.split(':'); quadro(c, fo, +ff, x + V_.dx, y, sc[fo], al * (1 - k), (sy || 1) * V_.sy, flip); quadro(c, folha, fq, x + V_.dx, y, sc[folha], al * Math.min(1, .35 + k * 1.4), (sy || 1) * V_.sy, flip); return;}
+    quadro(c, folha, fq, x + V_.dx, y, sc[folha], al, (sy || 1) * V_.sy, flip);}
   // a folha dos dois juntos, com a mesma troca suave de quadro (FUSAO)
   function quadroLev(c, L, alpha) {const agora = performance.now(), chave = FL + ':' + L.f;
     if (L._fa !== chave) {L._ant = L._fa; L._tt = agora; L._fa = chave;}
     // (2026-12-04, 'suavizar melhor as trocas'): troca mais longa (~0,45 s) e cruzada de verdade: o quadro novo entra subindo e o velho
     // sai descendo, com uma curva macia (sem o quadro novo aparecer inteiro de uma vez por cima)
-    const k0 = L._ant ? Math.min(1, (agora - L._tt) / (FUSAO * 1.5)) : 1, k = k0 * k0 * (3 - 2 * k0);
-    if (k < 1) {quadro(c, FL, +L._ant.split(':')[1], LEV.x, LEV.y, LEV.s, alpha * (1 - k), 1, false); quadro(c, FL, L.f, LEV.x, LEV.y, LEV.s, alpha * Math.min(1, k * 1.7), 1, false); return;}
-    quadro(c, FL, L.f, LEV.x, LEV.y, LEV.s, alpha, 1, false);}
+    // (2026-12-07, 'muito travado quando o Bino levanta ele'): troca mais curta (~0,3 s) e o par nunca fica parado: respira e balanca de leve
+    const k0 = L._ant ? Math.min(1, (agora - L._tt) / (LEV.fusao || FUSAO * 1.5)) : 1, k = k0 * k0 * (3 - 2 * k0), V_ = vida(L, agora), x = LEV.x + V_.dx * 1.4;
+    if (k < 1) {quadro(c, FL, +L._ant.split(':')[1], x, LEV.y, LEV.s, alpha * (1 - k), V_.sy, false); quadro(c, FL, L.f, x, LEV.y, LEV.s, alpha * Math.min(1, k * 1.7), V_.sy, false); return;}
+    quadro(c, FL, L.f, x, LEV.y, LEV.s, alpha, V_.sy, false);}
   function sombra(c, x, y, rx, a) {c.save(); c.globalAlpha = a == null ? 1 : a; c.fillStyle = 'rgba(10,20,60,.35)'; c.beginPath(); c.ellipse(x, y + 4, rx, rx * .17, 0, 0, 7); c.fill(); c.restore();}
 
   // ESTILHACOS (2026-12-04, 'quando o Jux parte o tronco, voar estilhacos para todo lado'): lascas da tora de sombra (escuras com a
@@ -150,7 +156,7 @@
       const resp = 1 + Math.sin(performance.now() / 280) * .012, yy = F.y - (F.lift || 0) + (F.dip || 0);
       // RASTRO no salto (fluidez): copias apagadas das ultimas posicoes
       const H = F.hist || (F.hist = []); if (F.rastro) {H.push([F.x, yy, F.f]); if (H.length > 6) H.shift();} else H.length = 0;
-      for (let i = 0; i < H.length - 1; i += 2) quadro(c, FJ, H[i][2], H[i][0], H[i][1], sc[FJ], .1 + .05 * i, resp, true);
+      for (let i = 0; i < H.length - 1; i += 2) {const [fo_, fq_] = fol(FJ, H[i][2]); quadro(c, fo_, fq_, H[i][0], H[i][1], sc[fo_], .1 + .05 * i, resp, true);}
       pose(c, F, FJ, F.x, yy, aJ, resp, true);},
     frente(c, dt) {dt = Math.min(.05, dt || .016);
       geloPasso(c, dt); efeitosPasso(c, dt); lascasPasso(c, dt);
@@ -180,7 +186,9 @@
       e.fin = {f: 0, jx: 0, jy: 0, hit: 0, tr: 0}; e.alpha = 1;
       J.fin = {f: 0, x: J.x - (J.lunge || 0), y: J.y};
       if (B) B.fin = {f: 0, x: B.x - (B.lunge || 0), y: B.y};
-      const liga = f => {if (J.fin) J.fin.f = f;}, ligaB = f => {if (B && B.fin) B.fin.f = f;};
+      // QUADROS DO MEIO (2026-12-07): com a folha jux_<chefe>_entre, cada pose nova passa antes pelo desenho do meio (100 + n) por ~170 ms
+      const liga = f => {if (!J.fin || J.fin.f === f || J.fin.f === 100 + f) return;
+        if (f < 100 && FB[FJ + '_entre'] && FB[FJ + '_entre'].q[f]) {J.fin.f = 100 + f; setTimeout(() => {if (J.fin && J.fin.f === 100 + f) J.fin.f = f;}, 170);} else J.fin.f = f;}, ligaB = f => {if (B && B.fin) B.fin.f = f;};
       const anda = (A, x, y, ms, ease) => {if (!A || !A.fin) return Promise.resolve(); A.fin.anda = x < A.fin.x ? 1 : -1; A.fin.t0 = performance.now();
         return Promise.all([tween(A.fin, 'x', x, ms, ease || eio), tween(A.fin, 'y', y, ms, ease || eio)]).then(() => {if (A.fin) A.fin.anda = 0;});};
       if (typeof banner === 'function') banner('Finalização!');
@@ -202,12 +210,15 @@
       F.tr = 1.6; S('som_oskar_lamento', .9); await fala(e, 'EU NÃO CONSIGO… LARGAR…!', 1300, 'fin_osk_1_oskar'); F.tr = 0;   // (2026-12-04: no mundo novo o Oskar e lenhador; nao ha mais tambor)
       for (const [ergue, bate, forca] of [[1, 2, 8], [3, 4, 13]]) {
         // o corpo acompanha: recua um pouco ao erguer e avanca na batida (o quadro troca no meio do movimento)
-        F.f = ergue; S('whoosh', .5); await tween(F, 'jx', -8, 380, eio);
-        tween(F, 'jx', 10, 160, p => p * p); await espera(110);
+        // (2026-12-07, quadros do meio) 1a: pega a tora -> no peito -> no alto; 2a: agachado com a tora nos joelhos -> o giro -> no alto
+        const sobe = ergue === 1 ? [100, 101] : [104, 105];
+        F.f = sobe[0]; await espera(170); F.f = sobe[1]; S('whoosh', .5); await espera(150);
+        F.f = ergue; await tween(F, 'jx', -8, 300, eio);
+        tween(F, 'jx', 10, 160, p => p * p); await espera(90); F.f = 103; await espera(70);
         F.f = bate; F.hit = .5; S('som_oskar_tambor', forca > 10 ? 1 : .8); treme(forca); neve(xS + 30, yS, 8, .8); await espera(240);
         await tween(F, 'jx', 0, 300, eio);}
       // 2) a tora erguida de novo; ele olha para cima. O BINO corre, agacha e junta as maos; o Jux pisa nelas e o Bino o LANCA
-      F.f = 5; S('som_oskar_lamento', .5);
+      F.f = 104; await espera(160); F.f = 102; await espera(170); F.f = 5; S('som_oskar_lamento', .5);
       // onde o Jux cai: a ponta do corte (quadro 7 dele) no meio da Sombra, em cima da tora; depois ele recua ate a palma (quadro 10)
       // encostar no peito dela (a frente do Jux espelhado fica a esquerda)
       const xJ = xS + frente(FJ, 6) * .78, yJ = yS + 2, xP = xS + frente(FE, 8) * .7 + frente(FJ, 9) * .92;
@@ -238,27 +249,27 @@
         await move(480, p => {J.fin.x = x0 + (xJ - x0) * p; J.fin.lift = Math.sin(Math.PI * p * .62) * 170; if (p > .45) liga(5);}, p => 1 - Math.pow(1 - p, 2));}
       // 3) desce a espada na vertical: a tora RACHA ao meio
       const l0 = J.fin.lift || 0;
-      liga(6); S('whoosh2', .9); await move(190, p => {J.fin.lift = l0 * (1 - p);}, p => p * p);
+      liga(6); F.f = 106; S('whoosh2', .9); await move(190, p => {J.fin.lift = l0 * (1 - p);}, p => p * p);
       J.fin.lift = 0; J.fin.rastro = false; liga(7); F.f = 6; F.hit = .8; flashA = .3; treme(14); ligaB(7);
       // o Jux assenta no pouso (afunda e volta) e a tora EXPLODE em estilhacos
       J.fin.dip = 9; tween(J.fin, 'dip', 0, 380, eio);
       estilhaca(xS + 6, yS - FB[FE].ref * sc[FE] * .9, yS, 46, 1.1); setTimeout(() => estilhaca(xS + 6, yS - FB[FE].ref * sc[FE] * .75, yS, 16, .7), 120);
       // 2026-12-04 ('faltou som quando o Jux parte o tronco'): a madeira rachando, o gelo e as lascas
       S('fin_madeira_racha', 1); S('gelo_quebra', .8); S('pedras', .6); setTimeout(() => S('caco_pequeno', .6), 80); setTimeout(() => S('lenha_baque', .7), 260); neve(xJ, yJ, 14, 1);
-      zoom(1.2, (xS + xJ) / 2, yS - 120, 200); await espera(700);
+      zoom(1.2, (xS + xJ) / 2, yS - 120, 200); await espera(520); F.f = 107; await espera(180);
       F.f = 7; F.tr = 1.2; S('som_oskar_lamento', .8); S('magia_raio', .35); S('fin_madeira_racha', .45); estilhaca(xS - 4, yS - FB[FE].ref * sc[FE] * .85, yS, 14, .6); tween(F, 'jx', -16, 700, eo); await espera(800); F.tr = 0;
       // 4) a palma no peito: a fumaca e puxada para a lamina e vira neve
       liga(8); S('fin_passo', .45); await Promise.all([tween(J.fin, 'x', Math.max(xJ, xP - 16), 420, eio), tween(F, 'jx', 0, 420, eio)]);
       fala(J, 'Essa sombra não é sua.', 1300, 'fin_osk_3_jux');
-      liga(9); F.f = 8; F.hit = .3; S('magia_gelo', .8); flashA = .15; await espera(650);
-      liga(10); F.f = 9; F.tr = .8; S('acolito_drenar', .5); geme('fin_osk_g1_oskar'); tween(J.fin, 'x', J.fin.x + 10, 650, eio); await espera(700);
-      liga(11); F.f = 10; await espera(650); F.tr = 0;
+      liga(9); F.f = 108; F.hit = .3; S('magia_gelo', .8); flashA = .15; await espera(260); F.f = 8; await espera(390);
+      liga(10); F.f = 109; setTimeout(() => {if (F.f === 109) F.f = 9;}, 300); F.tr = .8; S('acolito_drenar', .5); geme('fin_osk_g1_oskar'); tween(J.fin, 'x', J.fin.x + 10, 650, eio); await espera(700);
+      liga(11); F.f = 110; await espera(260); F.f = 10; await espera(390); F.tr = 0;
       liga(12); S('magia_brilho', .9); flashA = .2; await espera(500);
-      F.f = 11; liga(13); await espera(1100);
+      F.f = 111; liga(13); await espera(400); F.f = 11; await espera(700);
       // 5) o Oskar de volta: cambaleia e cai sentado; a tora de verdade rola do lado
-      F.f = 12; S('fin_passo', .5); tween(F, 'jx', -12, 420, eo); await espera(450);
-      F.f = 13; S('saco_cai', .8); neve(xS - 12, yS, 10, .8); await espera(500);
-      F.f = 14; S('neve_pancada', .5); geme('fin_osk_g2_oskar'); await espera(400);
+      F.f = 112; S('fin_passo', .5); tween(F, 'jx', -12, 420, eo); await espera(200); F.f = 12; await espera(250);
+      F.f = 113; await espera(180); F.f = 13; S('saco_cai', .8); neve(xS - 12, yS, 10, .8); await espera(320);
+      F.f = 114; S('neve_pancada', .5); geme('fin_osk_g2_oskar'); await espera(220); F.f = 14; await espera(200);
       // o Jux guarda a espada e da espaco; o Bino vem andando e se ajoelha do lado dele, a mao no ombro
       liga(14); S('pano_mexe', .6); tween(J.fin, 'x', J.fin.x + 120, 700, eio);
       const sLev = sc[FBn] * FB[FBn].q[10][3] / FB[FL].balt;   // a folha dos dois juntos no tamanho do Bino da luta
@@ -274,13 +285,14 @@
       await fala(J, 'Acabou. Levanta, lenhador.', 1600, 'fin_osk_5_jux');
       // 6) o Bino pega na mao dele e o levanta (a folha dos dois juntos entra devagar no lugar dos dois separados)
       if (B) {await fala(B, '…Segura.', 800, 'fin_osk_7_bino');
-        LEV.s = sLev; LEV.x = xS + F.jx; LEV.y = yS; LEV.f = 0; LEV.on = true;
-        await tween(LEV, 'k', 1, 320, eio);
-        const SEQ = [[1, 650, () => S('pano_mexe', .4)], [2, 600, () => {S('palmas', .25); S('pano_mexe', .5);}], [3, 620, () => {S('bino_whoosh', .5); S('fin_passo', .5);}],
-          [4, 560, () => S('fin_passo', .45)], [5, 700, () => {S('fin_passo', .5); S('neve_pancada', .3);}], [6, 800, () => S('palmas', .35)], [7, 1000, () => {S('lenha_baque', .6); S('pano_mexe', .4);}]];
+        LEV.s = sLev; LEV.x = xS + F.jx; LEV.y = yS; LEV.f = 0; LEV.on = true; LEV.fusao = 300;
+        await tween(LEV, 'k', 1, 260, eio);
+        // (2026-12-07, 'mais rapido e mais fluido'): cada quadro segura ~0,38 s (era ~0,65 s); a troca de 0,3 s fica quase toda em movimento
+        const SEQ = [[1, 380, () => S('pano_mexe', .4)], [2, 360, () => {S('palmas', .25); S('pano_mexe', .5);}], [3, 380, () => {S('bino_whoosh', .5); S('fin_passo', .5);}],
+          [4, 340, () => S('fin_passo', .45)], [5, 420, () => {S('fin_passo', .5); S('neve_pancada', .3);}], [6, 520, () => S('palmas', .35)], [7, 800, () => {S('lenha_baque', .6); S('pano_mexe', .4);}]];
         for (const [f, ms, som_] of SEQ) {LEV.f = f; som_(); await espera(ms);}
-        await espera(400);}
-      e.fin.f = 15;},
+        await espera(300); LEV.fusao = 0;}
+      e.fin.f = 115; await espera(200); e.fin.f = 15;},
     // BORIN: "a ultima martelada". O Bino segura o martelo, o Jux congela o cabo pelo chao, o Bino aperta e o Jux bate a lamina
     // no martelo congelado como numa bigorna: o martelo estoura e a fumaca sai. O Bino o segura e o levanta.
     async sombra_borin({e, J, B, liga, anda, fala, geme, move, zoom, zoomVolta, treme, neve, eo, eio}) {

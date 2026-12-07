@@ -171,3 +171,4 @@ corrida_dance2: "Bouncer" de Of Far Different Nature (OpenGameArt) — CC0 — t
 chefe_grukk.ogg/.mp3 — "Boss Battle Theme" (Battle RPG Theme), CleytonKauffman / CleytonRX (OpenGameArt.org), CC0 — https://opengameart.org/content/boss-battle-theme. Luta de caça contra o Grukk, o Saqueador-Rei (trilha). Volume -6 dB para casar com as outras.
 
 cine_dupla.ogg/.mp3 — "Heroes Theme", Alexandr Zhelanov (OpenGameArt.org), CC-BY 3.0 — https://opengameart.org/content/heroes-theme - https://creativecommons.org/licenses/by/3.0/. Trecho 1:38-1:54 (o fecho), com entrada e saída suaves; volume -4,6 dB para casar com as outras. Cutscene do ataque em dupla Jux + Bino (Catapulta Glacial).
+chefe_vesper.ogg/.mp3 — "Dark Bishop", ARoachIFoundOnMyPillow (OpenGameArt.org), CC0 — https://opengameart.org/content/dark-bishop. Luta de caça contra o Irmão Vesper, o Acólito Renegado (Garganta). Volume -5,4 dB para igualar às outras.

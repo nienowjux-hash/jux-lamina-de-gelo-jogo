@@ -121,6 +121,7 @@ const ITENS={
   anel_aurora:   {nome:'Anel da Aurora',      tipo:'acessorio',preco:0,venda:350,rara:true,cor:'#9fffe0',desc:'Brilha como o céu do norte. ATQ.M +10, MP +20. Uma vez por luta, segura um golpe mortal com 1 de HP.',bonus:{atkm:10,mp:20},esp:{vontade:1}},
   elmo_uivo:     {nome:'Elmo do Uivo',        tipo:'elmo',preco:0,venda:300,rara:true,cor:'#cfe0ff',desc:'Forjado no alto do Pico, onde o vento uiva. DEF +7, HP +35, ATQ +3.',bonus:{def:7,hp:35,atk:3}},
   presa_geada:   {nome:'Presa da Geada',      tipo:'acessorio',preco:0,venda:200,rara:true,cor:'#e8f6ff',desc:'Dente de um Lobo Alfa, frio como a lâmina. ATQ +6, Crítico +3%.',bonus:{atk:6,crit:3}},
+  tomo_vesper:   {nome:'Tomo Acorrentado de Vesper',tipo:'acessorio',preco:0,venda:420,rara:true,cor:'#c9a6ff',desc:'O livro proibido que o Vesper roubou da Ordem (caça da Garganta). MAG +6, ESP +6, VEL +3.',bonus:{mag:6,esp:6,vel:3}},
   coroa_grukk:   {nome:'Coroa de Ossos do Grukk',tipo:'elmo',preco:0,venda:400,rara:true,cor:'#ffd36a',desc:'A coroa do rei dos saqueadores (caça da trilha). ATQ +4, DEF +4, SOR +8.',bonus:{atk:4,def:4,sor:8}},
   coroa_goblin:  {nome:'Coroa Torta do Goblin',tipo:'elmo',preco:0,venda:220,rara:true,cor:'#e0c060',desc:'Roubada de algum rei que ninguém lembra. SOR +6, DEF +3.',bonus:{sor:6,def:3}},
   nucleo_geleia: {nome:'Núcleo de Geleia',    tipo:'acessorio',preco:0,venda:180,rara:true,cor:'#bfe8ff',desc:'O coração gelado de uma Bolota. HP +50, DEF.M +4.',bonus:{hp:50,defm:4}},

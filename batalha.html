@@ -33,6 +33,9 @@ if(location.hash==='#ignarok_luta')try{window.__semSalvar=true;window.__fenForte
 try{const e_=JSON.parse(localStorage.getItem('jux_encontro')||'{}');if(e_.teste){window.__semSalvar=true;window.__fenForte=true;window.__nivelTeste=e_.teste.nivel||13;}}catch(e){}   // 5C (2026-12-04): links ?ataque&luta=N da vila: Jux e Bino no nivel da luta, nada salvo
 if(location.hash==='#final_ingrid')try{window.__semSalvar=true;window.__fenForte=true;window.__nivelTeste=14;window.__finalJa='sombra_ingrid';localStorage.setItem('jux_encontro',JSON.stringify({regiao:'casas',tipos:['sombra_ingrid','acolito','acolito'],nv:14,volta:'casas.html?ataque&venceu=atq_3',prova:'atq_3',chefe:{nome:'Sombra da Ingrid',hp:4.5,forca:1.7,exp:2.2}}));}catch(e){}   // teste: finalizacao da Ingrid (5C-6)
 if(location.hash==='#final_borin')try{window.__semSalvar=true;window.__fenForte=true;window.__nivelTeste=13;window.__finalJa='sombra_borin';localStorage.setItem('jux_encontro',JSON.stringify({regiao:'forja',tipos:['sombra_borin','acolito'],nv:13,volta:'forja.html?ataque&venceu=atq_2',prova:'atq_2',chefe:{nome:'Sombra do Borin',hp:4,forca:1.7,exp:2}}));}catch(e){}   // teste: finalizacao do Borin (5C-6)
+if(location.hash==='#caca_vesper')try{window.__semSalvar=true;window.__fenForte=true;window.__nivelTeste=9;localStorage.setItem('jux_encontro',JSON.stringify({regiao:'garganta2',tipos:['vesper'],nv:8,volta:'garganta2.html',fundo:'garganta_circulo',musica:'chefe_vesper',chefe:{nome:'Irmão Vesper, o Acólito Renegado',hp:5,forca:1.35,exp:7}}));setInterval(()=>{try{if(typeof JOGO==='object'){JOGO.tut=JOGO.tut||{};JOGO.tut.luta=true;}if(window.__tut&&typeof tutFecha==='function')tutFecha();}catch(e){}},200);}catch(e){}   // teste (2026-12-07): a luta do Vesper
+if(location.hash==='#final_grukk')try{window.__semSalvar=true;window.__fenForte=true;window.__nivelTeste=9;localStorage.setItem('jux_encontro',JSON.stringify({regiao:'trilha1',tipos:['goblin_rei','goblin','goblin'],nv:7,volta:'trilha1.html',chefe:{nome:'Grukk, o Saqueador-Rei',hp:4.5,forca:1.3,exp:6}}));(function vai(){try{const e=typeof ENEMIES!=='undefined'&&ENEMIES.find(x=>x.tipo==='goblin_rei');if(e&&window.FING&&FING.pronto()&&typeof mortes==='function'){setTimeout(async function cai(){if(window.__tut&&typeof tutFecha==='function')tutFecha();if(G.busy){setTimeout(cai,200);return;}G.busy=true;menu.open=false;e.hp=0;await mortes();if(!inimigos().length)win();else G.busy=false;},2200);return;}}catch(err){}setTimeout(vai,300);})();setInterval(()=>{try{if(typeof JOGO==='object'){JOGO.tut=JOGO.tut||{};JOGO.tut.luta=true;}if(window.__tut&&typeof tutFecha==='function')tutFecha();}catch(e){}},200);}catch(e){}   // teste (2026-12-06): a luta do Grukk ja cai na finalizacao brutal
+if(location.hash==='#final_vesper')try{window.__semSalvar=true;window.__fenForte=true;window.__nivelTeste=9;localStorage.setItem('jux_encontro',JSON.stringify({regiao:'garganta2',tipos:['vesper'],nv:8,volta:'garganta2.html',fundo:'garganta_circulo',musica:'chefe_vesper',chefe:{nome:'Irmão Vesper, o Acólito Renegado',hp:5,forca:1.35,exp:7}}));(function vai(){try{const e=typeof ENEMIES!=='undefined'&&ENEMIES.find(x=>x.tipo==='vesper');if(e&&window.FINV&&FINV.pronto()&&typeof mortes==='function'){setTimeout(async function cai(){if(window.__tut&&typeof tutFecha==='function')tutFecha();if(G.busy){setTimeout(cai,200);return;}G.busy=true;menu.open=false;e.hp=0;await mortes();if(!inimigos().length)win();else G.busy=false;},6000);return;}}catch(err){}setTimeout(vai,300);})();setInterval(()=>{try{if(typeof JOGO==='object'){JOGO.tut=JOGO.tut||{};JOGO.tut.luta=true;}if(window.__tut&&typeof tutFecha==='function')tutFecha();}catch(e){}},200);}catch(e){}   // teste (2026-12-06): (2026-12-07) a luta do Vesper ja cai na finalizacao brutal
 if(location.hash==='#final_oskar')try{window.__semSalvar=true;window.__fenForte=true;window.__nivelTeste=13;window.__finalJa='sombra_oskar';localStorage.setItem('jux_encontro',JSON.stringify({regiao:'praca',tipos:['sombra_oskar','acolito','acolito'],nv:13,volta:'praca.html?ataque&venceu=atq_1',prova:'atq_1',chefe:{nome:'Sombra do Oskar',hp:4.5,forca:1.65,exp:2}}));}catch(e){}   // teste (2026-12-04, 'me manda um link ja da finalizacao'): a luta comeca e a Sombra ja cai na finalizacao; vencendo, volta para a cena no mapa. (2026-12-04, 'o link ta quebrado, ja terminou a luta'): espera a vez de quem esta agindo e segura a luta (G.busy) durante a cena, senao o acolito/Bino agiam no meio e a luta acabava
 if(window.__finalJa){setInterval(()=>{try{if(typeof JOGO==='object'){JOGO.tut=JOGO.tut||{};JOGO.tut.luta=true;}if(window.__tut&&typeof tutFecha==='function')tutFecha();}catch(e){}},200);}
 if(window.__finalJa)(function vai(){try{const e=typeof ENEMIES!=='undefined'&&ENEMIES.find(x=>x.tipo===window.__finalJa);if(e&&window.FINSO&&FINSO.pronto()&&typeof mortes==='function'){setTimeout(async function cai(){if(window.__tut&&typeof tutFecha==='function')tutFecha();if(G.busy){setTimeout(cai,200);return;}G.busy=true;menu.open=false;e.hp=0;await mortes();if(!inimigos().length)win();else G.busy=false;},2200);return;}}catch(err){}setTimeout(vai,300);})();
@@ -40,11 +43,11 @@ if(location.hash==='#skoll_forte')try{window.__semSalvar=true;window.__fenForte=
 if(location.hash==='#fenrir')try{localStorage.setItem('jux_encontro',JSON.stringify({regiao:'pico2',tipos:['fenrir_prova'],nv:12,volta:'pico2.html',prova:'fenrir',fundo:'pico'}));}catch(e){}   // teste (2026-11-30): a luta do Fenrir e a finalizacao
 if(location.hash==='#acolito')try{localStorage.setItem('jux_encontro',JSON.stringify({regiao:'trilha3',tipos:['acolito'],nv:8,volta:'trilha3.html',prova:'acolito'}));}catch(e){}</script>
 <script src="carrega.js?v=f3c"></script>
-<script src="itens_icones.js?v=ic8"></script>
-<script src="jogo.js?v=cc1"></script>
+<script src="itens_icones.js?v=ic10"></script>
+<script src="jogo.js?v=vs1"></script>
 <script src="formacao.js?v=cr1"></script>
 <script src="tutorial.js?v=cr1"></script>
-<script src="combate.js?v=cc1"></script>
+<script src="combate.js?v=vs2"></script>
 <script src="bino_habs.js?v=fj2"></script>
 <script src="felipe_habs.js?v=fj2"></script>
 <script src="jux_habs.js?v=1795117438"></script>
@@ -62,29 +65,33 @@ if(location.hash==='#acolito')try{localStorage.setItem('jux_encontro',JSON.strin
 <script src="sangue.js?v=s1"></script>
 <script src="cortes.js?v=c1"></script>
 <script src="pegadas_luta.js?v=p1"></script>
-<script src="fx_codigo.js?v=cc1"></script>
+<script src="fx_codigo.js?v=vs1"></script>
 <script src="lab_fx.js?v=l2"></script>
 <script src="sprites_bino.js?v=vb1"></script>
 <script src="sprites_felipe.js?v=sf3"></script>
 <script src="sprites_batalha.js?v=dp3"></script>
 <script src="ecos_sprites.js?v=fr8"></script>
-<script src="inimigos_sprites.js?v=cc4"></script>
+<script src="inimigos_sprites.js?v=vs2"></script>
 <script src="final_bolotao_sprites.js?v=f6cb"></script>
 <script src="final_bolotao.js?v=bm1"></script>
+<script src="final_grukk_sprites.js?v=4"></script>
+<script src="final_grukk.js?v=12"></script>
+<script src="final_vesper_sprites.js?v=3"></script>
+<script src="final_vesper.js?v=11"></script>
 <script src="final_fenrir_sprites.js?v=5"></script>
 <script src="final_fenrir.js?v=bm1"></script>
 <script src="final_capitao_sprites.js?v=7"></script>
 <script src="final_capitao.js?v=bm1"></script>
 <script src="final_skoll_sprites.js?v=2"></script>
 <script src="final_skoll.js?v=bm1"></script>
-<script src="final_sombras_sprites.js?v=7"></script>
-<script src="final_sombras.js?v=bm2"></script>
+<script src="final_sombras_sprites.js?v=8"></script>
+<script src="final_sombras.js?v=en2"></script>
 <script src="final_presa_sprites.js?v=2"></script>
 <script src="final_presa.js?v=bm1"></script>
 <script src="final_ignarok_sprites.js?v=5b"></script>
 <script src="final_ignarok_choque_sprites.js?v=5"></script>
 <script src="final_ignarok.js?v=bm1"></script>
-<script src="falas_luta.js?v=29"></script>
+<script src="falas_luta.js?v=35"></script>
 <script src="efeitos_fx.js?v=cl1"></script>
 <script src="camera_luta.js?v=cl1"></script>
 <script src="fila_turnos.js?v=4"></script>
@@ -111,11 +118,11 @@ if(location.hash==='#acolito')try{localStorage.setItem('jux_encontro',JSON.strin
 <script src="acolito_intro.js?v=2"></script>
 <script src="acolito_fx.js?v=4"></script>
 <script src="ambiente_luta.js?v=7"></script>
-<script src="fx_inimigos_sprites.js?v=g4"></script>
+<script src="fx_inimigos_sprites.js?v=vs2"></script>
 <script src="fx_bino_sprites.js?v=vb1"></script>
 <script src="fx_felipe_sprites.js?v=ff2"></script>
 <script src="ecos_tartarok.js?v=g1"></script>
-<script src="efeitos_inimigos.js?v=g1"></script>
+<script src="efeitos_inimigos.js?v=vs2"></script>
 <script src="sprites_cine_bino.js?v=1795117438"></script>
 <script src="sprites_cine_felipe.js?v=1795470600"></script>
 <script src="sprites_cine_jux.js?v=1795541158"></script>
@@ -153,7 +160,7 @@ let AC=null;
 // nao repete em menos de 50 ms (cacos caindo juntos nao viram um estouro)
 const SOM={},somUlt={};
 for(const n of ['felipe_corda','felipe_solta','felipe_impacto','felipe_impacto_forte','felipe_bocejo','felipe_acorda','felipe_falcao','felipe_rajada','felipe_ninar','felipe_vento_time','felipe_chuva','felipe_perfura','felipe_brisa','felipe_furacao','felipe_desvia','felipe_ceu_sobe','felipe_ceu_cai','felipe_ceu_impacto','felipe_sussurro','felipe_tornado','ui_mover','ui_ok','ui_voltar','ui_erro','ui_vez','ui_inicio','magia_gelo','carga_gelo','pocao','defender','recompensa','nivel',
-  'inimigo_ataca','inimigo_morre','inimigo_rosna','fenrir_rosna','fenrir_latido','fenrir_ataque','fenrir_mordida','fenrir_uivo','presa_rosna','presa_uivo','presa_mordida','presa_investida','som_oskar_lamento','fin_madeira_racha','fin_passo','pano_mexe','saco_cai','lenha_baque','palmas','som_oskar_abraco','som_oskar_tambor','som_borin_lamento','som_borin_martelada','som_borin_abraco','som_ingrid_lamento','som_ingrid_sopa','som_ingrid_lagrima','ignarok_rugido','ignarok_rosna','ignarok_punho','ignarok_derreter','ignarok_erupcao','ignarok_queda','caco_pequeno','gelo_quebra','gelo_quebra2','whoosh','whoosh2','magia_brilho','magia_raio','pedras','neve_pancada','bolota_espirro','goblin_facada','goblin_moedas','goblin_pedrada','acolito_carga','acolito_esfera','acolito_explode','acolito_drenar','acolito_vazio','skoll_mordida','skoll_correntes','telepatia_gelo','telepatia_natureza','tartarok_rosna','tartarok_casco','tartarok_tremor','tartarok_folhas','tartarok_raizes','tartarok_cura','tartarok_ilha','aguaviva_choque','aguaviva_clarao','aguaviva_pulso','caramujo_gosma','caramujo_vapor','caranguejo_pinca','enguia_chicote','enguia_fogo','enguia_sibilo','lontra_mergulho','lontra_risada','lontra_roubo','morcego_asas','morcego_guincho','morcego_suga','piranha_mordida','piranha_salto','sapo_borbulha','sapo_cuspe','sapo_incha','serpente_degelo','serpente_onda','serpente_rugido','serpente_sibilo','serpente_aperta','rio_splash_grande','rio_splash_peq','salamandra_sibilo','salamandra_cuspe','salamandra_brasa','salamandra_vapor','salamandra_dor','fuligem_risinho','fuligem_espirro','fuligem_foge','fuligem_dor','forjado_ranger','forjado_ergue','forjado_martelo','forjado_dor','forjado_racha','mae_rugido','mae_acende','mae_onda','mae_lava','mae_dor','skoll_rosna','skoll_ataque','skoll_uivo','bolotao_pancada','bolotao_espirro','bolotao_rosna','bolotao_bruf','bolotao_rolo','bolotao_avalanche','bolotao_abraco','bolotao_bola','grukk_rosna','grukk_risada','grukk_machado','grukk_coroa','grukk_saque','capitao_rosna','capitao_bravata','capitao_risada','capitao_machado','capitao_clank','capitao_apito','lobo_rosna','lobo_ataque','lobo_mordida','lobo_uivo','lobo_latido','bino_whoosh','bino_golpe','bino_golpe_forte','bino_quebra','bino_rumble','bino_pedras','bino_pedra_forma','bino_muralha','bino_cura','bino_investida','bino_peito','bino_urso1','bino_urso2','bino_rugido','bino_rugido2','bino_rugido_longo','bino_rugido_queda']){
+  'inimigo_ataca','inimigo_morre','inimigo_rosna','fenrir_rosna','fenrir_latido','fenrir_ataque','fenrir_mordida','fenrir_uivo','presa_rosna','presa_uivo','presa_mordida','presa_investida','som_oskar_lamento','fin_madeira_racha','fin_passo','pano_mexe','saco_cai','lenha_baque','palmas','som_oskar_abraco','som_oskar_tambor','som_borin_lamento','som_borin_martelada','som_borin_abraco','som_ingrid_lamento','som_ingrid_sopa','som_ingrid_lagrima','ignarok_rugido','ignarok_rosna','ignarok_punho','ignarok_derreter','ignarok_erupcao','ignarok_queda','caco_pequeno','gelo_quebra','gelo_quebra2','whoosh','whoosh2','magia_brilho','magia_raio','pedras','neve_pancada','bolota_espirro','goblin_facada','goblin_moedas','goblin_pedrada','acolito_carga','acolito_esfera','acolito_explode','acolito_drenar','acolito_vazio','skoll_mordida','skoll_correntes','telepatia_gelo','telepatia_natureza','tartarok_rosna','tartarok_casco','tartarok_tremor','tartarok_folhas','tartarok_raizes','tartarok_cura','tartarok_ilha','aguaviva_choque','aguaviva_clarao','aguaviva_pulso','caramujo_gosma','caramujo_vapor','caranguejo_pinca','enguia_chicote','enguia_fogo','enguia_sibilo','lontra_mergulho','lontra_risada','lontra_roubo','morcego_asas','morcego_guincho','morcego_suga','piranha_mordida','piranha_salto','sapo_borbulha','sapo_cuspe','sapo_incha','serpente_degelo','serpente_onda','serpente_rugido','serpente_sibilo','serpente_aperta','rio_splash_grande','rio_splash_peq','salamandra_sibilo','salamandra_cuspe','salamandra_brasa','salamandra_vapor','salamandra_dor','fuligem_risinho','fuligem_espirro','fuligem_foge','fuligem_dor','forjado_ranger','forjado_ergue','forjado_martelo','forjado_dor','forjado_racha','mae_rugido','mae_acende','mae_onda','mae_lava','mae_dor','skoll_rosna','skoll_ataque','skoll_uivo','bolotao_pancada','bolotao_espirro','bolotao_rosna','bolotao_bruf','bolotao_rolo','bolotao_avalanche','bolotao_abraco','bolotao_bola','grukk_rosna','grukk_risada','grukk_machado','grukk_coroa','vesper_corrente','vesper_pagina','vesper_sombra','vesper_risada','vesper_abertura','vesper_dor','grukk_saque','capitao_rosna','capitao_bravata','capitao_risada','capitao_machado','capitao_clank','capitao_apito','lobo_rosna','lobo_ataque','lobo_mordida','lobo_uivo','lobo_latido','bino_whoosh','bino_golpe','bino_golpe_forte','bino_quebra','bino_rumble','bino_pedras','bino_pedra_forma','bino_muralha','bino_cura','bino_investida','bino_peito','bino_urso1','bino_urso2','bino_rugido','bino_rugido2','bino_rugido_longo','bino_rugido_queda']){
   const a=new Audio();a.preload='auto';a.src='assets/sfx/novos/'+n+(a.canPlayType('audio/ogg; codecs="vorbis"')?'.ogg':'.mp3')+(n.startsWith('bino_')?'?v=2':n.startsWith('acolito_')?'?v=5':/^som_(oskar|borin|ingrid)_/.test(n)?'?v=2':'');SOM[n]=a;}
 function som(n,vol){if(window.FXC&&FXC.on&&FXC.troca[n]){const t=FXC.troca[n];FXC.som(t[0],t[1]*((vol??.8)/.8));return;}const a=SOM[n],now=performance.now();if(!a||now-(somUlt[n]||0)<50)return;somUlt[n]=now;
   try{const c=a.cloneNode();c.volume=clamp(vol??.8,0,1);c.play().catch(()=>{});}catch(e){}}
@@ -542,7 +549,8 @@ const DESENHO_INIM={ignarok:INIM.ignarok?[drawInimSprite('ignarok',1.6),2,{sprit
   bolota:INIM.bolota?[drawInimSprite('bolota',2.2),2,{sprite:1,sombra:58}]:[drawBolota,7],
   goblin:INIM.goblin?[drawInimSprite('goblin',2.6),2,{sprite:1,sombra:56}]:[drawGoblin,6],
   capitao:[drawInimSprite('capitao',2.2),2,{sprite:1,sombra:96}],
-  goblin_rei:[drawInimSprite('goblin_rei',2.4),2,{sprite:1,sombra:80}],   // caca da trilha (PLANO_TATICO.md parte 3)
+  goblin_rei:[drawInimSprite('goblin_rei',2.4),2,{sprite:1,sombra:80}],
+  vesper:[drawInimSprite('vesper',2.3),2,{sprite:1,sombra:60}],   // caca da Garganta (FICHA_CACA_VESPER.md, 2026-12-07)   // caca da trilha (PLANO_TATICO.md parte 3)
   presa:[drawInimSprite('presa',2.9),2,{sprite:1,sombra:150}],
   bolotao:INIM.bolotao?[drawInimSprite('bolotao',2),4,{sprite:1,sombra:170}]:[drawBolota,7],
   acolito:[drawInimSprite('acolito',2.2,5),2,{sprite:1,sombra:50}],
@@ -902,6 +910,12 @@ async function mortes(){let caem=ENEMIES.filter(e=>e.hp<=0&&!e.dead&&!e.morrendo
   // FINALIZACAO DO CAPITAO (final_capitao.js, 2026-12-01): o Bino toma o machado, o Jux congela a cota e ele se rende (humor, sem ferir)
   {const cp=caem.find(e=>e.tipo==='capitao');if(cp&&window.FINC){cp.morrendo=true;cp.semQueda=true;for(let k=0;k<60&&!FINC.pronto();k++)await wait(100);let ok=false;if(FINC.pronto()){try{vivosParaFinal();ok=await FINC.finaliza(cp);}catch(err){console.error(err);window.FIN_ATIVO=null;if(typeof JUX!=='undefined')JUX.fin=null;if(typeof BINO!=='undefined')BINO.fin=null;cp.fin=null;}}
     if(ok){cp.dead=true;cp.morrendo=false;caem=caem.filter(e=>e!==cp);if(!caem.length)return;}else cp.morrendo=false;}}
+  // FINALIZACAO BRUTAL DO GRUKK (final_grukk.js, 2026-12-06): o Jux congela os bracos, o Bino estilhaca, as estacas erguem e ele explode
+  {const gk=caem.find(e=>e.tipo==='goblin_rei');if(gk&&window.FING){gk.morrendo=true;gk.semQueda=true;for(let k=0;k<60&&!FING.pronto();k++)await wait(100);let ok=false;if(FING.pronto()){try{vivosParaFinal();ok=await FING.finaliza(gk);}catch(err){console.error(err);window.FIN_ATIVO=null;if(typeof JUX!=='undefined')JUX.fin=null;if(typeof BINO!=='undefined')BINO.fin=null;gk.fin=null;}}
+    if(ok){gk.dead=true;gk.morrendo=false;caem=caem.filter(e=>e!==gk);if(!caem.length)return;}else gk.morrendo=false;}}
+  // FINALIZACAO BRUTAL DO VESPER (final_vesper.js, 2026-12-07): o livro se vira contra ele, o Bino arranca a corrente e o Jux crava a espada no olho
+  {const vp=caem.find(e=>e.tipo==='vesper');if(vp&&window.FINV){vp.morrendo=true;vp.semQueda=true;for(let k=0;k<60&&!FINV.pronto();k++)await wait(100);let ok=false;if(FINV.pronto()){try{vivosParaFinal();ok=await FINV.finaliza(vp);}catch(err){console.error(err);window.FIN_ATIVO=null;if(typeof JUX!=='undefined')JUX.fin=null;if(typeof BINO!=='undefined')BINO.fin=null;vp.fin=null;}}
+    if(ok){vp.dead=true;vp.morrendo=false;caem=caem.filter(e=>e!==vp);if(!caem.length)return;}else vp.morrendo=false;}}
   // FINALIZACAO DO BOLOTAO (final_bolotao.js): o Jux e o Bino acabam com ele juntos, na propria luta
   {const bt=caem.find(e=>e.tipo==='bolotao');if(bt&&window.FINB){bt.morrendo=true;for(let k=0;k<15&&!FINB.pronto();k++)await wait(100);let ok=false;if(FINB.pronto()){try{vivosParaFinal();ok=await FINB.finaliza(bt);}catch(err){console.error(err);if(typeof JUX!=='undefined')JUX.fin=null;if(typeof BINO!=='undefined')BINO.fin=null;bt.fin=null;}}
     if(ok){bt.dead=true;bt.morrendo=false;caem=caem.filter(e=>e!==bt);if(!caem.length)return;}else bt.morrendo=false;}}
@@ -966,7 +980,7 @@ const FROST=new Audio('assets/sfx/gelo.mp3');FROST.preload='auto';
 function frostSfx(vol,ms){try{const a=FROST.cloneNode(),v=vol||.8;a.volume=v;a.play().catch(()=>{});
   if(ms)setTimeout(()=>{let k=0;const id=setInterval(()=>{k++;a.volume=Math.max(0,v*(1-k/10));if(k>=10){clearInterval(id);a.pause();}},30);},ms);}catch(e){}}
 
-function newBattle(){if(window.FINB)FINB.limpa();if(window.FINF)FINF.limpa();if(window.FINC)FINC.limpa();if(window.FINS)FINS.limpa();if(window.FINSO)FINSO.limpa();if(window.FINP)FINP.limpa();if(window.FINI)FINI.limpa();if(window.ACFX)ACFX.limpa();if(window.limpaFalas)limpaFalas();G.falante=null;if(typeof MANCHAS!=="undefined"){MANCHAS.length=0;SANG_FX.length=0;PEGADAS.length=0;}
+function newBattle(){if(window.FING)FING.limpa();if(window.FINV)FINV.limpa();if(window.FINB)FINB.limpa();if(window.FINF)FINF.limpa();if(window.FINC)FINC.limpa();if(window.FINS)FINS.limpa();if(window.FINSO)FINSO.limpa();if(window.FINP)FINP.limpa();if(window.FINI)FINI.limpa();if(window.ACFX)ACFX.limpa();if(window.limpaFalas)limpaFalas();G.falante=null;if(typeof MANCHAS!=="undefined"){MANCHAS.length=0;SANG_FX.length=0;PEGADAS.length=0;}
   const sh=stats(prog.nivel);
   // laboratorio: 1 inimigo imortal (ou 4 no campo cheio); "luta de verdade" usa as regras normais do nivel escolhido
   const vitrine=TESTE&&!G.lutaReal;
@@ -997,6 +1011,7 @@ function newBattle(){if(window.FINB)FINB.limpa();if(window.FINF)FINF.limpa();if(
    if(ENEMIES[0].tipo==='capitao'&&!vitrine){setTimeout(()=>{ecoPensa('ALTO! Isto é território do Capitão Dente-de-Ferro!',3000,'Capitão','#c9e89a');som('capitao_bravata',.9);},1400);}
    if(ENEMIES[0].tipo==='mae_salamandra'&&!vitrine){setTimeout(()=>{som('mae_rugido',1);shake=Math.max(shake,14);fxFlash('255,120,30',.25,500);},1200);}
    if(ENEMIES[0].tipo==='serpente'&&!vitrine){setTimeout(()=>{som('serpente_rugido',1);shake=Math.max(shake,12);},1200);}
+   if(ENEMIES[0].tipo==='vesper'&&!vitrine){setTimeout(()=>{ecoPensa('Mais uma sombra para o meu livro…',4200,'Vesper','#c9a6ff',true);som('vesper_abertura',1);},1400);}   // voz gerada pelo usuario (2026-12-07)
    if(ENEMIES[0].tipo==='bolotao'&&!vitrine){setTimeout(()=>{ecoPensa('MEU. LAGO.',2600,'Bolotão','#9fd8ff');som('bolotao_rosna',.95);},1400);}
    if(ENEMIES[0].tipo==='skoll'&&!vitrine){setTimeout(()=>{ecoPensa('Fuja… eu não consigo parar.',3000,'Skoll','#c9a6ff');som('skoll_rosna',.9);},1500);}
    if(ENEMIES[0].tipo==='ignarok_chefe'&&!vitrine){setTimeout(()=>{ecoPensa('GELO… QUEBRA.',2600,'Ignarok','#ffa040',true);som('ignarok_rugido',.9);shake=Math.max(shake,10);},1300);}
@@ -1025,7 +1040,7 @@ function corte(tipo,x,y,esq,esc){if(CORT&&CORT[tipo])SANG_FX.push({corte:tipo,x,
 const PEG=window.JUX_PEGADAS_LUTA?(()=>{const o={};for(const k in window.JUX_PEGADAS_LUTA){const i=new Image();i.src=window.JUX_PEGADAS_LUTA[k].atlas;o[k]={...window.JUX_PEGADAS_LUTA[k],i};}return o;})():null;
 const PEGADAS=[];
 // 2026-11-30 ('pegadas de todos os bichos nas lutas, menos o acolito que flutua'): a marca de cada um, no tamanho dele
-const RASTRO_INIM={lobo:['pata',1],presa:['pata',1.45],skoll:['pata',1.55],fenrir_prova:['pata',1.6],goblin:['bota',.8],capitao:['bota',1.3],goblin_rei:['bota',1.05],
+const RASTRO_INIM={lobo:['pata',1],presa:['pata',1.45],skoll:['pata',1.55],fenrir_prova:['pata',1.6],goblin:['bota',.8],capitao:['bota',1.3],goblin_rei:['bota',1.05],vesper:['bota',1.1],
   bolota:['bola',1],bolotao:['bola',1.9],ignarok:['bota',1.5],ignarok_chefe:['bota',1.8],ignarok_f2:['bota',1.8],forjado:['bota',1.3],sombra_borin:['bota',1.2],
   salamandra:['pata',.6],mae_salamandra:['pata',1.1],lontra:['pata',.7],caranguejo:['pata',.8],sapo_fervente:['pata',.7],caramujo:['bola',.8]};
 const SEM_RASTRO=new Set(['fenrir_prova','acolito','morcego','fuligem','agua_viva','piranha','enguia','serpente','serpente_f2','sombra_oskar','sombra_ingrid']);   // flutuam, voam ou nadam (o Fenrir: e espirito, e as pegadas viravam 'bolinhas' atras dele, 2026-11-30)
@@ -1085,7 +1100,7 @@ function hitEnemy(n,weak,mudo){
   const sub=r.imune?'IMUNE':r.crit&&r.fraco?'CRÍTICO! FRAQUEZA!':r.crit?'CRÍTICO!':r.fraco?'FRAQUEZA!':r.resiste?'RESISTE':'';
   pop(e.x+rnd(-30,30),e.y-170,n,r.crit?'#ffe27a':r.fraco?'#8fe9ff':r.resiste?'#a9a9c8':'#fff',sub);
   addRes(r.fraco?5:3);if(!mudo)hitSfx();
-  if(DOR_TIPO[e.tipo]&&e.hp>0&&!mudo)som(DOR_TIPO[e.tipo],.55);   // cada bicho da trilha das cinzas tem o proprio som de dor
+  if(DOR_TIPO[e.tipo]&&e.hp>0&&!mudo&&(e.tipo!=='vesper'||r.crit||Math.random()<.3))som(DOR_TIPO[e.tipo],e.tipo==='vesper'?.9:.55);   // o Vesper so geme quando apanha forte (voz)   // cada bicho da trilha das cinzas tem o proprio som de dor
   // barra de Quebra: enche com o dano (muito mais no ponto fraco); cheia = QUEBRADO por 1 turno, toma +50% e o Jux age de novo
   if(e.hp>0&&!(e.quebrado>0)){e.qb=Math.min(100,(e.qb||0)+Math.max(2,Math.min(30,n/e.max*100*.9))*r.quebra*(1+((st.esp_||{}).quebra||0))*(e.tipo==='forjado'&&hero.quem==='bino'?2:1)*(CHEFE_TIPOS.has(e.tipo)?.5:1));   // chefe: quebra na metade do ritmo
     if(e.qb>=100){e.qb=0;e.quebrado=1;pop(e.x,e.y-260,'QUEBRA!','#ffb400');shake=Math.max(shake,16);som('gelo_quebra',.8);
@@ -1366,7 +1381,7 @@ async function actNevasca(){
 // o gelo (bloco partido) e da dano dobrado, mas o congelamento acaba
 // Prisão de Gelo (nível 36, folhas ref/batalha/prisao.png e fx_prisao.png): a jaula de gelo sobe em volta do inimigo e
 // ele perde 2 turnos; a jaula fica desenhada em volta dele enquanto prende e explode quando solta
-const ALT_INIM={salamandra:120,fuligem:110,forjado:240,mae_salamandra:300,serpente:330,serpente_f2:330,ignarok_chefe:330,ignarok_f2:330,ignarok:182,lobo:120,bolota:112,goblin:144,goblin_rei:205,capitao:268,bolotao:200,presa:290};
+const ALT_INIM={salamandra:120,fuligem:110,forjado:240,mae_salamandra:300,serpente:330,serpente_f2:330,ignarok_chefe:330,ignarok_f2:330,ignarok:182,lobo:120,bolota:112,goblin:144,goblin_rei:205,vesper:232,capitao:268,bolotao:200,presa:290};
 function caixaFx(name){const S=FXSRC[name];if(!S||!S.D.caixas)return null;const an=S.D.anims[name];return {S,cx:S.D.caixas[an.quadros[an.quadros.length-1]]};}
 // caixa REAL do desenho do inimigo (medida no 1o quadro do sprite, ja na escala do campo): a jaula cobre o corpo inteiro, largura e altura
 const CAIXA_INIM={};
@@ -1738,9 +1753,9 @@ const ESP_LAB={'Sopro da Montanha':()=>presaSopro(),'Uivo do Bando':()=>presaUiv
   'Uivo da Matilha':async()=>{const e=enemy;e.fase2=false;e.turn=3;await skollEspecial();},
   'Mudança de fase':async()=>{const e=enemy,f={skoll:skollEspecial,capitao:capitaoEspecial,bolotao:bolotaoEspecial,presa:presaEspecial}[e.tipo];if(!f)return;const fo=e.forca,ve=e.vel,hp=e.hp;
     e.fase2=false;e.hp=Math.round(e.max*.45);e.turn=1;await f();e.fase2=false;e.forca=fo;e.vel=ve;e.hp=hp;}};   // volta ao normal para poder repetir
-const CHEFE_TIPOS=new Set(['skoll','ignarok_chefe','ignarok_f2','serpente','serpente_f2','mae_salamandra','fenrir_prova','presa','bolotao','capitao','goblin_rei','sombra_oskar','sombra_ingrid','sombra_borin']);   // chefes e mini-chefes (mais rapidos e duros de quebrar)
-const ROSNA_TIPO={goblin_rei:'grukk_rosna',salamandra:'salamandra_sibilo',fuligem:'fuligem_risinho',forjado:'forjado_ranger',mae_salamandra:'mae_rugido',enguia:'enguia_sibilo',sapo_fervente:'sapo_borbulha',caramujo:'caramujo_gosma',morcego:'morcego_guincho',agua_viva:'aguaviva_pulso',piranha:'piranha_salto',lontra:'lontra_risada',caranguejo:'caranguejo_pinca',sombra_oskar:'som_oskar_abraco',sombra_borin:'som_borin_lamento',sombra_ingrid:'som_ingrid_lamento',ignarok_chefe:'ignarok_rosna',ignarok_f2:'ignarok_rosna',presa:'presa_rosna',capitao:'capitao_rosna',bolotao:'bolotao_rosna',lobo:'lobo_rosna',skoll:'skoll_rosna',serpente:'serpente_sibilo',serpente_f2:'serpente_sibilo',fenrir_prova:'fenrir_rosna'};
-const FALA_ABERTURA={goblin_rei:['Pão é do REI! Tudo nesta trilha é do REI!','Grukk','#e0c060','grukk_rosna'],presa:['…Fraco não entra na minha toca.','Presa-Antiga','#cfe6ff','presa_rosna'],capitao:['ALTO! Isto é território do Capitão Dente-de-Ferro!','Capitão','#c9e89a','capitao_bravata'],bolotao:['MEU. LAGO.','Bolotão','#9fd8ff','bolotao_rosna'],skoll:['Fuja… eu não consigo parar.','Skoll','#c9a6ff','fenrir_rosna'],fenrir_prova:['Mostre que é digno.','Fenrir','#9fe8ff','fenrir_rosna']};
+const CHEFE_TIPOS=new Set(['skoll','ignarok_chefe','ignarok_f2','serpente','serpente_f2','mae_salamandra','fenrir_prova','presa','bolotao','capitao','goblin_rei','vesper','sombra_oskar','sombra_ingrid','sombra_borin']);   // chefes e mini-chefes (mais rapidos e duros de quebrar)
+const ROSNA_TIPO={goblin_rei:'grukk_rosna',vesper:'vesper_risada',salamandra:'salamandra_sibilo',fuligem:'fuligem_risinho',forjado:'forjado_ranger',mae_salamandra:'mae_rugido',enguia:'enguia_sibilo',sapo_fervente:'sapo_borbulha',caramujo:'caramujo_gosma',morcego:'morcego_guincho',agua_viva:'aguaviva_pulso',piranha:'piranha_salto',lontra:'lontra_risada',caranguejo:'caranguejo_pinca',sombra_oskar:'som_oskar_abraco',sombra_borin:'som_borin_lamento',sombra_ingrid:'som_ingrid_lamento',ignarok_chefe:'ignarok_rosna',ignarok_f2:'ignarok_rosna',presa:'presa_rosna',capitao:'capitao_rosna',bolotao:'bolotao_rosna',lobo:'lobo_rosna',skoll:'skoll_rosna',serpente:'serpente_sibilo',serpente_f2:'serpente_sibilo',fenrir_prova:'fenrir_rosna'};
+const FALA_ABERTURA={vesper:['Mais uma sombra para o meu livro…','Vesper','#c9a6ff','vesper_abertura'],goblin_rei:['Pão é do REI! Tudo nesta trilha é do REI!','Grukk','#e0c060','grukk_rosna'],presa:['…Fraco não entra na minha toca.','Presa-Antiga','#cfe6ff','presa_rosna'],capitao:['ALTO! Isto é território do Capitão Dente-de-Ferro!','Capitão','#c9e89a','capitao_bravata'],bolotao:['MEU. LAGO.','Bolotão','#9fd8ff','bolotao_rosna'],skoll:['Fuja… eu não consigo parar.','Skoll','#c9a6ff','fenrir_rosna'],fenrir_prova:['Mostre que é digno.','Fenrir','#9fe8ff','fenrir_rosna']};
 async function skollCai(sk){   // queda gentil: ele nao morre de raiva, e libertado
   musicaSome(1400);sk.morrendo=true;
   for(const o of ENEMIES)if(o!==sk&&!o.dead&&!o.morrendo){o.morrendo=true;tween(o,'alpha',0,600).then(()=>{o.dead=true;o.morrendo=false;});}   // a matilha some junto
@@ -1791,7 +1806,7 @@ async function sombraEspecial(){const e=enemy;
 // Fuligem: a partir da 2a vez, com menos de 60% de vida, pode FUGIR (sem EXP dela). Forjado: blindagem em hitEnemy.
 // Mae-Salamandra: abaixo da metade a PELE RACHA (lava: +25% velocidade e +15% forca, so uma vez); chama as filhotes (Salamandras de Cinza)
 // se houver lugar; Onda de Brasa em todos a cada 3 vezes (2 com a pele rachada).
-const DOR_TIPO={salamandra:'salamandra_dor',fuligem:'fuligem_dor',forjado:'forjado_dor',mae_salamandra:'mae_dor'};
+const DOR_TIPO={vesper:'vesper_dor',salamandra:'salamandra_dor',fuligem:'fuligem_dor',forjado:'forjado_dor',mae_salamandra:'mae_dor'};
 async function salamandraVapor(e){e.vapor=1;som('salamandra_vapor',.8);fxiPlay('salamandra_brasa',e.x+10,e.y-60,1100,{escala:1.3,de:5,alpha:.85});tween(e,'alpha',.55,500);await wait(500);pop(e.x,e.y-200,'VAPOR: ESQUIVA ↑','#d8d0c4');await wait(300);}
 async function fuligemFoge(e){banner('A Fuligem fugiu!');som('fuligem_foge',.9);fxiPlay('fuligem_fumaca',e.x+20,e.y-50,900,{escala:.9,de:4});
   e.fugiu=true;e.morrendo=true;tween(e,'x',e.x-260,700,easeIn);await tween(e,'alpha',0,700);e.dead=true;e.morrendo=false;await wait(200);return true;}
@@ -1961,7 +1976,8 @@ function saltoSai(){if(!NO_BARCO()||!SALTAM.includes(enemy.tipo))return;fxiPlay(
 function saltoVolta(){if(!NO_BARCO()||!SALTAM.includes(enemy.tipo))return;const e=enemy;e.salto=e.salto||0;tween(e,'salto',0,260,easeIn).then(()=>{fxiPlay('salto_agua',e.x,e.y+10,650,{escala:1.1});som('rio_splash_peq',.5);});}
 async function golpeDoTipo(){const T=TIPOS_INIMIGO[enemy.tipo],gs=T.golpes;let r=Math.random()*gs.reduce((s,g)=>s+g.peso,0),g=gs[0];
   if(enemy.tipo==='fenrir_prova'&&!enemy.ragnarokUsado&&enemy.hp<enemy.max*.35&&!(TESTE&&!G.lutaReal)){enemy.ragnarokUsado=true;g=gs.find(x=>x.fen==='ragnarok');}
-  else for(const x of gs){if(x.fen==='uivo'&&temEst(enemy,'bravura'))continue;r-=x.peso;if(r<=0){g=x;break;}}
+  else{const gs2=gs.filter(x=>!(x.semJux&&hero.quem==='jux'));r=Math.random()*gs2.reduce((s,x)=>s+x.peso,0);g=gs2[0];   // (2026-12-07) o Jux nao tem sombra: golpe semJux (Roubo de Sombra do Vesper) nunca vai nele
+    for(const x of gs2){if(x.fen==='uivo'&&temEst(enemy,'bravura'))continue;r-=x.peso;if(r<=0){g=x;break;}}}
   if(TESTE&&G.golpeLab){const f=gs.find(x=>x.nome===G.golpeLab);if(f)g=f;}   // lab: golpe escolhido no botao
   if(g.fen&&FEN_ESP[g.fen]){banner(g.nome);const esc=hero.escudo>0;if(esc)setFrame('escudo',3);await FEN_ESP[g.fen](g);if(esc){playFx('escudo_faiscas',hero.x-50,hero.y-40,450);golpeSfx(3,40,.6);}return esc;}
   banner(g.nome);const esc=hero.escudo>0&&!g.rouba;
@@ -2547,7 +2563,8 @@ function frame0(now){if(window.__carregando){if(window.CARGA_SOB_DEMANDA&&G.scen
   if(!TESTE&&typeof tutMostra==='function'&&typeof JOGO==='object'&&G.scene==='battle'&&menu.open&&!G.busy&&!cine){
     if(!JOGO.tut&&(JOGO.vitorias||0)>3)JOGO.tut={luta:true,ressonancia:JOGO.nivel>=9};
     if(!tutVisto('luta'))tutMostra('luta');else if(JUX&&JUX.res>=100&&liberada('res'))tutMostra('ressonancia');}ultRAF=performance.now();if(semRAF){semRAF=false;if(!window.__morta&&!document.hidden)for(const x of tocavamRAF)x.play().catch(()=>{});tocavamRAF=[];}
-  const dt=Math.max(0,Math.min(.05,(now-last)/1000))*(G.vel||1);last=now;G.t+=dt;const t=G.t;
+  const emFin=(typeof JUX!=='undefined'&&JUX&&JUX.fin)||(typeof ENEMIES!=='undefined'&&ENEMIES.some(x=>x.fin));   // (2026-12-06, 'rapido demais, a voz atrasada') FINALIZACAO sempre em velocidade normal: com o 2x a cena corria e as vozes ficavam para tras
+  const dt=Math.max(0,Math.min(.05,(now-last)/1000))*(emFin?1:(G.vel||1));last=now;G.t+=dt;const t=G.t;
   stepTweens(dt);stepParts(dt);for(const a of aliados())if(!a.hold)a.at+=dt;
   if(G.scene==='battle')updateBattle(dt);
   vigiaHD(now);ctx.setTransform(HD,0,0,HD,0,0);ctx.save();ctx.clearRect(0,0,W,H);
@@ -2583,7 +2600,7 @@ function updateBattle(dt){
   else{const e=inimigos().find(e=>e.atb>=1);if(e)enemyTurn(e);}
 }
 // um inimigo no campo (sombra, corpo, cristais de congelado)
-function drawInimigo(c,e,t){if(e.dead)return;if(e.fin&&window.FIN_ATIVO==='fenrir'&&window.FINF){FINF.inimigo(c,e);return;}if(e.fin&&window.FIN_ATIVO==='capitao'&&window.FINC){FINC.inimigo(c,e);return;}if(e.fin&&window.FIN_ATIVO==='skoll'&&window.FINS){FINS.inimigo(c,e);return;}if(e.fin&&window.FIN_ATIVO==='sombra'&&window.FINSO){FINSO.inimigo(c,e);return;}if(e.fin&&window.FIN_ATIVO==='presa'&&window.FINP){FINP.inimigo(c,e);return;}if(e.fin&&window.FIN_ATIVO==='ignarok'&&window.FINI){FINI.inimigo(c,e);return;}if(e.fin&&window.FINB){FINB.inimigo(c,e);return;}   // finalizacao do Bolotao (final_bolotao.js)
+function drawInimigo(c,e,t){if(e.dead)return;if(e.fin&&window.FIN_ATIVO==='grukk'&&window.FING){FING.inimigo(c,e);return;}if(e.fin&&window.FIN_ATIVO==='vesper'&&window.FINV){FINV.inimigo(c,e);return;}if(e.fin&&window.FIN_ATIVO==='fenrir'&&window.FINF){FINF.inimigo(c,e);return;}if(e.fin&&window.FIN_ATIVO==='capitao'&&window.FINC){FINC.inimigo(c,e);return;}if(e.fin&&window.FIN_ATIVO==='skoll'&&window.FINS){FINS.inimigo(c,e);return;}if(e.fin&&window.FIN_ATIVO==='sombra'&&window.FINSO){FINSO.inimigo(c,e);return;}if(e.fin&&window.FIN_ATIVO==='presa'&&window.FINP){FINP.inimigo(c,e);return;}if(e.fin&&window.FIN_ATIVO==='ignarok'&&window.FINI){FINI.inimigo(c,e);return;}if(e.fin&&window.FINB){FINB.inimigo(c,e);return;}   // finalizacao do Bolotao (final_bolotao.js)
   const x=e.x+e.lunge+e.kx,y=e.y+e.ly+(e.salto||0);
   const fa=G.t0?Math.max(.02,Math.min(1,(performance.now()-G.t0)/180)):1;   // 2026-11-29: entrada rapida (antes 0,6 s parecia que estava carregando)   // entrada suave: 0,25 s quase invisivel e depois aparece em 0,35 s
   c.save();c.globalAlpha=e.alpha*fa;
@@ -2599,7 +2616,7 @@ function drawInimigo(c,e,t){if(e.dead)return;if(e.fin&&window.FIN_ATIVO==='fenri
 function aliadosExtras(){return G.campoCheio?['hue-rotate(60deg)','hue-rotate(200deg) saturate(1.4)','hue-rotate(300deg)'].map((f,i)=>({x:SLOTS.aliados[i+1][0],y:SLOTS.aliados[i+1][1],f,i})):[];}
 // um aliado no campo (sombra e corpo, com a folha dele); com Muralha o Bino fica na pose de defesa
 function itemAliado(c,a,t){const ay=a.y+(a.ly||0),mur=a.quem==='bino'&&a.anim==='parado'&&a.muralha>0,fur=a.quem==='bino'&&temEst(a,'furia');
-  return {y:a.fin&&a.fin.f!=null?1e6+a.fin.y:ay,d:()=>{if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='fenrir'&&window.FINF){FINF.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='capitao'&&window.FINC){FINC.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='skoll'&&window.FINS){FINS.aliado(c,a);return;}if(a.fin&&window.FIN_ATIVO==='sombra'&&window.FINSO){FINSO.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='presa'&&window.FINP){FINP.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='ignarok'&&window.FINI){FINI.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FINB){FINB.aliado(c,a);return;}const hf=a.flash>0?`brightness(${1+a.flash*2.2})`:null;
+  return {y:a.fin&&a.fin.f!=null?1e6+a.fin.y:ay,d:()=>{if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='grukk'&&window.FING){FING.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='vesper'&&window.FINV){FINV.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='fenrir'&&window.FINF){FINF.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='capitao'&&window.FINC){FINC.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='skoll'&&window.FINS){FINS.aliado(c,a);return;}if(a.fin&&window.FIN_ATIVO==='sombra'&&window.FINSO){FINSO.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='presa'&&window.FINP){FINP.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FIN_ATIVO==='ignarok'&&window.FINI){FINI.aliado(c,a);return;}if(a.fin&&a.fin.f!=null&&window.FINB){FINB.aliado(c,a);return;}const hf=a.flash>0?`brightness(${1+a.flash*2.2})`:null;
     if(a.quem==='bino'){c.fillStyle='rgba(10,20,60,.35)';c.beginPath();c.ellipse(a.x-a.lunge+(a.kx||0),ay+4,66,11,0,0,7);c.fill();}   // o Jux e o Felipe NAO tem sombra em Elyria (historia): so o Bino
     // FURIA BARBARA: aura de chamas vermelhas desenhada (ref/bino_fx/furia_barbara.png) atras dele, brasas subindo, olhos vermelhos e armadura rachada (pose da folha) e brilho vermelho
     if(fur&&window.FXC&&FXC.on)FXC.furia(c,a.x-a.lunge+(a.kx||0),ay,t);
@@ -2628,6 +2645,7 @@ function drawBattle(c,t,dt){
     itemAliado(c,JUX,t),...(temBino()?[itemAliado(c,BINO,t)]:[]),...(typeof temFelipe==='function'&&temFelipe()?[itemAliado(c,FELIPE,t)]:[])];
   if(window.FINF)FINF.props(c,dt);
   if(window.FINC)FINC.props(c,dt);
+  if(window.FING)FING.props(c,dt);if(window.FINV&&window.FIN_ATIVO==='vesper')FINV.props(c,dt);   // finalizacao do Grukk: estacas e rachadura ATRAS
   if(window.FINB)FINB.props(c,dt);   // pedacos da finalizacao do Bolotao (bracos, blocos): ATRAS dos personagens
   lista.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
   if(window.ACFX)ACFX.frente(c,dt);   // golpes do Acolito (acolito_fx.js)
@@ -2638,6 +2656,7 @@ function drawBattle(c,t,dt){
   if(window.FINSO)FINSO.frente(c,dt);
   if(window.FINP)FINP.frente(c,dt);
   if(window.FINI)FINI.frente(c,dt);
+  if(window.FING)FING.frente(c,dt);if(window.FINV&&window.FIN_ATIVO==='vesper')FINV.frente(c,dt);   // finalizacao do Grukk: cacos, coroa e clarao na FRENTE
   if(window.FINB)FINB.frente(c,dt);   // na frente: a bola e o balde voando, os flocos e o clarao
   if(window.desenhaFalas)desenhaFalas(c,dt);   // baloes de fala (nome do golpe, dialogo da finalizacao)
   drawEspelho(c,t);

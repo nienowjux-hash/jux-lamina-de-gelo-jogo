@@ -66,6 +66,9 @@ const BESTIARIO = [
    desc:'O ferreiro, consumido pela Ordem. O martelo de sombra faz a terra tremer. Vencido, desmaia e volta a ser gente.',marcos:[]},
   {id:'sombra_ingrid', nome:'Sombra da Ingrid', el:'Trevas', fraco:'Luz', resiste:'Trevas', drops:'Nenhum', cor:'#d6a6ff',
    desc:'A cozinheira, consumida pela Ordem. A Sopa Amarga envenena e a Lágrima roxa cura os acólitos. Vencida, desmaia e volta a ser gente.',marcos:[]},
+  {id:'vesper', nome:'Irmão Vesper, o Acólito Renegado', el:'Trevas', fraco:'Luz e Gelo', resiste:'Trevas', drops:'Éter, Hi-Poção, Cristal', cor:'#c9a6ff',
+   desc:'Fugiu da Ordem do Eclipse com um tomo proibido preso numa corrente. Rouba a sombra de quem passa pela Garganta. A própria Ordem quer ele de volta.',
+   marcos:[[1,{exp:.2,gil:220,txt:'20% de um nível e 220 gil'}]]},
   {id:'goblin_rei', nome:'Grukk, o Saqueador-Rei', el:'Nenhum', fraco:'Gelo', resiste:'Nada', drops:'Hi-Poção, Pão de Mel, Éter', cor:'#e0c060',
    desc:'O rei dos goblins saqueadores, procurado no quadro da praça. Usa a pele de um lobo branco como capa e uma coroa de ossos. Rouba pão de todas as carroças da trilha.',
    marcos:[[1,{exp:.2,gil:200,txt:'20% de um nível e 200 gil'}]]},
@@ -82,6 +85,7 @@ const BESTIARIO = [
    desc:'O lobo preso nas correntes da Ordem. Ele não queria lutar.',
    marcos:[[1,{exp:.3,gil:500,titulo:'Libertador do Alfa',txt:'30% de um nível, 500 gil e o título Libertador do Alfa'}]]},
 ];
+const BESTA_CHEFES = new Set(['skoll', 'presa', 'bolotao', 'capitao', 'goblin_rei', 'vesper', 'serpente', 'mae_salamandra', 'fenrir_prova', 'sombra_oskar', 'sombra_borin', 'sombra_ingrid']);   // lutas unicas
 const benta = id => ((JOGO.besta || {})[id] || 0) + (id === 'ignarok' ? ((JOGO.besta || {}).ignarok_chefe || 0) : 0);
 const bestaVisivel = () => BESTIARIO.filter(b => benta(b.id) > 0);
 const titulosBesta = () => Object.values(JOGO.titulos || {});
@@ -106,7 +110,7 @@ function colheBestiario() {
 const VIVE_BESTA = {
   lobo: 'Trilha, Garganta, Vale, Caverna e Pico', bolota: 'Trilha, Garganta e Vale', goblin: 'Trilha, Garganta, Vale e Caverna',
   acolito: 'Trilha, Garganta, Caverna e Pico (depois que a Ordem aparece)', ignarok: 'Invernália: a fenda do altar, na noite do ataque (Capítulo 2)', skoll: 'Caverna: a câmara do Alfa (chefe)', presa: 'Vale dos Lobos: a toca (chefe)',
-  bolotao: 'Trilha: o lago congelado (chefe)', capitao: 'Garganta: o acampamento (chefe)', goblin_rei: 'Trilha: procurado no quadro da praça (caça)',
+  bolotao: 'Trilha: o lago congelado (chefe)', capitao: 'Garganta: o acampamento (chefe)', goblin_rei: 'Trilha: procurado no quadro da praça (caça)', vesper: 'Garganta: procurado no quadro da praça (caça)',
   sombra_oskar: 'Invernália, na noite do ataque', sombra_borin: 'Invernália, na noite do ataque', sombra_ingrid: 'Invernália, na noite do ataque',
   piranha: 'O rio (Capítulo 3)', agua_viva: 'O rio (Capítulo 3)', lontra: 'O rio (Capítulo 3)', caranguejo: 'O rio (Capítulo 3)', enguia: 'O rio (Capítulo 3)',
   sapo_fervente: 'O rio (Capítulo 3)', caramujo: 'O rio (Capítulo 3)', morcego: 'O rio (Capítulo 3)', serpente: 'O rio (chefe, Capítulo 3)',
@@ -156,10 +160,12 @@ function desenhaBestiario(cx, cy, w, h, y) {
   yy += 124;
   const quebra = (s, tam, cor) => {ctx.font = `bold ${tam}px "Trebuchet MS"`; let lin = ''; for (const p of s.split(' ')) {if (ctx.measureText(lin + p).width > ww) {texto(lin, x2, yy, tam, cor); yy += tam + 6; lin = '';} lin += p + ' ';} if (lin) {texto(lin, x2, yy, tam, cor); yy += tam + 6;}};
   quebra(b.desc, 14, '#e8f6ff'); yy += 8;
-  if (k >= 5) {texto('Fraco a: ' + b.fraco, x2, yy, 15, '#7dffa8'); yy += 22; texto('Resiste a: ' + b.resiste, x2, yy, 15, '#ff9a9a'); yy += 28;} else {texto('Fraquezas: mais ' + (5 - k) + ' abate(s) para revelar', x2, yy, 14, '#5a6688'); yy += 28;}
-  if (k >= 12) {textoCabe('Deixa cair: ' + b.drops, x2, yy, 14, '#ffd36a', ww); yy += 24;} else {texto('Drops: mais ' + (12 - k) + ' abate(s) para revelar', x2, yy, 14, '#5a6688'); yy += 24;}
+  // (2026-12-06, 'os chefes nao tem como ter mais de 1 abate, entao o bestiario nao faz sentido') chefe se revela inteiro no 1o abate
+  const chefe = BESTA_CHEFES.has(b.id), kF = chefe && k >= 1 ? 99 : k;
+  if (kF >= 5) {texto('Fraco a: ' + b.fraco, x2, yy, 15, '#7dffa8'); yy += 22; texto('Resiste a: ' + b.resiste, x2, yy, 15, '#ff9a9a'); yy += 28;} else {texto('Fraquezas: mais ' + (5 - k) + ' abate(s) para revelar', x2, yy, 14, '#5a6688'); yy += 28;}
+  if (kF >= 12) {textoCabe((chefe ? 'Deixou cair: ' : 'Deixa cair: ') + b.drops, x2, yy, 14, '#ffd36a', ww); yy += 24;} else {texto('Drops: mais ' + (12 - k) + ' abate(s) para revelar', x2, yy, 14, '#5a6688'); yy += 24;}
   {const R = typeof RAROS_INIMIGO === 'object' && RAROS_INIMIGO[b.id];
-    if (R && ITENS[R[0]]) {const achou = (JOGO.raros || {})[R[0]] || qtd(R[0]); textoCabe('Peça rara: ' + (achou ? '★ ' + ITENS[R[0]].nome : '★ ? ? ? (ainda não caiu)'), x2, yy, 14, achou ? '#ffd36a' : '#8a7a4a', ww); yy += 24;}}
+    if (R && ITENS[R[0]]) {const achou = (JOGO.raros || {})[R[0]] || qtd(R[0]); textoCabe('Peça rara: ' + (achou ? '★ ' + ITENS[R[0]].nome : chefe && k >= 1 ? '★ ? ? ? (não caiu nessa luta)' : '★ ? ? ? (ainda não caiu)'), x2, yy, 14, achou ? '#ffd36a' : '#8a7a4a', ww); yy += 24;}}
   yy += 4;
   texto('Marcos', x2, yy, 15, '#9fe8ff'); yy += 22;
   const pagos = (JOGO.bestaMarco || {})[b.id] || 0;

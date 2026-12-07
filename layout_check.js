@@ -52,7 +52,10 @@
       provas: { fenrir: 'feita', serpente: 'vencida' }, inv: { pocao: 12, hipocao: 8, eter: 5, fenix: 3, remedio: 4, antidoto: 2, colirio: 2, elixir: 1 },
       ecos: { equip: 'lamina', tem: ['lamina', 'guardiao'], pe: { lamina: 3000, guardiao: 40 }, equipadas: ['golpe_duplo'], grupo: { bino: { equip: 'guardiao', equipadas: ['muralha'] } } },
       tut: Object.assign(JOGO.tut || {}, { ecos_tela: true }), formacao: ['bino', null, 'jux', null] });
-    const R = [], cap = async n => { window.__layoutPasso = n; R.push(await capta(n)); };   // __layoutPasso: em que tela parou (para achar travas)
+    const R = [], cap = async n => { window.__layoutPasso = n;
+      // (2026-12-06) nas cinzas a conversa de chegada abre sozinha alguns segundos depois e ficava atras do menu (acusava 80 'vazamentos' falsos)
+      if (UI.menu && (window.REGIAO === 'cinzas' || window.REGIAO === 'brasaria') && typeof fala !== 'undefined' && fala) { fala = null; await espera(60); }
+      R.push(await capta(n)); };   // __layoutPasso: em que tela parou (para achar travas)
     geral: { if (window.REGIAO === 'trilha2') break geral;   // a trilha2 so confere a pesca (o menu e as lojas ja sao conferidos no rio/cinzas/brasaria)
     k('m'); await espera(300); UI.home = true; UI.sel = 0; await cap('menu: inicio');
     for (let a = 0; a < ABAS.length; a++) { UI.home = false; UI.aba = a; UI.sel = 0; UI.ecoTela = 'lista'; UI.quem = 'jux'; await espera(120); await cap('aba ' + ABAS[a]);
@@ -122,6 +125,12 @@
         for (const t of TX) if (t.sz < 11 && t.s !== '…') r.problemas.push({ tipo: 'LETRA PEQUENA', texto: t.s, px: Math.round(t.sz) }); }
       JOGO.titulos = {}; for (const b of BESTIARIO) for (const [, m] of b.marcos) if (m.titulo) JOGO.titulos[b.id] = m.titulo;
       UI.sel = 0; await espera(60); await cap('Bestiário: com todos os títulos');
+      // CHEFES com 1 abate (2026-12-06): a ficha mostra tudo ja na 1a luta ('Deixou cair', 'nao caiu nessa luta'); e 1 bicho comum com 12 abates
+      if (typeof BESTA_CHEFES !== 'undefined') { JOGO.titulos = {}; JOGO.raros = {}; JOGO.besta = {}; JOGO.bestaMarco = {}; for (const b of BESTIARIO) { JOGO.besta[b.id] = BESTA_CHEFES.has(b.id) ? 1 : 12; JOGO.bestaMarco[b.id] = b.marcos.filter(([n]) => n <= JOGO.besta[b.id]).length; }   // marcos ja pagos: senao o aviso 'Bestiario: ... 1 abate' cobre a tela
+        let comum = false;
+        for (let i = 0; i < BESTIARIO.length; i++) { const b = BESTIARIO[i]; const ch = BESTA_CHEFES.has(b.id); if (!ch && comum) continue; if (!ch) comum = true; UI.sel = i; await espera(60); await cap('Bestiário: ' + b.id + (ch ? ' (chefe 1 abate)' : ' (12 abates)')); const r = R[R.length - 1];
+          for (const t of TX) if (t.y0 < 490 && t.y1 > 490 - 4) r.problemas.push({ tipo: 'PASSA DO FUNDO DO PAINEL', texto: t.s, y1: Math.round(t.y1) });
+          for (const t of TX) if (t.sz < 11 && t.s !== '…') r.problemas.push({ tipo: 'LETRA PEQUENA', texto: t.s, px: Math.round(t.sz) }); } }
       Object.assign(JOGO, { besta: sv.b, bestaMarco: sv.m, raros: sv.r, titulos: sv.t, gil: sv.gil, inv: sv.inv, nivel: sv.n, exp: sv.e });
       UI.sel = 0; UI.menu = false; if (f0 !== undefined) fala = f0; }
     UI.home = true; UI.menu = false;
