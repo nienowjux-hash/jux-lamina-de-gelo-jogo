@@ -9,29 +9,59 @@ const W = 960, H = 540, cv = document.getElementById('c'), ctx = cv.getContext('
 // HD (2026-11-23): a tela do rio tem o DOBRO de pixels; as coordenadas continuam 960x540
 const HD = 2; cv.width = W * HD; cv.height = H * HD; window.HD_TELA = HD;
 ctx.imageSmoothingEnabled = false;
-const R = window.JUX_RIO, Z = .72;   // camera mais longe (2026-11-21: 'da para afastar um pouco, nao da para ver o mapa')
+const R = window.JUX_RIO; let Z = .72;   // camera mais longe (2026-11-21: 'da para afastar um pouco, nao da para ver o mapa')
 const rnd = (a, b) => a + Math.random() * (b - a);
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const img = s => { const i = new Image(); i.src = s; return i; };
 const MAPAS = R.trechos.map(tr => img(tr.mapa)), F = {};
 const FRENTES = R.trechos.map(tr => (tr.frentes || []).map(f => Object.assign({ i: img(f.img) }, f)));   // copas que ficam na frente do barco
 let TR = 0;   // trecho atual do rio (0 = o rio de gelo, 1 = o degelo, 2 = as aguas quentes)
-for (const k in R.folhas) F[k] = Object.assign({ i: img(R.folhas[k].atlas) }, R.folhas[k]);
+// MUNDO NOVO (2026-12-07): cada trecho tem o seu tamanho (o trecho 1 novo e 1536x1024; os antigos, 1448x1086). R.w/R.h = os do trecho atual
+const W0 = R.w, H0 = R.h, TW = n => R.trechos[n].w || W0, TH = n => R.trechos[n].h || H0;
+Object.defineProperty(R, 'w', { get: () => TW(TR) }); Object.defineProperty(R, 'h', { get: () => TH(TR) });
+// barco novo (realista, F.rema2): no trecho novo ele tem uns 230 px; nos trechos antigos (escala antiga) fica do tamanho do barco antigo
+const KB = () => R.trechos[TR].novo ? .65 : .625;   // 2026-12-08 ('o barco ta muito grande pro cenario'): ~150 px no trecho novo
+// no trecho NOVO nada do grafico antigo aparece (peixes, passaros, espuma, correnteza, brilhos, respingos): tudo vai ser refeito do zero
+const NOVO = () => !!R.trechos[TR].novo;
+// folha de 12 quadros de uma direcao: [folha, espelhar]. Indo para a direita usa a da esquerda espelhada (enquanto nao houver uma propria)
+const DIAG = { baixo_esq: ['diag_baixo', false], baixo_dir: ['diag_baixo', true], cima_esq: ['diag_cima', false], cima_dir: ['diag_cima', true],
+  // VIRADA LISA (2026-12-08): angulos do MEIO entre as 8 direcoes (16 no total); so entram no giro se a folha ja existir
+  m1_esq: ['meio_1', false], m1_dir: ['meio_1', true], m2_esq: ['meio_2', false], m2_dir: ['meio_2', true],
+  m3_esq: ['meio_3', false], m3_dir: ['meio_3', true], m4_esq: ['meio_4', false], m4_dir: ['meio_4', true] };
+const folhaDe = (P, d) => DIAG[d] ? (F[P + DIAG[d][0]] ? [F[P + DIAG[d][0]], DIAG[d][1]] : [null, false]) : F[P + d] ? [F[P + d], false] : d === 'direita' && F[P + 'esquerda'] ? [F[P + 'esquerda'], true] : d === 'esquerda' && F[P + 'direita'] ? [F[P + 'direita'], true] : [null, false];
+const folha12 = d => folhaDe('b_', d), folhaP = d => folhaDe('p_', d);   // b_ = remando, p_ = parado (sem remar)
+for (const k in R.folhas) F[k] = Object.assign({ i: img(R.folhas[k].atlas), nome: k }, R.folhas[k]);
 
 // ---------- mascara da agua (onde o barco anda) ----------
 let AGUA = null; const AGUAS = [];
-R.trechos.forEach((tr, n) => { const m = img(tr.agua); m.onload = () => { const c = document.createElement('canvas'); c.width = R.w; c.height = R.h; const g = c.getContext('2d'); g.drawImage(m, 0, 0);
-  const d = g.getImageData(0, 0, R.w, R.h).data, A = new Uint8Array(R.w * R.h); for (let i = 0; i < A.length; i++) A[i] = d[i * 4] > 127 ? 1 : 0; AGUAS[n] = A; if (n === TR) AGUA = A; }; });
+R.trechos.forEach((tr, n) => { const m = img(tr.agua); m.onload = () => { const c = document.createElement('canvas'); c.width = TW(n); c.height = TH(n); const g = c.getContext('2d'); g.drawImage(m, 0, 0);
+  const d = g.getImageData(0, 0, TW(n), TH(n)).data, A = new Uint8Array(TW(n) * TH(n)); for (let i = 0; i < A.length; i++) A[i] = d[i * 4] > 127 ? 1 : 0; AGUAS[n] = A; if (n === TR) AGUA = A; }; });
 const agua = (x, y) => { if (!AGUA) return false; x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < R.w && y < R.h && AGUA[y * R.w + x] === 1; };
 // o casco: uma elipse de pontos que precisa estar toda na agua
 // o casco muda com a direcao: de lado o barco e comprido; de frente/de costas ele e estreito (passa nos canais apertados)
 const casco = (rx, ry) => { const c = []; for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; c.push([Math.cos(a) * rx, Math.sin(a) * ry + 4]); } return c; };
-const CASCO = { lado: casco(44, 15), frente: casco(24, 18) };   // 2026-11-21 (parede invisivel entre o cais e a ilha do salgueiro): casco um pouco menor que o desenho
-const forma = d => (d === 'esquerda' || d === 'direita') ? 'lado' : 'frente';
+let CASCO = { lado: casco(44, 15), frente: casco(24, 18), diag: casco(36, 17) };   // 2026-11-21 (parede invisivel entre o cais e a ilha do salgueiro): casco um pouco menor que o desenho
+const forma = d => (d === 'esquerda' || d === 'direita') ? 'lado' : d.indexOf('_') > 0 ? 'diag' : 'frente';   // 2026-12-08: diagonais (baixo_esq, cima_dir...)
 // o gelo GRANDE (que nao se mexe) conta como parede para o casco (assim o barco desliza nele como na margem)
 let FIXOS = [];
 const livreB = (x, y) => agua(x, y) && !FIXOS.some(o => ((x - o.x) / o.r) ** 2 + ((y - o.y) / (o.r * .62)) ** 2 < 1);
-const barcoCabe = (x, y, d) => CASCO[forma(d || barco.dir)].every(([dx, dy]) => livreB(x + dx, y + dy));
+// 2026-12-08 ('o barco se tranca em algumas pedras'): o casco e UMA elipse que gira junto com o barco (comprimento 44,
+// largura 24, achatada pela vista de cima-de-lado); antes eram 3 formas fixas e o barco nao conseguia girar onde a de frente
+// nao cabia (ficava preso virado)
+let K_CASCO = 1; const CASCO_A = {};
+function cascoA(a) { const n = ((Math.round(a / (Math.PI / 32)) % 64) + 64) % 64; if (CASCO_A[n] && CASCO_A[n].k === K_CASCO) return CASCO_A[n];
+  const r = n * Math.PI / 32, c = Math.cos(r), sn = Math.sin(r), L = 44 * K_CASCO, B = 24 * K_CASCO, pts = [];
+  for (let i = 0; i < 16; i++) { const u = Math.cos(i / 16 * Math.PI * 2) * L, v = Math.sin(i / 16 * Math.PI * 2) * B; pts.push([u * c - v * sn, (u * sn + v * c) * .42 + 4 * K_CASCO]); }
+  pts.k = K_CASCO; return CASCO_A[n] = pts; }
+const angDe = d => d ? ANG_DIR[d] : barco.ang != null ? barco.ang : ANG_DIR[barco.dir];
+const barcoCabe = (x, y, d) => cascoA(angDe(d)).every(([dx, dy]) => livreB(x + dx, y + dy));
+const bloqB = (x, y, a) => cascoA(a).reduce((n, [dx, dy]) => n + (livreB(x + dx, y + dy) ? 0 : 1), 0);
+// gira para o angulo a; se o casco virado encostar em terra, empurra o barco para fora (ate ~14 px). Nunca trava o giro.
+function giraPara(a) { if (bloqB(barco.x, barco.y, a) === 0) { barco.ang = a; return; }
+  let wx = 0, wy = 0; for (const [dx, dy] of cascoA(a)) if (!livreB(barco.x + dx, barco.y + dy)) { wx += dx; wy += dy; }
+  const wn = Math.hypot(wx, wy) || 1; wx /= wn; wy /= wn;
+  for (let s = 1; s <= 14; s++) if (bloqB(barco.x - wx * s, barco.y - wy * s, a) === 0) { barco.x -= wx * s; barco.y -= wy * s; barco.ang = a; return; }
+  barco.ang = a; }
 
 // ---------- correnteza: rio abaixo, seguindo o meio do rio; forte no meio, fraca na beira ----------
 // a agua em volta de (x,y) na mesma linha: [esquerda, direita] do canal onde o barco esta (2026-11-21: no canal estreito
@@ -81,9 +111,9 @@ addEventListener('pointerdown', () => liga());
 const TIPO = { tronco: [0, 0, 1], gelo_p: [2, 34, 1.6], gelo_m: [3, 48, 2.6], gelo_g: [4, 66, 0] };
 // cada trecho: o que boia, os baus, o cais, se tem a raposa, quais peixes pulam, de onde volta a boiar o que desceu
 const TRECHOS = [
-  { boia: [['tronco', 575, 425, 0], ['tronco', 1030, 690, .1], ['gelo_m', 680, 330], ['gelo_g', 1052, 560], ['gelo_p', 735, 605], ['gelo_g', 515, 860], ['gelo_p', 385, 782], ['gelo_p', 758, 1010]],
-    baus: [{ id: 'rio_bau1', x: 876, y: 468, itens: { hipocao: 2 }, txt: '2 Hi-Poções' }, { id: 'rio_bau2', x: 640, y: 690, itens: { eter: 2 }, gil: 150, txt: '2 Éteres e 150 gil' }],
-    cais: { x: 560, y: 345, tipo: 'vila' }, raposa: true, peixes: [0, 1], volta: [560, 900, 300, 360], inicio: [640, 372] },
+  // trecho 1 NOVO (2026-12-07, ref/rio2/trecho1a.png): rio largo e cristalino; o cais de Invernália no alto a esquerda.
+  // Sem troncos/gelo/baus/raposa por enquanto: as coisas vivas (peixes no fundo, algas, o que boia) entram com folhas novas.
+  { boia: [], baus: [], cais: { x: 560, y: 345, tipo: 'vila' }, raposa: false, peixes: [0, 1], semPeixe: [[130, 0, 600, 440]] /* sem peixe embaixo do cais (desenhado no mapa) */, volta: [560, 900, 120, 200], inicio: [660, 380] },
   { boia: [],   // trecho 2 limpo, sem troncos nem gelo (pedido do usuario: 'deixa mais limpo, preenche com visual')
     baus: [{ id: 'rio_bau3', x: 858, y: 640, itens: { pocao: 3 }, gil: 200, txt: '3 Poções e 200 gil' }],
     cais: { x: 575, y: 585, tipo: 'meio' }, raposa: false, peixes: [0], volta: [680, 840, 30, 90], inicio: [760, 90] },
@@ -103,7 +133,7 @@ let encDist = 0, encAlvo = 1800, encPasso16 = 0, lutando = null;
 const sorteiaEnc = () => 1400 + Math.random() * 1200;
 function contaEncontro(andou) {
   if (lutando || troca) return;
-  const E = ENC_RIO[TR]; if (!E) return;
+  const E = ENC_RIO[TR]; if (!E || NOVO()) return;   // 2026-12-08: no trecho 1 novo nao tem luta (so testar o barco); lutas a partir do trecho 2
   encPasso16 += andou; while (encPasso16 >= 16) { encPasso16 -= 16; if ((JOGO.repelente || 0) > 0) { JOGO.repelente--; if (!JOGO.repelente) avisa('O Repelente acabou.', 3); } }
   if ((JOGO.repelente || 0) > 0) return;
   if (CAIS && Math.hypot(barco.x - CAIS.x, barco.y - CAIS.y) < 230) return;   // perto do cais e seguro
@@ -118,8 +148,10 @@ function contaEncontro(andou) {
 let BOIA = [], BAUS = [], CAIS = null, CONF = TRECHOS[0];
 function montaTrecho(n) {
   TR = n; CONF = TRECHOS[n]; AGUA = AGUAS[n] || null;
+  Z = R.trechos[n].novo ? 960 / TW(n) : .72;   // 2026-12-08: no trecho novo a camera mostra o rio inteiro de margem a margem
+  { const k = KB() * 1.6; K_CASCO = k; CASCO = { lado: casco(44 * k, 15 * k), frente: casco(24 * k, 18 * k), diag: casco(36 * k, 17 * k) }; }   // o casco acompanha o tamanho do barco
   BOIA = CONF.boia.map(([t, x, y, a]) => ({ t, x, y, x0: x, y0: y, vx: 0, vy: 0, ang: a || 0, va: 0, fase: rnd(0, 4), r: TIPO[t][1], m: TIPO[t][2] }));
-  FIXOS = BOIA.filter(o => !o.m); BAUS = CONF.baus; CAIS = CONF.cais; PEIXE.length = 0; FX.length = 0;
+  FIXOS = BOIA.filter(o => !o.m); BAUS = CONF.baus; CAIS = CONF.cais; PEIXE.length = 0; PX.length = 0; FX.length = 0;
 }
 const TRONCO_L = 66, TRONCO_R = 20;   // meio-comprimento e raio do tronco (capsula)
 function pontaTronco(o) { const c = Math.cos(o.ang), s = Math.sin(o.ang); return [o.x - c * TRONCO_L, o.y - s * TRONCO_L, o.x + c * TRONCO_L, o.y + s * TRONCO_L]; }
@@ -141,6 +173,97 @@ let bolhaSom = 0;
 const ONDAS = []; for (let k = 0; k < 26; k++) ONDAS.push({ x: 0, y: 0, t: rnd(0, 3), vida: 0 });   // a agua viva (A1)
 const BRILHO = []; for (let k = 0; k < 7; k++) BRILHO.push({ x: 0, y: 0, t: rnd(0, 1), dur: rnd(.8, 1.3) });
 const PEIXE = []; let peixeT = 2;
+// ---------- 2026-12-08 R9: PEIXES NO FUNDO do rio novo (ref/rio2/peixes.png, folha 'peixe2' 4x8, cabeca para a direita) ----------
+// Vistos de cima: nadam em curvas pelo fundo, o desenho gira para onde vao; embaixo da agua (um pouco azulados, as causticas
+// passam por cima, sombra nas pedras); truta/salmao sozinhos ou em dupla, peixinhos em CARDUME, o dourado do gelo e raro;
+// fogem do barco e depois voltam a nadar calmos. Linha da folha: 0 truta, 1 salmao, 2 peixinho, 3 dourado.
+const PX = [];
+const PX_TIPO = [{ esc: .88, v: [16, 30], vida: [14, 26] }, { esc: 1.02, v: [12, 24], vida: [16, 30] }, { esc: .6, v: [24, 40], vida: [14, 24] }, { esc: .88, v: [12, 22], vida: [18, 30] }];
+let pxT = 0, pxSom = 0, pxId = 0;
+const fundoOk = (x, y, m) => !(CONF.semPeixe || []).some(r => x > r[0] && x < r[2] && y > r[1] && y < r[3]) && agua(x, y) && agua(x - m, y) && agua(x + m, y) && agua(x, y - m) && agua(x, y + m);
+function novoPeixe(tipo, x, y, ang, lider) {
+  const T = PX_TIPO[tipo], o = { tipo, x, y, ang, v: rnd(T.v[0], T.v[1]), vg: 0, fase: rnd(0, 8), al: 0, vida: rnd(T.vida[0], T.vida[1]), t: 0, foge: 0, lider: lider || null,
+    off: lider ? [rnd(-38, 6), rnd(-22, 22)] : null, esc: T.esc * rnd(.88, 1.1) };
+  o.id = ++pxId; PX.push(o); return o; }
+function nascePeixes() {   // mantem o fundo com vida: uns peixes soltos + 1 ou 2 cardumes perto da camera
+  const soltos = PX.filter(o => o.tipo !== 2).length, cards = PX.filter(o => o.tipo === 2 && !o.lider).length;
+  const p = pontoAgua(150); if (!p || !fundoOk(p[0], p[1], 34)) return;
+  const ang = rnd(-Math.PI, Math.PI);
+  if (cards < 2 && Math.random() < .45) { const L = novoPeixe(2, p[0], p[1], ang); const n = 5 + ((Math.random() * 6) | 0);
+    for (let k = 0; k < n; k++) novoPeixe(2, p[0] + rnd(-30, 30), p[1] + rnd(-20, 20), ang, L); return; }
+  if (soltos < 6) { const tipo = Math.random() < .07 ? 3 : Math.random() < .55 ? 0 : 1; const a = novoPeixe(tipo, p[0], p[1], ang);
+    if (tipo !== 3 && Math.random() < .3) novoPeixe(tipo, p[0] - 30, p[1] + rnd(-16, 16), ang, a); }
+}
+function passoPeixes(dt) {
+  if (!F.peixe2) return;
+  pxT -= dt; if (pxT <= 0) { pxT = rnd(.6, 1.6); nascePeixes(); }
+  const bv = Math.hypot(barco.vx, barco.vy);
+  // 2026-12-08 (usuario: 'o peixe grande treme e fica preso nas pedras'): o peixe tem RUMO (para onde quer ir) e vira ate
+  // ele com velocidade de giro limitada (peixe grande vira devagar); para desviar escolhe UM lado e mantem um tempo (antes
+  // alternava de lado a cada quadro = tremia); a folga das pedras depende do tamanho do corpo; preso = some devagar
+  for (let i = PX.length - 1; i >= 0; i--) { const o = PX[i]; o.t += dt;
+    if (o.lider && PX.indexOf(o.lider) < 0) { o.lider = null; o.off = null; o.rumo = o.ang; }   // o lider sumiu: segue sozinho
+    if (o.rumo == null) o.rumo = o.ang;
+    const raio = 6 + o.esc * 18, olha = 18 + o.esc * 46;
+    const db = Math.hypot(o.x - barco.x, o.y - barco.y);
+    if (db < 95 + bv * .35 && o.foge <= 0) { o.foge = rnd(.8, 1.2); o.rumo = Math.atan2(o.y - barco.y, o.x - barco.x) + rnd(-.4, .4);
+      if (db < 120 && t - pxSom > .7) { pxSom = t; som('rio_splash_peq', .07, true); } }
+    let alvoV = o.v, alvo = o.rumo;
+    if (o.foge > 0) { o.foge -= dt; alvoV = o.v * 3.2; }
+    else if (o.lider) {   // cardume: vai para o seu lugar atras/do lado do lider, virando junto
+      const L = o.lider, c = Math.cos(L.ang), s_ = Math.sin(L.ang), tx = L.x + o.off[0] * c - o.off[1] * s_, ty = L.y + o.off[0] * s_ + o.off[1] * c;
+      const d = Math.hypot(tx - o.x, ty - o.y);
+      const pe = Math.min(1, d / 18);   // longe do lugar: vai ate ele; perto: nada na direcao do lider (mistura suave, sem pulo)
+      alvo = Math.atan2((ty - o.y) / Math.max(d, 1) * pe + Math.sin(L.ang) * (1 - pe), (tx - o.x) / Math.max(d, 1) * pe + Math.cos(L.ang) * (1 - pe)); alvoV = L.vel ? L.vel * cl(.75 + d / 40, .6, 1.7) : L.v;
+    } else { o.vg = cl((o.vg || 0) + rnd(-1.4, 1.4) * dt - (o.vg || 0) * .6 * dt, -.6, .6); o.rumo += o.vg * dt; alvo = o.rumo; }   // passeia em curvas suaves
+    // desvio: olha a frente; se ali nao cabe o corpo, vira para UM lado (o que tem agua) e mantem esse lado um tempo
+    const livre = a => fundoOk(o.x + Math.cos(a) * olha, o.y + Math.sin(a) * olha, raio * .8);
+    o.ladoT = (o.ladoT || 0) - dt;
+    const escolheLado = () => { o.lado = 0; for (const d of [.6, 1.1, 1.7, 2.4, 3]) { if (livre(o.ang + d)) { o.lado = 1; break; } if (livre(o.ang - d)) { o.lado = -1; break; } }
+      if (!o.lado) o.lado = Math.random() < .5 ? 1 : -1; o.ladoT = 1.4; };
+    const sai = () => { if (o.lider) { o.lider = null; o.off = null; } };   // bateu na pedra: sai do cardume e se vira sozinho (senao o lugar no cardume puxa de volta para a pedra)
+    if (!livre(o.ang)) { sai();
+      if (!o.lado || o.ladoT <= 0) { o.lado = 0; for (const d of [.6, 1.1, 1.7, 2.4, 3]) { if (livre(o.ang + d)) { o.lado = 1; break; } if (livre(o.ang - d)) { o.lado = -1; break; } }
+        if (!o.lado) o.lado = Math.random() < .5 ? 1 : -1; o.ladoT = 1.4; }
+      alvo = o.ang + o.lado * 1.3; alvoV *= .55; o.rumo = alvo;
+    } else if (o.ladoT <= 0) o.lado = 0;
+    else if (o.lado) { alvo = o.rumo; }   // ja desviou: segue o rumo novo ate passar o tempo (nao volta para a pedra)
+    // giro com velocidade limitada e suave (o grande vira mais devagar)
+    const giroMax = (o.foge > 0 ? 3.6 : 1.7) / (.55 + o.esc * .55);
+    const quer = cl(difAng(alvo, o.ang) * 2.4, -giroMax, giroMax);
+    o.va = (o.va || 0) + (quer - (o.va || 0)) * Math.min(1, 5 * dt); o.ang += o.va * dt;
+    o.vel = (o.vel == null ? alvoV : o.vel) + (alvoV - (o.vel == null ? alvoV : o.vel)) * Math.min(1, 2.5 * dt);
+    const [cx, cy] = corrente(o.x, o.y), k = .2 / (.6 + o.esc);   // a correnteza leva um pouco (menos o peixe grande)
+    const nx = o.x + Math.cos(o.ang) * o.vel * dt + cx * k * dt, ny = o.y + Math.sin(o.ang) * o.vel * dt + cy * k * dt;
+    if (fundoOk(nx, ny, raio * .55)) { o.x = nx; o.y = ny; o.preso = Math.max(0, (o.preso || 0) - dt); }
+    else {   // encostou: escorrega ao longo da pedra (so x ou so y) e vira para o lado livre
+      sai(); if (!o.lado || o.ladoT <= 0) escolheLado(); o.rumo = o.ang + o.lado * 1.6;
+      if (fundoOk(nx, o.y, raio * .55)) o.x = nx; else if (fundoOk(o.x, ny, raio * .55)) o.y = ny;
+      o.vel *= .85; o.preso = (o.preso || 0) + dt; if (o.preso > 2.5 && o.t < o.vida) o.vida = o.t; }   // preso: some devagar
+    o.fase += dt * (4.5 + o.vel * .2) / (.6 + o.esc * .5);   /* o peixe grande bate o rabo mais devagar */   // o rabo bate mais rapido quando ele corre
+    o.al = cl(o.al + dt * (o.t > o.vida ? -.7 : .8), 0, 1);
+    if (!naTela(o.x, o.y, 160) || (o.t > o.vida && o.al <= 0)) PX.splice(i, 1); }
+}
+// a folha dos peixes preparada uma vez: tingida pela agua (estao no fundo) e a SOMBRA (silhueta escura borrada)
+let PXC = null;
+function prepPeixes() { const f = F.peixe2; if (PXC || !f || !f.i.complete || !f.i.naturalWidth) return PXC;
+  const w = f.i.naturalWidth, h = f.i.naturalHeight, tin = document.createElement('canvas'), sb = document.createElement('canvas'), b = document.createElement('canvas');
+  tin.width = sb.width = b.width = w; tin.height = sb.height = b.height = h;
+  let g = tin.getContext('2d'); g.drawImage(f.i, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(40,120,135,.12)'; g.fillRect(0, 0, w, h);
+  g = b.getContext('2d'); g.drawImage(f.i, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#04202a'; g.fillRect(0, 0, w, h);
+  g = sb.getContext('2d'); g.filter = 'blur(2.5px)'; g.drawImage(b, 0, 0);
+  PXC = { tin, sombra: sb }; return PXC; }
+function desenhaPeixes() { const f = F.peixe2, P = prepPeixes(); if (!P || !PX.length) return;
+  for (const pass of [0, 1]) for (const o of PX) { if (!naTela(o.x, o.y, 60)) continue;
+    // 2026-12-08 (usuario: 'o peixe grande fica se tremendo'): os 8 quadros da folha NAO sao um ciclo de nado (barbatanas e
+    // curva do corpo mudam ao acaso de um quadro para outro = tranco). Agora usa UM quadro bom e o corpo ONDULA por codigo:
+    // fatias verticais, a cabeca parada e a onda crescendo ate o rabo (mais lenta e mais larga no peixe grande)
+    const q = 3, w = f.fw * o.esc * Z, h = f.fh * o.esc * Z, [sx, sy] = tela(o.x + (pass ? 0 : 7), o.y + (pass ? 0 : 13));
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(o.ang); ctx.globalAlpha = o.al * (pass ? .96 : .42);
+    const img = pass ? P.tin : P.sombra, N = 14, fs = f.fw / N, ws = w / N, A = h * (.07 + Math.min(o.vel || 0, 60) * .0012), ph = o.fase * .85;
+    for (let k = 0; k < N; k++) { const u = 1 - (k + .5) / N, dy = A * Math.pow(u, 1.7) * Math.sin(ph - u * 2.6);   // u: 0 cabeca .. 1 rabo
+      ctx.drawImage(img, q * f.fw + k * fs, o.tipo * f.fh, fs + .6, f.fh, -w / 2 + k * ws, -h / 2 + dy, ws + .6 * w / f.fw, h); }
+    ctx.restore(); } }
 const AVES = []; let avesT = 6;
 const raposa = { x: 120, y: 842, dir: 1, est: 'anda', t: 0, q: 0, sumida: 0, a: 40, b: 330 };
 
@@ -301,17 +424,34 @@ function passo(dt) {
   const remando = !!(ix || iy);
   if (remando) {
     const n = Math.hypot(ix, iy); ix /= n; iy /= n;
-    const nd = Math.abs(ix) > Math.abs(iy) ? (ix < 0 ? 'esquerda' : 'direita') : (iy < 0 ? 'cima' : 'baixo');
-    if (nd !== barco.dir && barcoCabe(barco.x, barco.y, nd)) barco.dir = nd;   // so vira se o barco cabe virado ali
-    barco.rema += dt / .9;   // uma remada a cada 0,9 s
+    // 2026-12-08 ('quando eu viro ele some e reaparece; tem que girar em tempo real'): o barco GIRA passando pelas 8 direcoes
+    // (frente, diagonal, lado...) ate apontar para onde o jogador quer; nada de esmaecer um desenho no outro
+    const alvoA = Math.atan2(iy, ix); sincAng();
+    // 2026-12-08 ('gira muito estranho, muito rapido, sem fluidez'): o giro tem VELOCIDADE ANGULAR com aceleracao e freio
+    // (comeca devagar, embala e freia chegando no rumo), no maximo ~150 graus por segundo
+    const dA = difAng(alvoA, barco.ang), wAlvo = Math.sign(dA) * Math.min(GIRO_MAX, Math.sqrt(2 * GIRO_AC * Math.abs(dA)));
+    barco.w = (barco.w || 0) + Math.max(-GIRO_AC * dt, Math.min(GIRO_AC * dt, wAlvo - (barco.w || 0)));
+    const novoA = barco.ang + (Math.abs(dA) < .004 && Math.abs(barco.w) < .3 ? dA : barco.w * dt), nd = dirDoAng(novoA);
+    giraPara(novoA); barco.dir = nd;
+    barco.rema += dt / .9; barco.semRemo = 0;   // uma remada a cada 0,9 s
     const q = Math.floor(barco.rema * 6) % 6, forca = 1 + .22 * Math.sin(barco.rema * Math.PI * 2 - 1);   // empurra o tempo todo, um pouco mais na puxada (sem tranco)
-    barco.vx += ix * ACEL * forca * dt; barco.vy += iy * ACEL * forca * dt;
-    if (q === 1 && barco.remaQ !== 1) {   // a pa entra na agua: respingo e som
-      const P = { baixo: [-34, 30], esquerda: [-6, 34], direita: [6, 34], cima: [36, 22] }[barco.dir];
-      fx(1, barco.x + P[0], barco.y + P[1], .55, .55); som(Math.random() < .5 ? 'rio_remo_1' : 'rio_remo_2', .5, true);
+    // empurra para onde a PROA aponta (nao de lado): virando, o barco descreve uma curva; de costas para o rumo, quase nao anda
+    const fr = Math.max(.15, Math.cos(difAng(alvoA, barco.ang)));
+    barco.vx += Math.cos(barco.ang) * ACEL * forca * fr * dt; barco.vy += Math.sin(barco.ang) * ACEL * forca * fr * dt;
+    const D12 = folha12(barco.dir)[0], q12 = Math.floor(barco.rema * 12) % 12;   // folha de 12 quadros (2026-12-08): a pa entra no quadro 5 e sai no 10
+    const entra = D12 ? q12 === 4 && barco.remaQ12 !== 4 : q === 1 && barco.remaQ !== 1, sai = D12 ? q12 === 9 && barco.remaQ12 !== 9 : q === 4 && barco.remaQ !== 4;
+    barco.remaQ12 = q12;
+    if (entra) {   // a pa entra na agua: respingo e som
+      const P = ({ baixo: [-34, 30], esquerda: [-6, 34], direita: [6, 34], cima: [36, 22], baixo_esq: [-20, 32], baixo_dir: [20, 32], cima_esq: [24, 26], cima_dir: [-24, 26] }[barco.dir] || [0, 30]).map(v => v * KB() * 1.6);
+      if (NOVO()) { const pp = pontoPa(); if (pp) SPL.push({ x: pp[0], y: pp[1], t: 0, flip: pp[2] }); } else fx(1, barco.x + P[0], barco.y + P[1], .55, .55);
+      som(Math.random() < .5 ? 'rio_remo_1' : 'rio_remo_2', .75, true);
     }
+    if (sai) som('rio_splash_peq', .22, true);   // a pa saindo da agua: um pinguinho
     barco.remaQ = q;
-  } else { barco.remaQ = -1; }
+  } else { barco.remaQ = -1; barco.semRemo = (barco.semRemo || 0) + dt; barco.w = (barco.w || 0) * Math.exp(-6 * dt);
+    if (barco.ang != null && ANG_DIR[barco.dir] != null) {   // parado: endireita devagar para a direcao das 8 mais perto (ela tem o desenho parado)
+      let alvo = barco.dir, bd = 9; if (PRINC.indexOf(alvo) < 0) for (const d of PRINC) { if (d.indexOf('_') > 0 && !folha12(d)[0]) continue; const x = Math.abs(difAng(barco.ang, ANG_DIR[d])); if (x < bd) { bd = x; alvo = d; } }
+      giraPara(barco.ang + difAng(ANG_DIR[alvo], barco.ang) * Math.min(1, dt * 2.5)); barco.dir = dirDoAng(barco.ang); } }   // parado: endireita devagar
   const sp = Math.hypot(barco.vx, barco.vy); if (sp > VMAX) { barco.vx *= VMAX / sp; barco.vy *= VMAX / sp; }
   const k = Math.exp(-ATRITO * dt); barco.vx *= k; barco.vy *= k;
   const [cx, cy] = corrente(barco.x, barco.y);
@@ -323,12 +463,14 @@ function passo(dt) {
   if (barcoCabe(nx, ny)) { barco.x = nx; barco.y = ny; }
   else {   // bateu na margem/pedra: acha o lado da parede (pontos do casco em terra) e DESLIZA ao longo dela, sem travar
     const forte = Math.hypot(barco.vx, barco.vy);
-    let wx = 0, wy = 0; for (const [dx, dy] of CASCO[forma(barco.dir)]) if (!livreB(nx + dx, ny + dy)) { wx += dx; wy += dy; }
+    let wx = 0, wy = 0; for (const [dx, dy] of cascoA(angDe())) if (!livreB(nx + dx, ny + dy)) { wx += dx; wy += dy; }
     const wn = Math.hypot(wx, wy) || 1; wx /= wn; wy /= wn;   // aponta para a parede
     const mx = nx - barco.x, my = ny - barco.y, contra = mx * wx + my * wy;
     const sx = barco.x + mx - wx * Math.max(0, contra) - wx * .6, sy = barco.y + my - wy * Math.max(0, contra) - wy * .6;   // tira o pedaco que entra na parede e afasta um pouquinho
     if (barcoCabe(sx, sy)) { barco.x = sx; barco.y = sy; }
     else if (barcoCabe(barco.x - wx * .8, barco.y - wy * .8)) { barco.x -= wx * .8; barco.y -= wy * .8; }
+    else { const a = angDe(), b0 = bloqB(barco.x, barco.y, a);   // ja encostado (ex.: girou num canal apertado): qualquer passo que encoste MENOS vale -> nunca fica preso
+      for (const [px, py] of [[nx, ny], [sx, sy], [barco.x - wx * 1.5, barco.y - wy * 1.5], [nx, barco.y], [barco.x, ny]]) if (bloqB(px, py, a) < b0 || (b0 > 0 && bloqB(px, py, a) === b0 && (px - barco.x) * wx + (py - barco.y) * wy < 0)) { barco.x = px; barco.y = py; break; } }
     const vc = barco.vx * wx + barco.vy * wy; if (vc > 0) { barco.vx -= wx * vc * 1.25; barco.vy -= wy * vc * 1.25; }
     if (forte > 55 && t - (barco.bateu || 0) > .5) { barco.bateu = t; fx(2, nx, ny + 10, .5, .45); som('rio_splash_grande', cl(forte / 220, .15, .7)); }
   }
@@ -352,7 +494,7 @@ function passo(dt) {
     if (o.sub > 0) continue;
     const [px, py, r] = maisPerto(o, barco.x, barco.y + 4);
     let dx = barco.x - px, dy = (barco.y + 4 - py) / .62;   // a vista e achatada: distancia na "agua"
-    const d = Math.hypot(dx, dy), min = (forma(barco.dir) === 'lado' ? 40 : 26) + r;
+    const d = Math.hypot(dx, dy), min = (forma(barco.dir) === 'lado' ? 40 : forma(barco.dir) === 'diag' ? 33 : 26) + r;
     if (d >= min || d < .01) { o.preso = 0; continue; }
     dx /= d; dy /= d; const pen = min - d, nyS = dy * .62;
     const rel = (barco.vx - o.vx) * -dx + (barco.vy - o.vy) * -nyS;   // velocidade de choque (barco indo contra o objeto)
@@ -393,6 +535,7 @@ function passo(dt) {
       const bx = barco.x - Math.cos(a) * atras, by = barco.y + 12 - Math.sin(a) * atras * .62, lx = -Math.sin(a), ly = Math.cos(a) * .62;
       for (const lado of [-1, 1]) { const e = lado_ ? rnd(8, 20) : rnd(30, 40); FX.push({ lin: 3, x: bx + lx * lado * e, y: by + ly * lado * e, t: 0, dur: rnd(.9, 1.3), esc: rnd(.26, .36), ang: 0, al: Math.min(.95, sp / 115), some: true, vx: lx * lado * 14 - Math.cos(a) * 8, vy: ly * lado * 14 - Math.sin(a) * 5 }); } } }
   // esteira, brilhos, peixes, raposa, passaros
+  if (NOVO()) passoAguaBarco(dt);
   for (const e of FX) { e.t += dt; if (e.vx) { e.x += e.vx * dt; e.y += e.vy * dt; } } for (let i = FX.length - 1; i >= 0; i--) if (FX[i].t >= FX[i].dur) FX.splice(i, 1);
   // AGUA VIVA A1 (ref/rio/agua_ondas.png): ondinhas com brilho espalhadas pela agua visivel; cada uma nasce, anda com a
   // correnteza por ~2 voltas da animacao e some (aparecendo de novo em outro lugar). Mais delas onde a agua e larga.
@@ -407,10 +550,11 @@ function passo(dt) {
   for (const o of ONDAS) { o.t += dt; if (o.t >= o.vida || !o.x) { const p = pontoAgua(0); if (p) { o.x = p[0]; o.y = p[1]; o.t = 0; o.vida = rnd(2.2, 3.6); o.esc = rnd(.75, 1.25); o.q0 = Math.floor(rnd(0, 8)); o.flip = Math.random() < .5; } else o.t = 0; continue; }
     const [cx, cy] = corrente(o.x, o.y); o.x += cx * .35 * dt; o.y += cy * .35 * dt; }
   for (const b of BRILHO) { b.t += dt / b.dur; if (b.t >= 1 || !b.x) { b.t = 0; b.dur = rnd(.8, 1.4); const p = pontoAgua(60); if (p) { b.x = p[0]; b.y = p[1]; } } }
-  peixeT -= dt; if (peixeT <= 0) { peixeT = rnd(1.4, 3.6); const p = pontoAgua(130); if (p) PEIXE.push({ x: p[0], y: p[1], t: 0, tipo: CONF.peixes[(Math.random() * CONF.peixes.length) | 0], flip: Math.random() < .5 }); }
+  if (NOVO()) passoPeixes(dt);
+  if (!NOVO()) { peixeT -= dt; if (peixeT <= 0) { peixeT = rnd(1.4, 3.6); const p = pontoAgua(130); if (p) PEIXE.push({ x: p[0], y: p[1], t: 0, tipo: CONF.peixes[(Math.random() * CONF.peixes.length) | 0], flip: Math.random() < .5 }); }
   for (let i = PEIXE.length - 1; i >= 0; i--) { const p = PEIXE[i]; const q0 = Math.floor(p.t / .11); p.t += dt; const q = Math.floor(p.t / .11);
     if (q0 < 6 && q >= 6) { fx(3, p.x + (p.flip ? -20 : 20), p.y + 6, .9, .45); const d = Math.hypot(p.x - barco.x, p.y - barco.y); som('rio_splash_peq', cl(.55 - d / 900, .05, .5), true); }
-    if (q >= 8) PEIXE.splice(i, 1); }
+    if (q >= 8) PEIXE.splice(i, 1); } }   // (os peixes antigos que pulam: so nos trechos antigos)
   if (CONF.raposa) passoRaposa(dt);
   passoEnfeites(dt);
   avesT -= dt; if (avesT <= 0) { avesT = rnd(9, 17); const dir = Math.random() < .5 ? 1 : -1, y0 = cam.y - H / (2 * Z) + rnd(40, 200), x0 = dir > 0 ? cam.x - W / (2 * Z) - 40 : cam.x + W / (2 * Z) + 40;
@@ -447,7 +591,7 @@ function normalParede(o, x, y) {   // direcao (unitaria) de onde esta a parede e
   for (const [dx, dy] of pts) if (!agua(x + dx, y + dy)) { wx += dx; wy += dy; }
   const n = Math.hypot(wx, wy); return n ? [wx / n, wy / n] : null;
 }
-function encostaBarco(o) { const [px, py, r] = maisPerto(o, barco.x, barco.y + 4); return Math.hypot(barco.x - px, (barco.y + 4 - py) / .62) < (forma(barco.dir) === 'lado' ? 40 : 26) + r + 6; }
+function encostaBarco(o) { const [px, py, r] = maisPerto(o, barco.x, barco.y + 4); return Math.hypot(barco.x - px, (barco.y + 4 - py) / .62) < (forma(barco.dir) === 'lado' ? 40 : forma(barco.dir) === 'diag' ? 33 : 26) + r + 6; }
 function mergulha(o) { if (o.sub > 0) return; o.sub = 1.6; o.preso = 0; fx(2, o.x, o.y, .5, .4); fx(3, o.x, o.y + 6, .9, .5); som('rio_splash_peq', .45, true); }
 function achaLugar(o) { for (let r = 4; r < 160; r += 4) for (let k = 0; k < 16; k++) { const x = o.x + Math.cos(k / 16 * 6.283) * r, y = o.y + Math.sin(k / 16 * 6.283) * r * .7; if (cabeObj(o, x, y)) { o.x = x; o.y = y; return; } } }
 const naTela = (x, y, m) => Math.abs(x - cam.x) < W / (2 * Z) + (m || 0) && Math.abs(y - cam.y) < H / (2 * Z) + (m || 0);
@@ -581,6 +725,20 @@ function desenhaInsetos() { if (TR !== 1 || !ENF.patos) return; for (const o of 
 // ---------- desenho ----------
 const cam = { x: barco.x, y: barco.y };
 const tela = (x, y) => [W / 2 + (x - cam.x) * Z, H / 2 + (y - cam.y) * Z];
+// BARCO (2026-12-08): desenhado UMA vez, direto da folha, com suavizacao de alta qualidade (a 'grade de pixel' que reduzia
+// duas vezes estragou a qualidade e fazia tremer: o barco andava de 2 em 2 px e a agua deslizava). Posicao no pixel inteiro
+// da tela, como o mapa (que e desenhado sem suavizar), para os dois andarem juntos
+function quadroBarco(f, lin, q, x, y, esc, flip, al, kx, ax) {
+  if (!f.i.complete) return; let [sx, sy] = tela(x, y); const w = f.fw * esc * Z * HD * (kx || 1), h = f.fh * esc * Z * HD;
+  if (kx && ax != null) { const [px] = tela(ax, 0); sx = px + (sx - px) * kx; }   // estreita/alarga em volta do barco
+  const X = Math.round(sx * HD - w / 2), Y = Math.round(sy * HD - h / 2);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; if (al != null) ctx.globalAlpha = al;
+  if (flip) { ctx.translate(X + w, Y); ctx.scale(-1, 1); ctx.drawImage(f.i, q * f.fw, lin * f.fh, f.fw, f.fh, 0, 0, w, h); }
+  else ctx.drawImage(f.i, q * f.fw, lin * f.fh, f.fw, f.fh, X, Y, w, h);
+  ctx.restore();
+  // LABORATORIO DO BARCO (tools/lab_barco.mjs): guarda o que foi desenhado em cada quadro (folha, quadro, posicao na tela,
+  // tamanho, espelho) + a posicao do mapa na tela e do barco no mundo -> o lab mede tamanho, saltos e tremor
+  if (window.__LABLOG) { const [mx, my] = tela(0, 0); window.__LABLOG.push([f.nome, lin, q, X, Y, w, h, flip ? 1 : 0, mx * HD, my * HD, barco.x, barco.y, barco.dir, +barco.ang.toFixed(4), performance.now()].concat(window.__LABKE || [])); window.__LABKE = null; } }
 function quadro(f, lin, q, x, y, esc, flip, al, ang) {   // desenha o quadro (lin,q) da folha f centrado em (x,y) do mundo
   if (!f.i.complete) return; const [sx, sy] = tela(x, y), w = f.fw * (esc || 1) * Z, h = f.fh * (esc || 1) * Z;
   ctx.save(); ctx.translate(sx, sy); if (ang) ctx.rotate(ang); if (flip) ctx.scale(-1, 1); if (al != null) ctx.globalAlpha = al;
@@ -590,8 +748,8 @@ function quadro(f, lin, q, x, y, esc, flip, al, ang) {   // desenha o quadro (li
 // de baixo, que e o que aparece no angulo do mapa). Achados na mascara da agua, um a cada ~40 px de beira.
 const ESPUMAS = [];
 function espumasDe(n) { if (ESPUMAS[n]) return ESPUMAS[n]; const A = AGUAS[n]; if (!A) return [];
-  const ag = (x, y) => x >= 0 && y >= 0 && x < R.w && y < R.h && A[y * R.w + x], r = [];
-  for (let y = 40; y < R.h - 20; y += 10) for (let x = 20; x < R.w - 20; x += 10)
+  const ag = (x, y) => x >= 0 && y >= 0 && x < TW(n) && y < TH(n) && A[y * TW(n) + x], r = [];
+  for (let y = 40; y < TH(n) - 20; y += 10) for (let x = 20; x < TW(n) - 20; x += 10)
     if (ag(x, y) && ag(x, y + 10) && !ag(x, y - 12) && !ag(x, y - 22) && ag(x - 12, y) && ag(x + 12, y) && !r.some(p => Math.abs(p.x - x) < 40 && Math.abs(p.y - y) < 24))
       r.push({ x, y: y + 2, f: Math.random() * 8, v: rnd(5, 8), e: rnd(.8, 1.15), flip: Math.random() < .5 });
   return ESPUMAS[n] = r; }
@@ -605,38 +763,153 @@ const POCAS = { 2: [[1181, 298, 81], [167, 416, 81], [188, 1044, 68]].map(([x, y
 // coberta de ponta a ponta por corredeiras lado a lado, em 2 fileiras (a de cima mais forte)
 const CORREDEIRAS = [];
 function corredeirasDe(n) { if (CORREDEIRAS[n]) return CORREDEIRAS[n]; const A = AGUAS[n], fc = F.corredeira; if (!A || !fc) return [];
-  const ag = (x, y) => x >= 0 && y >= 0 && x < R.w && y < R.h && A[y * R.w + x], r = [], larg = fc.fw * .62;
-  let y0 = n === 0 ? 256 : 14; while (y0 < 200 + (n === 0 ? 256 : 0)) { let tem = 0; for (let x = 0; x < R.w; x += 8) if (ag(x, y0)) tem++; if (tem > 6) break; y0 += 4; }
+  const ag = (x, y) => x >= 0 && y >= 0 && x < TW(n) && y < TH(n) && A[y * TW(n) + x], r = [], larg = fc.fw * .62;
+  const y00 = R.trechos[n].novo ? 76 : n === 0 ? 256 : 14; let y0 = y00; while (y0 < 200 + y00) { let tem = 0; for (let x = 0; x < TW(n); x += 8) if (ag(x, y0)) tem++; if (tem > 6) break; y0 += 4; }
   [[y0 + 16, 1, .95], [y0 + 46, .8, .6]].forEach(([y, e, al], fila) => { let x = 0;
-    while (x < R.w) { if (!ag(x, y)) { x += 6; continue; } let b = x; while (b < R.w && ag(b + 6, y)) b += 6;
+    while (x < TW(n)) { if (!ag(x, y)) { x += 6; continue; } let b = x; while (b < TW(n) && ag(b + 6, y)) b += 6;
       const nPecas = Math.max(1, Math.round((b - x) / larg)); for (let k = 0; k < nPecas; k++) r.push({ x: x + (k + .5) * (b - x) / nPecas, y, e: e * Math.min(1.15, (b - x) / nPecas / larg), al, f: Math.random() * 8, flip: (k + fila) % 2 === 1 });
       x = b + 6; } });
   return CORREDEIRAS[n] = r; }
 const TERRAS = [];   // por trecho: o mapa so com a terra (a agua fica transparente), feito uma vez quando o mapa e a mascara carregam
 function terraDe(n) { if (TERRAS[n] !== undefined) return TERRAS[n]; const M = MAPAS[n], A = AGUAS[n]; if (!M || !M.complete || !A) return null;
-  const c = document.createElement('canvas'); c.width = R.w; c.height = R.h; const g = c.getContext('2d'); g.drawImage(M, 0, 0, R.w, R.h);
-  const im = g.getImageData(0, 0, R.w, R.h), d = im.data; for (let i = 0; i < A.length; i++) if (A[i]) d[i * 4 + 3] = 0; g.putImageData(im, 0, 0);
+  const c = document.createElement('canvas'); c.width = TW(n); c.height = TH(n); const g = c.getContext('2d'); g.drawImage(M, 0, 0, TW(n), TH(n));
+  const im = g.getImageData(0, 0, TW(n), TH(n)), d = im.data; for (let i = 0; i < A.length; i++) if (A[i]) d[i * 4 + 3] = 0; g.putImageData(im, 0, 0);
   return TERRAS[n] = c; }
 setTimeout(function preparaTerras() { let falta = false; for (let n = 0; n < R.trechos.length; n++) if (!TERRAS[n] && !terraDe(n)) falta = true; if (falta) setTimeout(preparaTerras, 500); }, 1500);
+// ---------- 2026-12-08: a AGUA DO BARCO no trecho novo (ref/rio2/agua_barco.png, folha 'aguab' 4x8) ----------
+// linha 0 = a proa rasgando a agua (V), 1 = a esteira, 2 = o remo entrando, 3 = ondulacoes. As folhas apontam para CIMA.
+const ANG_DIR = { baixo: Math.PI / 2, cima: -Math.PI / 2, esquerda: Math.PI, direita: 0, baixo_esq: Math.PI * .75, baixo_dir: Math.PI * .25, cima_esq: -Math.PI * .75, cima_dir: -Math.PI * .25 };
+const P8 = Math.PI / 8, GIRO_MAX = 2.6, GIRO_AC = 7;   // os angulos do meio (16 direcoes)
+Object.assign(ANG_DIR, { m1_esq: 5 * P8, m1_dir: 3 * P8, m2_esq: 7 * P8, m2_dir: P8, m3_esq: -7 * P8, m3_dir: -P8, m4_esq: -5 * P8, m4_dir: -3 * P8 });
+const PRINC = ['baixo', 'cima', 'esquerda', 'direita', 'baixo_esq', 'baixo_dir', 'cima_esq', 'cima_dir'];   // as 8 que tem desenho parado
+const SPL = [], ANEIS = [];
+const difAng = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+function dirDoAng(a) { let best = 'baixo', bd = 9; for (const d in ANG_DIR) { if (d.indexOf('_') > 0 && !folha12(d)[0]) continue; const x = Math.abs(difAng(a, ANG_DIR[d])); if (x < bd) { bd = x; best = d; } } return best; }
+// RAMPA DE TAMANHO DO GIRO (2026-12-08, lab do barco): R.giro_r[i] = quanto o barco da folha i+1 da volta parece maior que
+// o da folha i. Perto da troca, a folha atual cresce/encolhe ate o meio-termo entre as duas -> o tamanho nunca salta
+const GIRO_ESQ = ['baixo', 'm1_esq', 'baixo_esq', 'm2_esq', 'esquerda', 'm3_esq', 'cima_esq', 'm4_esq', 'cima'];
+const GIRO_DIR = ['baixo', 'm1_dir', 'baixo_dir', 'm2_dir', 'direita', 'm3_dir', 'cima_dir', 'm4_dir', 'cima'];
+function rampaGiro(d) { const G = R.giro_r; if (!G || barco.ang == null || ANG_DIR[d] == null) return 1;
+  const dif = difAng(barco.ang, ANG_DIR[d]), t = cl(Math.abs(dif) / (P8 / 2), 0, 1); if (t < .02) return 1;
+  let L = GIRO_ESQ.indexOf(d) >= 0 ? GIRO_ESQ : GIRO_DIR, i = L.indexOf(d);
+  if (d === 'baixo' || d === 'cima') L = (d === 'baixo' ? dif > 0 : dif < 0) ? GIRO_ESQ : GIRO_DIR;   // de que lado ele esta virando
+  const vEsq = L[i + 1] && Math.abs(difAng(barco.ang, ANG_DIR[L[i + 1]])) < Math.abs(difAng(barco.ang, ANG_DIR[L[i - 1] || L[i + 1]])) || !L[i - 1];
+  const r = vEsq ? G[i] : 1 / G[i - 1], u = t * t * (3 - 2 * t);   // curva em S: comeca e termina sem tranco (linear dava um 'bico' = tremor na curva)
+  return r ? Math.pow(r, u / 2) : 1; }
+function sincAng() { if (barco.ang == null || Math.abs(difAng(barco.ang, ANG_DIR[barco.dir])) > Math.PI / 4 + .02) barco.ang = ANG_DIR[barco.dir]; }   // outra parte do codigo pos o barco numa direcao
+// onde a pa do remo toca a agua em cada folha de 12 quadros (fracao do quadro: x da esquerda, y de cima), no quadro 5
+const PALA = { b_meio_1: [.68, .86], b_meio_2: [.74, .95], b_meio_3: [.71, .96], b_meio_4: [.36, .95], b_baixo: [.1, .83], b_cima: [.85, .88], b_esquerda: [.69, .97], b_diag_baixo: [.66, .82], b_diag_cima: [.45, .9] };
+function pontoPa() { const [f, esp] = folha12(barco.dir); if (!f) return null; const nome = Object.keys(F).find(k => F[k] === f), fr = PALA[nome]; if (!fr) return null;
+  const e = barco.esc, fx_ = esp ? 1 - fr[0] : fr[0], hx = f.hx != null ? (esp ? f.fw - f.hx : f.hx) : f.fw / 2, hy = f.hy != null ? f.hy : f.fh * .75;
+  return [barco.x + (fx_ * f.fw - hx) * e, barco.y - 14 * KB() * 1.6 + (fr[1] * f.fh - hy) * e, esp]; }
+function passoAguaBarco(dt) {
+  for (const s of SPL) s.t += dt; for (let i = SPL.length - 1; i >= 0; i--) if (SPL[i].t > .9) SPL.splice(i, 1);
+  for (const a of ANEIS) a.t += dt; for (let i = ANEIS.length - 1; i >= 0; i--) if (ANEIS[i].t > 1.6) ANEIS.splice(i, 1);
+  barco.anelT = (barco.anelT || 0) - dt;   // parado, o barco balanca e solta aneis devagar em volta do casco
+  if (barco.anelT <= 0 && Math.hypot(barco.vx, barco.vy) < 25) { barco.anelT = rnd(1.1, 1.8); const k = KB() * 1.6; ANEIS.push({ x: barco.x + rnd(-40, 40) * k, y: barco.y + rnd(-4, 10) * k, t: 0, e: rnd(.7, 1) }); }
+  // RASTRO (2026-12-08: 'o efeito de tras passa por cima de pedra, parece colado'): o barco DEIXA marolas na agua por onde
+  // passou -- duas fileiras saindo dos lados da popa e se abrindo (o V de verdade fica desenhado pelo caminho, inclusive
+  // nas curvas); cada marola fica onde nasceu, cresce e some. Cortadas pela mascara da agua (nunca em cima de pedra).
+  // velocidade REAL do barco (remo + correnteza): parado e levado pela agua ele tambem rasga a agua (2026-12-08)
+  if (barco.px != null && dt > 0) { const ax = (barco.x - barco.px) / dt, ay = (barco.y - barco.py) / dt, kk = Math.min(1, dt * 8);
+    if (Math.hypot(ax, ay) < 600) { barco.mvx = (barco.mvx || 0) + (ax - (barco.mvx || 0)) * kk; barco.mvy = (barco.mvy || 0) + (ay - (barco.mvy || 0)) * kk; } }
+  barco.px = barco.x; barco.py = barco.y;
+  for (const m of RASTRO) { m.t += dt; m.x += m.vx * dt; m.y += m.vy * dt; m.vx *= 1 - dt * 1.2; m.vy *= 1 - dt * 1.2; }
+  for (let i = RASTRO.length - 1; i >= 0; i--) if (RASTRO[i].t > RASTRO[i].vida) RASTRO.splice(i, 1);
+  const sp = Math.hypot(barco.mvx || 0, barco.mvy || 0); barco.rastroT = (barco.rastroT || 0) - dt;
+  if (sp > 14 && barco.rastroT <= 0) { barco.rastroT = sp < 60 ? .11 : .075; const k = KB() * 1.6, a = Math.atan2(barco.mvy, barco.mvx), c = Math.cos(a), s_ = Math.sin(a), f = Math.min(1, sp / 120);
+    const [hx, hy] = cascoC(), px = hx - c * 70 * k, py = hy - s_ * 36 * k, lx = -s_, ly = c;
+    for (const lado of [-1, 1]) RASTRO.push({ x: px + lx * lado * 16 * k, y: py + ly * lado * 9 * k, vx: lx * lado * 22 * f, vy: ly * lado * 13 * f, t: 0, vida: 1.5, e: .45 * k, al: .3 + .55 * f });
+    // trilha de espuma branca (a esteira da folha, pequena) que fica no caminho e vai abrindo: segue as curvas do barco
+    RASTRO.push({ x: px, y: py, vx: 0, vy: 0, t: 0, vida: 1.4, e: .38 * k, al: .8 * f + .25, trilha: true, ang: a + Math.PI / 2, q0: Math.floor(Math.random() * 8) });
+  }
+}
+const RASTRO = [];
+// centro do casco na tela do mundo (o mesmo ponto em que o desenho do barco fica preso)
+const cascoC = () => [barco.x, barco.y - 14 * KB() * 1.6];
+function desenhaAguaBarco() { const f = F.aguab, M = mascaraDe(TR); if (!f || !M) return;
+  if (!OFF.barco) { OFF.barco = document.createElement('canvas'); OFF.barco.width = W; OFF.barco.height = H; }
+  const g = OFF.barco.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, H);
+  // rastro: marolas (aneis da folha) crescendo e sumindo onde o barco passou
+  for (const m of RASTRO) { const k = m.t / m.vida;
+    if (m.trilha) quadroEm(g, f, 1, (m.q0 + Math.floor(m.t * 8)) % 8, m.x, m.y, m.e * (1 + k * 1.1), m.al * Math.min(1, k * 10) * (1 - k) * (1 - k), m.ang);
+    else quadroEm(g, f, 3, Math.min(7, 1 + Math.floor(k * 7)), m.x, m.y, m.e * (1 + k * 1.3), Math.min(1, m.al * 1.5) * Math.min(1, k * 8) * (1 - k * k), 0); }
+  // proa: o V na frente do casco, preso ao angulo REAL do barco (gira junto, sem pular na troca de desenho)
+  const sp = Math.hypot(barco.mvx || 0, barco.mvy || 0), forca = Math.min(1, Math.max(0, (sp - 12) / 100));
+  if (forca > .02) { const k = KB() * 1.6, a = barco.ang != null ? barco.ang : ANG_DIR[barco.dir], c = Math.cos(a), s = Math.sin(a), [hx, hy] = cascoC();
+    const px = hx + c * 78 * k, py = hy + 6 * k + s * 40 * k, fq = Math.floor(t * 10) % 8, e = .9 * k;
+    quadroEm(g, f, 0, fq, px - c * f.fh * e * .2, py - s * f.fh * e * .2, e * (.8 + .4 * forca), Math.min(.85, forca * 1.2), a + Math.PI / 2); }
+  for (const a2 of ANEIS) quadroEm(g, f, 3, Math.min(7, Math.floor(a2.t / 1.6 * 8)), a2.x, a2.y, a2.e * KB() * 1.6 * .8, .7, 0);
+  for (const sp2 of SPL) { g.save(); const [sx, sy] = tela(sp2.x, sp2.y); g.translate(sx, sy); if (sp2.flip) g.scale(-1, 1); g.translate(-sx, -sy);
+    quadroEm(g, f, 2, Math.min(7, Math.floor(sp2.t / .9 * 8)), sp2.x, sp2.y, .8 * KB() * 1.6, 1, 0); g.restore(); }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; const [mx, my] = tela(0, 0); g.drawImage(M, mx, my, R.w * Z, R.h * Z);
+  ctx.drawImage(OFF.barco, 0, 0); }
+// ---------- W1 (2026-12-08): AS CAUSTICAS, a rede de luz do sol tremendo no fundo da agua cristalina ----------
+// Duas camadas da textura que emenda (folha 'caust', 8 quadros) em tamanhos e velocidades diferentes, uma passando por
+// cima da outra (o cruzamento das duas e o que faz a luz parecer viva); trocam de quadro misturando (sem piscar);
+// so onde e agua (mascara do trecho) e somadas com 'lighter' por cima do fundo.
+const TEX_T = {}, OFF = {}, MASC = [];
+function mascaraDe(n) { if (MASC[n]) return MASC[n]; const A = AGUAS[n]; if (!A) return null;
+  const c = document.createElement('canvas'); c.width = TW(n); c.height = TH(n); const g = c.getContext('2d'), im = g.createImageData(c.width, c.height);
+  for (let i = 0; i < A.length; i++) if (A[i]) im.data[i * 4 + 3] = 255; g.putImageData(im, 0, 0); return MASC[n] = c; }
+const CAMADAS = [{ s: 1.55, vx: 5, vy: 16, al: .55, r: 2.2, f0: 0 }, { s: 2.15, vx: -8, vy: 10, al: .4, r: 1.6, f0: 3 }];
+// W2 (2026-12-08): a SUPERFICIE (brilhos do sol e ondinhas) desce mais rapido que a luz do fundo, como a correnteza
+const SUPERF = [{ s: 1.15, vx: 3, vy: 34, al: .45, r: 3, f0: 0 }, { s: 1.7, vx: -5, vy: 24, al: .22, r: 2.2, f0: 5 }];
+function camadaAgua(nome, camadas, alF) { const f = F[nome]; if (!f || !f.i.complete) return; const M = mascaraDe(TR); if (!M) return;
+  const n = f.lin * f.col;
+  if (!TEX_T[nome]) { TEX_T[nome] = []; for (let q = 0; q < n; q++) { const c = document.createElement('canvas'); c.width = f.fw; c.height = f.fh;
+    c.getContext('2d').drawImage(f.i, (q % f.col) * f.fw, Math.floor(q / f.col) * f.fh, f.fw, f.fh, 0, 0, f.fw, f.fh); TEX_T[nome].push(ctx.createPattern(c, 'repeat')); } }
+  const T = TEX_T[nome];
+  if (!OFF[nome]) { OFF[nome] = document.createElement('canvas'); OFF[nome].width = W; OFF[nome].height = H; }
+  const g = OFF[nome].getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, H);
+  g.globalCompositeOperation = 'lighter';
+  for (const L of camadas) { const fr = t * L.r + L.f0, q = Math.floor(fr) % n, k = fr - Math.floor(fr), ox = t * L.vx, oy = t * L.vy;
+    g.setTransform(Z * L.s, 0, 0, Z * L.s, W / 2 + (ox - cam.x) * Z, H / 2 + (oy - cam.y) * Z);
+    const x0 = (cam.x - ox - W / Z) / L.s, y0 = (cam.y - oy - H / Z) / L.s, w = 2 * W / Z / L.s, h = 2 * H / Z / L.s;
+    g.globalAlpha = L.al * (1 - k); g.fillStyle = T[q]; g.fillRect(x0, y0, w, h);
+    g.globalAlpha = L.al * k; g.fillStyle = T[(q + 1) % n]; g.fillRect(x0, y0, w, h); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in';
+  const [mx, my] = tela(0, 0); g.drawImage(M, mx, my, R.w * Z, R.h * Z);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = alF; ctx.drawImage(OFF[nome], 0, 0); ctx.restore(); }
+function desenhaCausticas() { camadaAgua('caust', CAMADAS, .9); }
+// W3 (2026-12-08): ESPUMA viva -- anel em volta de cada pedra/ilhota e faixas que lambem a margem (folha espuma.png).
+// Desenhada numa tela a parte e cortada pela mascara da agua: a parte do anel que cai em cima da pedra some sozinha.
+const ESP_FASE = [];
+function quadroEm(g, f, lin, q, x, y, esc, al, ang) { if (!f.i.complete) return; const [sx, sy] = tela(x, y), w = f.fw * esc * Z, h = f.fh * esc * Z;
+  g.save(); g.translate(sx, sy); if (ang) g.rotate(ang); g.globalAlpha = al; g.drawImage(f.i, q * f.fw, lin * f.fh, f.fw, f.fh, -w / 2, -h / 2, w, h); g.restore(); }
+function desenhaEspuma() { const A = F.esp_anel, B = F.esp_marg, T = R.trechos[TR]; if (!A || !B || !T.ilhas) return; const M = mascaraDe(TR); if (!M) return;
+  if (!OFF.esp) { OFF.esp = document.createElement('canvas'); OFF.esp.width = W; OFF.esp.height = H; }
+  const g = OFF.esp.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, H);
+  T.ilhas.forEach(([x, y, w], i) => { const lw = Math.min(w, 180) * 1.12, e = lw / (A.fw * .92), fr = t * 6 + i * 2.7, q = Math.floor(fr) % 8;
+    if (!naTela(x, y, lw)) return; quadroEm(g, A, q >> 2, q & 3, x, y - A.fh * e * .2, e, .9); });
+  T.margens.forEach(([x, y, a], i) => { if (!naTela(x, y, 90)) return; const fr = t * 5 + i * 1.9, q = Math.floor(fr) % 8;
+    quadroEm(g, B, q >> 2, q & 3, x, y, .46, .6, a); });
+  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; const [mx, my] = tela(0, 0); g.drawImage(M, mx, my, R.w * Z, R.h * Z);
+  ctx.save(); ctx.globalAlpha = .9; ctx.drawImage(OFF.esp, 0, 0); ctx.restore(); }
 function desenha() {
   ctx.fillStyle = '#081224'; ctx.fillRect(0, 0, W, H);
-  { const M = MAPAS[TR]; if (M.complete) { const [x0, y0] = tela(0, 0); ctx.drawImage(M, x0, y0, R.w * Z, R.h * Z); } }
+  { const M = MAPAS[TR]; if (M.complete) { const [x0, y0] = tela(0, 0); ctx.drawImage(M, Math.round(x0 * HD) / HD, Math.round(y0 * HD) / HD, R.w * Z, R.h * Z); } }
+  if (NOVO()) desenhaPeixes();   // no fundo: a luz das causticas e a superficie passam por cima deles
+  if (NOVO()) desenhaCausticas();
   desenhaCachoeira();
   // brilhos na agua
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (const b of BRILHO) if (b.x) quadro(F.fx, 4, Math.min(5, Math.floor(b.t * 6)), b.x, b.y, .5, false, .8);
+  if (!NOVO()) for (const b of BRILHO) if (b.x) quadro(F.fx, 4, Math.min(5, Math.floor(b.t * 6)), b.x, b.y, .5, false, .8);
   if (F.poca) for (const p of POCAS[TR] || []) if (naTela(p.x, p.y, 60)) { const q = Math.floor(p.f + t * 5) % 8; quadro(F.poca, q >> 2, q & 3, p.x, p.y + 2, p.e, false, .75); }
-  if (F.corredeira) for (const p of corredeirasDe(TR)) if (naTela(p.x, p.y, 120)) { const q = Math.floor(p.f + t * 7) % 8; quadro(F.corredeira, q >> 2, q & 3, p.x, p.y, p.e, p.flip, p.al); }
-  if (F.espuma) for (const p of espumasDe(TR)) if (naTela(p.x, p.y, 60)) { const q = Math.floor(p.f + t * p.v) % 8; quadro(F.espuma, q >> 2, q & 3, p.x, p.y, p.e, p.flip, .8); }
+  if (!NOVO()) if (F.corredeira) for (const p of corredeirasDe(TR)) if (naTela(p.x, p.y, 120)) { const q = Math.floor(p.f + t * 7) % 8; quadro(F.corredeira, q >> 2, q & 3, p.x, p.y, p.e, p.flip, p.al); }
+  if (!NOVO()) if (F.espuma) for (const p of espumasDe(TR)) if (naTela(p.x, p.y, 60)) { const q = Math.floor(p.f + t * p.v) % 8; quadro(F.espuma, q >> 2, q & 3, p.x, p.y, p.e, p.flip, .8); }
   if (F.bolhas && TR === 2) for (const o of BOLHAS) if (o.x && o.t > o.espera) { const k = (o.t - o.espera) / (o.vida - o.espera || 1), q = Math.min(7, Math.floor(k * 8)); quadro(F.bolhas, q >> 2, q & 3, o.x, o.y, o.esc, o.flip, .9); }
-  if (F.corrente) for (const o of CORR) if (o.x) { const k = o.t / o.vida, al = Math.min(1, k * 5, (1 - k) * 4) * Math.min(.9, .35 + (o.forca || 0) / 70), q = Math.min(7, Math.floor(k * 8));
+  if (!NOVO()) if (F.corrente) for (const o of CORR) if (o.x) { const k = o.t / o.vida, al = Math.min(1, k * 5, (1 - k) * 4) * Math.min(.9, .35 + (o.forca || 0) / 70), q = Math.min(7, Math.floor(k * 8));
     quadro(F.corrente, q >> 2, q & 3, o.x, o.y, o.esc, o.flip, al, o.ang || 0); }
-  if (F.ondas) for (const o of ONDAS) if (o.x) { const k = o.t / o.vida, al = Math.min(1, k * 4, (1 - k) * 4) * .85;
+  if (!NOVO()) if (F.ondas) for (const o of ONDAS) if (o.x) { const k = o.t / o.vida, al = Math.min(1, k * 4, (1 - k) * 4) * .85;
     const q = (o.q0 + Math.floor(o.t * 6)) % 8; quadro(F.ondas, q >> 2, q & 3, o.x, o.y, o.esc, o.flip, al); }
   ctx.restore();
   // a esteira (espuma da popa) vem embaixo do barco
+  if (NOVO()) camadaAgua('superf', SUPERF, .7);
+  if (NOVO()) desenhaEspuma();   // superficie por cima do fundo (e dos peixes, quando vierem)
+  if (NOVO()) desenhaAguaBarco();
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (const e of FX) if (e.some) quadro(F.fx, e.lin, Math.min(5, Math.floor(e.t / e.dur * 6)), e.x, e.y, e.esc, false, e.al * (1 - e.t / e.dur));
+  if (!NOVO()) for (const e of FX) if (e.some) quadro(F.fx, e.lin, Math.min(5, Math.floor(e.t / e.dur * 6)), e.x, e.y, e.esc, false, e.al * (1 - e.t / e.dur));
   ctx.restore();
   // o que boia + o barco, por profundidade
   const L = BOIA.map(o => [o.y, () => {
@@ -646,11 +919,36 @@ function desenha() {
     else quadro(f, TIPO[o.t][0], q, o.x, o.y + bob, 1, false, al, o.m ? bal * .6 : 0);
   }]);
   L.push([barco.y, () => {
-    const r = DIR[barco.dir], bob = Math.sin(t * 2.4) * 1.6;
+    const r = DIR[barco.dir] != null ? DIR[barco.dir] : 0, bob = Math.sin(t * 2.4) * 1.6;
     // TAMANHO FIXO do barco (2026-11-21: 'mantenha esse tamanho fixo, sem ficar aumentando e diminuindo'): um pouco menor que a
     // folha, para caber nos canais estreitos do rio (antes ele encolhia so nos estreitos)
-    barco.esc = ESC_BARCO;
-    quadro(F.rema, r, barco.remaQ >= 0 ? barco.remaQ : 0, barco.x, barco.y - 48 * barco.esc + bob, barco.esc, false, null, Math.sin(t * 1.9) * .012);
+    barco.esc = ESC_BARCO * KB();
+    const FB = F.rema2 || F.rema;   // o barco novo (mundo novo): o fundo do casco fica um pouco abaixo de barco.y
+    const yB = barco.y + (F.rema2 ? 20 * KB() - FB.fh * barco.esc / 2 : -48 * barco.esc) + bob, qB = barco.remaQ >= 0 ? barco.remaQ : 0, inc = Math.sin(t * 1.9) * .012;
+    sincAng();
+    // VIRADA LISA (2026-12-08: 'quando eu viro ainda pula pixel'): cada desenho inclina pelo angulo que falta ate o angulo
+    // REAL do barco (assim os dois desenhos apontam para o mesmo lado na hora da troca) e, na troca, o desenho antigo fica
+    // embaixo, inteiro, enquanto o novo aparece por cima em 0,16 s (nunca fica transparente, nao some)
+    const modo = barco.remaQ < 0 && (barco.semRemo || 0) > .3 ? 'p' : 'b';
+    const vis = barco.dir + '|' + (folhaP(barco.dir)[0] ? modo : 'b');   // troca de direcao OU de remando/parado: sobrepoe rapido
+    if (barco.dirVis !== vis) { barco.dirAnt = barco.dirVis; barco.trocaV = t; barco.dirVis = vis; }
+    const q12 = barco.remaQ >= 0 ? Math.floor(barco.rema * 12) % 12 : 0;
+    // PARADO (2026-12-08: 'se eu nao remo nao tem movimentacao nenhuma deles'): solto o remo por 0,3 s, entra a folha de
+    // descanso daquela direcao (respiram, olham em volta, o porquinho mexe as orelhas), se ela ja existir
+    const um = (d, al, md) => { const [fp, espP] = md === 'p' ? folhaP(d) : [null, false]; const [f12, esp] = fp ? [fp, espP] : folha12(d), qq = fp ? Math.floor(t * 3.4) % 12 : q12;   /* parado: 3,4 quadros/s (a 7 o Jux virava a cabeca rapido demais, usuario 2026-12-08) */   // folha de 12 quadros daquela direcao (se ja existir); senao a rema2 (6 quadros)
+      if (f12) { const e = barco.esc, hx = f12.hx != null ? (esp ? f12.fw - f12.hx : f12.hx) : f12.fw / 2, hy = f12.hy != null ? f12.hy : f12.fh * .75;
+        // o CENTRO DO CASCO fica sempre no mesmo ponto (barco.y - 14): ao trocar de folha o barco nao pula (2026-12-08)
+        const cx = barco.x - (hx - f12.fw / 2) * e, cy0 = barco.y - 14 * KB() * 1.6 + bob, cy = cy0 - (hy - f12.fh / 2) * e;
+        // 2026-12-08 ('uma animacao maior que a outra, pulando pixel'): SEM girar o desenho e COM suavizacao (o jogo desenha
+        // tudo sem suavizar; no barco, que e reduzido, isso fazia sumir/duplicar linhas de pixel a cada quadro)
+        // (testado 2026-12-08: estreitar/alargar o desenho entre as folhas para 'girar aos poucos' PIOROU os saltos no lab)
+        const ke = rampaGiro(d), e2 = e * ke;   // rampa de tamanho perto da troca (R.giro_r, tools/cut_rio.py)
+        if (window.__LABLOG) { const [px_, py_] = tela(barco.x, cy0); window.__LABKE = [ke, px_ * HD, py_ * HD]; }   // so o laboratorio
+        quadroBarco(f12, qq >> 2, qq & 3, barco.x - (barco.x - cx) * ke, cy0 + (cy - cy0) * ke, e2, esp, al); }
+      else quadro(FB, DIR[d] != null ? DIR[d] : 0, qB, barco.x, yB, barco.esc, false, al, inc); };
+    // troca de folha NA HORA: as folhas tem o mesmo tamanho (mastro) e encaixam (ENCAIXE no cut_rio); qualquer mistura de
+    // duas folhas mostrava 'dois barcos' (testado 2026-12-08: dissolver em 0,09 s ainda mostra dois porcos)
+    um(barco.dir, null, modo);
   }]);
   L.push(...desenhosEnfeites());
   L.push(...desenhoTartarok());
@@ -665,21 +963,21 @@ function desenha() {
   // TERRA NA FRENTE DO BARCO (2026-11-21: 'nesse lado esta estreito, o barco passa por cima das pedras'): o casco cabe na agua,
   // mas o desenho do barco e mais largo. A terra e as pedras que ficam ABAIXO da linha d'agua do barco (mais perto da camera,
   // no angulo do mapa) sao redesenhadas por cima dele: ele passa POR TRAS das pedras em vez de por cima.
-  { const T = terraDe(TR); if (T && !troca) { const x0 = Math.round(barco.x - 96), y0 = Math.round(barco.y + 14), w = 192, h = 46, [sx, sy] = tela(x0, y0);
+  { const T = terraDe(TR); if (T && !troca) { const kk = KB() * 1.6, x0 = Math.round(barco.x - 96 * kk), y0 = Math.round(barco.y + 14 * kk), w = Math.round(192 * kk), h = Math.round(46 * kk), [sx, sy] = tela(x0, y0);
     ctx.drawImage(T, x0, y0, w, h, sx, sy, w * Z, h * Z); } }
   // efeitos (respingos, splash, marola)
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (const e of FX) if (!e.some) quadro(F.fx, e.lin, Math.min(5, Math.floor(e.t / e.dur * 6)), e.x, e.y, e.esc, false, e.al, e.ang);
+  if (!NOVO()) for (const e of FX) if (!e.some) quadro(F.fx, e.lin, Math.min(5, Math.floor(e.t / e.dur * 6)), e.x, e.y, e.esc, false, e.al, e.ang);
   ctx.restore();
   // peixes
-  for (const p of PEIXE) quadro(F.peixes, p.tipo, Math.min(7, Math.floor(p.t / .11)), p.x, p.y - 14, 1, p.flip);
+  if (!NOVO()) for (const p of PEIXE) quadro(F.peixes, p.tipo, Math.min(7, Math.floor(p.t / .11)), p.x, p.y - 14, 1, p.flip);
   // raposa
   { const r = raposa; if (CONF.raposa && r.est !== 'sumida') { let lin = 0, q = Math.floor(r.t * 8) % 6;
     if (r.est === 'olha') { lin = 1; q = Math.min(5, Math.floor(r.t * 2.2)); if (q === 5) q = 3 + Math.floor(t * 1.2) % 3; }
     else if (r.est === 'corre') { lin = 2; q = Math.floor(r.t * 14) % 6; }
     quadro(F.bichos, lin, q, r.x, r.y - 20, 1, r.dir < 0); } }
   // passaros
-  for (const a of AVES) quadro(F.bichos, 3, Math.floor(a.f) % 6, a.x, a.y, .7, a.dir < 0);
+  if (!NOVO()) for (const a of AVES) quadro(F.bichos, 3, Math.floor(a.f) % 6, a.x, a.y, .7, a.dir < 0);
   desenhaInsetos();
   // textos
   if (perto && !(typeof uiAberto === 'function' && uiAberto()) && !(typeof fala !== 'undefined' && fala)) { const txt = perto.tipo === 'bau' ? (pego(perto.b.id) ? 'Baú vazio' : 'ENTER: abrir o baú') : CAIS.tipo === 'vila' ? 'ENTER: descer do barco (voltar para a vila)' : CAIS.tipo === 'porto' ? 'ENTER: atracar no Porto de Cinzas' : 'ENTER: falar com a Marta (loja e salvar o jogo)';
