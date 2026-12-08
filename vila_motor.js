@@ -11,7 +11,11 @@
 if(typeof fimCarregar==='function')window.addEventListener('load',fimCarregar);else document.getElementById('carregando').remove();   // carrega.js: espera as imagens
 const W=960,H=540,cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // HD (2026-11-23): a tela do mapa tem o DOBRO de pixels; as coordenadas continuam 960x540 (TELA_BASE no comeco de cada quadro)
-const HD=2;cv.width=W*HD;cv.height=H*HD;window.HD_TELA=HD;const TELA_BASE=c=>c.setTransform(HD,0,0,HD,0,0);
+// (2026-12-07, 'o jogo da umas travadas'): MODO LEVE automatico, como na batalha (vigiaHD): PC que nao aguenta (mais da metade dos
+// quadros acima de 33 ms por 4 s) passa a desenhar os mapas em resolucao normal (HD 1 = 1/4 dos pixels) a partir da proxima area.
+// Fica gravado (jux_mapa_leve); PC sem placa de video (desenho por software) ja comeca leve.
+const HD=(()=>{try{if(localStorage.getItem('jux_mapa_leve')==='1')return 1;const g=document.createElement('canvas').getContext('webgl'),d=g&&g.getExtension('WEBGL_debug_renderer_info'),r=g?(d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):''):'sem';
+  if(!g||/SwiftShader|Basic Render|llvmpipe|Software/i.test(r))return 1;}catch(e){}return 2;})();cv.width=W*HD;cv.height=H*HD;window.HD_TELA=HD;const TELA_BASE=c=>c.setTransform(HD,0,0,HD,0,0);
 const oc=document.createElement('canvas');oc.width=W*HD;oc.height=H*HD;const octx=oc.getContext('2d');octx.imageSmoothingEnabled=true;octx.imageSmoothingQuality='high';let furo=0;
 const hc=document.createElement('canvas');hc.width=W*HD;hc.height=H*HD;const hctx=hc.getContext('2d');hctx.imageSmoothingEnabled=true;hctx.imageSmoothingQuality='high';
 const sc=document.createElement('canvas');sc.width=W*HD;sc.height=H*HD;const sctx=sc.getContext('2d');
@@ -4392,12 +4396,17 @@ setInterval(()=>{if(semRAF||!ultRAF)return;if(performance.now()-ultRAF>1000){sem
   try{for(const v of Object.values(MUS_CINE))v.pause();if(AC&&AC.state==='running')AC.suspend();}catch(e){}}},300);
 // um erro num quadro nao congela mais o jogo: mostra o erro (jogo.js mostraErro) e segue
 function zeraCtx(c){try{for(let i=0;i<40;i++)c.restore();c.setTransform(HD,0,0,HD,0,0);c.globalAlpha=1;c.filter='none';c.globalCompositeOperation='source-over';}catch(_){}}
+const VMP={t0:0,n:0,lentos:0,ult:0};
+function vigiaMapa(now){if(HD===1||!document.hasFocus()||document.hidden){VMP.ult=now;return;}const dt=now-VMP.ult;VMP.ult=now;if(dt>250)return;
+  VMP.n++;if(dt>33)VMP.lentos++;if(!VMP.t0)VMP.t0=now;
+  if(now-VMP.t0>4000){if(VMP.n>40&&VMP.lentos/VMP.n>.5)try{localStorage.setItem('jux_mapa_leve','1');}catch(e){}VMP.t0=now;VMP.n=0;VMP.lentos=0;}}
 function quadro(now){try{quadro0(now);}catch(e){zeraCtx(ctx);if(typeof mostraErro==='function')mostraErro(e);requestAnimationFrame(quadro);}}
 function quadro0(now){if(window.__carregando){ult=now;ultRAF=performance.now();requestAnimationFrame(quadro);return;}   // (2026-12-06) ultRAF: a tela de carregar e o tutorial NAO calam a musica ('parece que o jogo travou')
   if(window.__tut){ult=now;ultRAF=performance.now();for(const k in teclas)teclas[k]=false;requestAnimationFrame(quadro);return;}   // cartao do tutorial aberto: jogo pausado
   // LIMITE DE QUADROS (2026-11-20: 'a Twitch trava com o jogo aberto'): no maximo 60 por segundo (monitor de 144 Hz desenhava 144),
   // e 30 quando a janela do jogo nao esta em foco (o jogador olhando outra coisa): sobra placa de video para o resto do PC
   if(now-ult<(document.hasFocus()?12:28)){requestAnimationFrame(quadro);return;}
+  vigiaMapa(now);
   if(noiteFade)noiteFadePasso(Math.min(.05,Math.max(0,(now-ult)/1000)));   // 'Naquela noite...' (depois do limite de quadros: conta o tempo uma vez so)
   tutChecaMapa();const dt=Math.max(0,Math.min(.05,(now-ult)/1000));ult=now;
   ultRAF=performance.now();if(semRAF){semRAF=false;if(!window.__morta&&!document.hidden){try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){}for(const x of tocavamRAF)x.play().catch(()=>{});}tocavamRAF=[];}
