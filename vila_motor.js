@@ -3195,7 +3195,7 @@ function passoEncontro(){if(ENC.semLutas)return;
 // (demo, 2026-12-05: o robo chegou ao Ignarok no nivel 12, o chefe era nivel 16 para Jux 14) as lutas do ataque e o Ignarok descem
 // ate 2 niveis para quem chega fraco (nunca mais fortes que o original): nivel do Jux + 2 (Sombras: + 1)
 function nvProva(nome){const P=PROVAS[nome];if(!P)return 1;const L=JOGO.nivel||1;
-  if(nome==='ignarok')return Math.max(P.nv-2,Math.min(P.nv,L+2));if(/^atq_/.test(nome))return Math.max(P.nv-2,Math.min(P.nv,L+1));return P.nv;}
+  if(nome==='ignarok')return Math.max(P.nv-2,Math.min(P.nv,L+2));if(/^atq_/.test(nome))return Math.max(P.nv-2,Math.min(P.nv,L+1));if(/^chefe_/.test(nome))return Math.max(P.nv,L-3);return P.nv;}
 const PROVAS={fenrir:{tipos:['fenrir_prova'],nv:12},skoll:{tipos:['skoll'],nv:9},acolito:{tipos:['acolito'],nv:8},
   // Cap. 2, Parte B (FICHA_CAP2_ATAQUE.md): as 3 lutas da vila em ataque (nivel fixo, como as outras provas). Calibrado 2026-11-20 com
   // luta automatica (Jux nv 13 + Bino nv 12, equipamento da forja): menor HP na luta entre ~33% e 60%
@@ -3207,7 +3207,9 @@ const PROVAS={fenrir:{tipos:['fenrir_prova'],nv:12},skoll:{tipos:['skoll'],nv:9}
   atq_3:{tipos:['sombra_ingrid','acolito','acolito'],nv:14,chefe:{nome:'Sombra da Ingrid',hp:4.5,forca:1.7,exp:2.2}}};
 // a folha da Sombra do Borin ainda nao chegou como arquivo (ref/inimigos/sombra_borin.png): ate la a luta 2 espera
 const BORIN_FOLHA=true;   // lutas fixas: o nivel NAO acompanha o heroi
-for(const c of MINICHEFES)PROVAS['chefe_'+c.id]={tipos:c.tipos||[c.tipo],nv:c.nv,chefe:{nome:c.nome,hp:c.hp,forca:c.forca,exp:c.exp},extra:c.fundo||c.musica?{fundo:c.fundo,musica:c.musica}:null};
+// (2026-12-07, 'as caçadas e os mini-chefes estão muito fáceis... aumentando pouca coisa já fica legal'): +20% de vida e +10% de força
+// em todos os mini-chefes e caçadas, e quem chega com nível alto encontra o chefe no máximo 3 níveis abaixo dele (nvProva)
+for(const c of MINICHEFES)PROVAS['chefe_'+c.id]={tipos:c.tipos||[c.tipo],nv:c.nv,chefe:{nome:c.nome,hp:+(c.hp*1.2).toFixed(2),forca:+(c.forca*1.1).toFixed(3),exp:c.exp},extra:c.fundo||c.musica?{fundo:c.fundo,musica:c.musica}:null};
 // lago grande (trecho 2): a luta do Bolotao e no fundo do lago congelado (assets/batalha/fundo_lago_gelo.jpg)
 if(REGIAO==='vale1'&&PROVAS.chefe_presa)PROVAS.chefe_presa.extra=Object.assign({},PROVAS.chefe_presa.extra||{},{fundo:'vale_toca'});   // a Presa-Antiga luta na frente da toca
 if(REGIAO==='garganta1'&&PROVAS.chefe_capitao)PROVAS.chefe_capitao.extra=Object.assign({},PROVAS.chefe_capitao.extra||{},{fundo:'garganta_acamp'});   // o Capitao no trecho 1 novo luta no fundo da Garganta
