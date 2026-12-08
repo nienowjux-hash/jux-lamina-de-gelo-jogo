@@ -304,7 +304,10 @@ function mostraErro(e,onde){try{const m=(e&&(e.message||e.reason&&e.reason.messa
 addEventListener('error',ev=>mostraErro(ev.error||ev.message,(ev.filename||'').split('/').pop()+':'+ev.lineno));
 addEventListener('unhandledrejection',ev=>mostraErro(ev.reason));
 // OPCOES (menu Sistema, 2026-11-19): velocidade do texto das falas e tremor da tela. localStorage 'jux_opc'
-const OPC=(()=>{const d={texto:1,tremor:true,camera:true};try{return Object.assign(d,JSON.parse(localStorage.getItem('jux_opc')||'{}'));}catch(e){return d;}})();
+// (2026-12-07, 'tira o efeito de zoom cada vez que um boneco vai bater, deixa o zoom so na finalizacao, deixa a gente tonto'): a camera
+// da luta comeca PARADA (sem chegar perto nos golpes nem nas habilidades); as finalizacoes tem a camera propria e continuam com zoom.
+// Quem ja tinha o jogo tambem passa para parada uma vez (cam2); da para religar em Menu -> Sistema -> Camera da luta.
+const OPC=(()=>{const d={texto:1,tremor:true,camera:false};try{const o=Object.assign(d,JSON.parse(localStorage.getItem('jux_opc')||'{}'));if(!o.cam2){o.camera=false;o.cam2=1;try{localStorage.setItem('jux_opc',JSON.stringify(o));}catch(e){}}return o;}catch(e){return d;}})();
 const VEL_TEXTO=[[.5,'Lento'],[1,'Normal'],[2,'Rápido'],[99,'Na hora']];
 function salvaOpc(){try{localStorage.setItem('jux_opc',JSON.stringify(OPC));}catch(e){}}
 const SAVE_J='jux_save';
